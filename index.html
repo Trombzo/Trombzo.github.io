@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/svg+xml" href="./logo.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Trombzo — programming, creative projects and experiments.">
+<title>Trombzo | Home</title>
+
+<style>
+:root {
+    --bg: #090c12;
+    --surface: #111823;
+    --surface2: #151f2c;
+    --border: #263344;
+    --text: #f1f5fb;
+    --muted: #98a6b8;
+    --blue: #3998ff;
+    --blue-light: #80bdff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+
+    background-size: 48px 48px;
+
+    mask-image: linear-gradient(
+        to bottom,
+        black 0%,
+        rgba(0,0,0,.65) 55%,
+        transparent 100%
+    );
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 650px;
+    height: 650px;
+    top: -390px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: #1764b0;
+    filter: blur(180px);
+    opacity: .12;
+    pointer-events: none;
+    z-index: -1;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* NAVIGATION */
+
+.site-header {
+    width: min(1100px, 92%);
+    margin: 22px auto;
+    padding: 12px 16px 12px 23px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background: rgba(15, 22, 33, .88);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px;
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+
+    position: relative;
+    z-index: 5;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-menu a {
+    position: relative;
+    padding: 10px 17px;
+    border-radius: 8px;
+
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: .25s ease;
+}
+
+.nav-menu a:hover {
+    color: var(--text);
+    background: rgba(57,152,255,.10);
+    transform: translateY(-2px);
+}
+
+.nav-menu a.active {
+    color: var(--blue-light);
+    background: rgba(57,152,255,.13);
+}
+
+.nav-menu a.active::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    width: 15px;
+    height: 2px;
+    background: var(--blue);
+    border-radius: 5px;
+    transform: translateX(-50%);
+}
+
+/* MAIN LAYOUT */
+
+.container {
+    width: min(1000px, 90%);
+    margin: auto;
+}
+
+/* HERO */
+
+.hero {
+    padding: 115px 0 90px;
+    text-align: center;
+    position: relative;
+}
+
+.eyebrow {
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    font-size: clamp(44px, 8vw, 78px);
+    line-height: 1.08;
+    letter-spacing: -4px;
+    margin: 23px 0;
+}
+
+.hero h1 span {
+    color: var(--blue);
+}
+
+.hero p {
+    max-width: 540px;
+    margin: auto;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.hero-line {
+    width: 55px;
+    height: 3px;
+    background: var(--blue);
+    border-radius: 5px;
+    margin: 30px auto 0;
+}
+
+/* SOCIAL LINKS */
+
+.section {
+    margin: 15px 0 85px;
+}
+
+.section-heading {
+    margin-bottom: 24px;
+}
+
+.section-heading h2 {
+    font-size: 23px;
+    letter-spacing: -.7px;
+}
+
+.section-heading p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.link-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #141e2b, #0e141e);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 25px;
+
+    transition:
+        transform .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease;
+}
+
+.link-card::before {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    top: -90px;
+    right: -75px;
+    border-radius: 50%;
+    background: var(--blue);
+    filter: blur(55px);
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+.link-card:hover {
+    transform: translateY(-6px);
+    border-color: #397db8;
+    box-shadow: 0 15px 35px #0005;
+}
+
+.link-card:hover::before {
+    opacity: .3;
+}
+
+.symbol {
+    color: var(--blue-light);
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 23px;
+}
+
+.link-card h3 {
+    font-size: 16px;
+}
+
+.link-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+    margin-top: 9px;
+}
+
+.arrow {
+    display: inline-block;
+    color: var(--blue-light);
+    margin-top: 22px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* C NOTES SECTION */
+
+.notes {
+    position: relative;
+    overflow: hidden;
+
+    background: #101b29;
+    border: 1px solid #29445f;
+    border-radius: 15px;
+    padding: 37px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.notes::after {
+    content: "C";
+    position: absolute;
+    right: 180px;
+    top: -55px;
+    font-size: 230px;
+    font-weight: 900;
+    color: rgba(57,152,255,.035);
+    pointer-events: none;
+}
+
+.notes-content {
+    position: relative;
+    z-index: 1;
+}
+
+.notes h2 {
+    font-size: 25px;
+    margin: 13px 0;
+    letter-spacing: -.8px;
+}
+
+.notes p {
+    color: var(--muted);
+    max-width: 540px;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.notes-button {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    background: var(--blue);
+    color: #07111d;
+    padding: 13px 19px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: .25s;
+}
+
+.notes-button:hover {
+    background: var(--blue-light);
+    transform: translateY(-3px);
+}
+
+/* FOOTER */
+
+footer {
+    width: min(1000px, 90%);
+    margin: 0 auto;
+    border-top: 1px solid var(--border);
+    padding: 25px 0;
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* SHORTCUTS */
+
+.shortcuts {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.78);
+    backdrop-filter: blur(8px);
+    display: none;
+    place-items: center;
+    z-index: 20;
+    padding: 20px;
+}
+
+.shortcuts.show {
+    display: grid;
+}
+
+.panel {
+    width: min(390px, 100%);
+    padding: 27px;
+    background: #111a27;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.panel h2 {
+    margin-bottom: 20px;
+}
+
+.shortcut {
+    display: flex;
+    justify-content: space-between;
+    padding: 13px 0;
+    color: var(--muted);
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+}
+
+kbd {
+    background: #26374b;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: #15273b;
+    border: 1px solid #31577d;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    opacity: 0;
+    transition: .3s;
+    pointer-events: none;
+    z-index: 30;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* GLITCH EFFECT */
+
+body.glitch {
+    animation: shake .12s infinite;
+}
+
+body.glitch::before {
+    background:
+        repeating-linear-gradient(
+            transparent 0 3px,
+            rgba(57,152,255,.16) 4px,
+            transparent 5px
+        );
+    z-index: 15;
+    mask-image: none;
+    animation: tear .12s steps(2) infinite;
+}
+
+body.glitch .hero h1 {
+    text-shadow: 3px 0 #ff315b, -3px 0 #00e5ff;
+    animation: texttear .15s infinite;
+}
+
+@keyframes shake {
+    0% { transform: translate(0); }
+    25% { transform: translate(2px,-1px); }
+    50% { transform: translate(-2px,1px); }
+    75% { transform: translate(1px,2px); }
+    100% { transform: translate(0); }
+}
+
+@keyframes tear {
+    0% { clip-path: inset(10% 0 80% 0); }
+    25% { clip-path: inset(40% 0 40% 0); }
+    50% { clip-path: inset(70% 0 15% 0); }
+    75% { clip-path: inset(20% 0 65% 0); }
+    100% { clip-path: inset(85% 0 5% 0); }
+}
+
+@keyframes texttear {
+    0%,100% { transform: translateX(0); }
+    50% { transform: translateX(2px); }
+}
+
+/* RESPONSIVE */
+
+@media(max-width:650px) {
+    .site-header {
+        width: 94%;
+        padding: 11px;
+    }
+
+    .logo { font-size: 19px; }
+
+    .nav-menu { gap: 2px; }
+
+    .nav-menu a {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .hero {
+        padding: 85px 0 70px;
+    }
+
+    .hero h1 {
+        letter-spacing: -2px;
+    }
+
+    .links {
+        grid-template-columns: 1fr;
+    }
+
+    .notes {
+        padding: 26px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .notes::after { right: 10px; }
+
+    footer {
+        gap: 12px;
+        flex-direction: column;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <a class="logo" href="index.html">Trombzo</a>
+
+    <nav class="nav-menu">
+        <a href="index.html" class="active">Home</a>
+        <a href="about/index.html">About</a>
+        <a href="c/index.html">C Notes</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="eyebrow">A little corner of the internet</div>
+
+        <h1>Create. <span>Experiment.</span><br>Explore.</h1>
+
+        <p>
+            A small collection of things from the digital side of life.
+            Programming, creative projects, and whatever happens along the way.
+        </p>
+
+        <div class="hero-line"></div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Find me around</h2>
+            <p>Three places. Different kinds of internet activity.</p>
+        </div>
+
+        <div class="links">
+
+            <a class="link-card" href="https://github.com/Trombzo"
+               target="_blank" rel="noopener noreferrer">
+                <div class="symbol">&lt;/&gt;</div>
+                <h3>GitHub</h3>
+                <p>Code, projects, and occasional debugging adventures.</p>
+                <span class="arrow">Explore GitHub ↗</span>
+            </a>
+
+            <a class="link-card" href="https://www.youtube.com/@Trombzo"
+               target="_blank" rel="noopener noreferrer">
+                <div class="symbol">▶</div>
+                <h3>YouTube</h3>
+                <p>Videos, motion graphics, and ideas in progress.</p>
+                <span class="arrow">Visit YouTube ↗</span>
+            </a>
+
+            <a class="link-card" href="https://trombzo.itch.io"
+               target="_blank" rel="noopener noreferrer">
+                <div class="symbol">✳</div>
+                <h3>itch.io</h3>
+                <p>Small games and other interactive experiments.</p>
+                <span class="arrow">Visit itch.io ↗</span>
+            </a>
+
+        </div>
+    </section>
+
+    <section class="section notes">
+        <div class="notes-content">
+            <div class="eyebrow">Programming corner</div>
+
+            <h2>More than just links.</h2>
+
+            <p>
+                Sometimes, there's a little programming involved.
+                I'm putting together C programming notes, explanations,
+                and useful references. A place to revisit concepts without
+                searching through twenty browser tabs.
+                <br><br>
+                It's still a work in progress. The semicolons are probably under control.
+            </p>
+        </div>
+
+        <a class="notes-button" href="c/index.html">
+            Explore C Notes →
+        </a>
+    </section>
+
+</main>
+
+<footer>
+    <span>Made with curiosity.</span>
+    <span>© <span id="year"></span> Trombzo</span>
+</footer>
+
+<div class="shortcuts" id="shortcuts">
+    <div class="panel">
+        <h2>Keyboard shortcuts</h2>
+
+        <div class="shortcut">
+            <span>Show shortcuts</span>
+            <kbd>?</kbd>
+        </div>
+
+        <div class="shortcut">
+            <span>Glitch effect</span>
+            <kbd>G</kbd>
+        </div>
+
+        <div class="shortcut">
+            <span>Close panel</span>
+            <kbd>Esc</kbd>
+        </div>
+
+        <p style="color:#98a6b8;font-size:12px;margin-top:18px">
+            There may be a few secrets hidden here.
+        </p>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const shortcuts = document.getElementById("shortcuts");
+const toast = document.getElementById("toast");
+
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2500);
+}
+
+function triggerGlitch() {
+    document.body.classList.remove("glitch");
+    void document.body.offsetWidth;
+    document.body.classList.add("glitch");
+
+    setTimeout(() => {
+        document.body.classList.remove("glitch");
+    }, 700);
+}
+
+document.addEventListener("keydown", event => {
+    if (event.target.matches("input, textarea, select")) return;
+
+    if (event.key === "?") {
+        shortcuts.classList.toggle("show");
+    }
+
+    if (event.key === "Escape") {
+        shortcuts.classList.remove("show");
+    }
+
+    if (event.key.toLowerCase() === "g") {
+        triggerGlitch();
+    }
+});
+
+shortcuts.addEventListener("click", event => {
+    if (event.target === shortcuts) {
+        shortcuts.classList.remove("show");
+    }
+});
+
+/* Konami code Easter egg */
+
+const secret = [
+    "ArrowUp", "ArrowUp",
+    "ArrowDown", "ArrowDown",
+    "ArrowLeft", "ArrowRight",
+    "ArrowLeft", "ArrowRight",
+    "b", "a"
+];
+
+let secretIndex = 0;
+
+document.addEventListener("keydown", event => {
+    if (event.key === secret[secretIndex]) {
+        secretIndex++;
+
+        if (secretIndex === secret.length) {
+            showToast("You found a hidden Trombzo secret!");
+            secretIndex = 0;
+        }
+    } else {
+        secretIndex = event.key === secret[0] ? 1 : 0;
+    }
+});
+</script>
+
+</body>
+</html>
