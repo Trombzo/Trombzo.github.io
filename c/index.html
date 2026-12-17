@@ -4,83 +4,1673 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+
 <title>C Notes | Trombzo</title>
+<meta name="description" content="Explore organised C programming notes, from programming fundamentals to pointers, memory management and low-level C concepts.">
 
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+    --sidebar-width: 265px;
+    --background: #080d18;
+    --text: #edf3ff;
+    --muted: #8998b0;
+    --blue: #65a5ff;
+    --border: rgba(255,255,255,.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+}
 
 body {
-    background: #080a0f;
-    color: #f3f6fc;
-    font-family: "Segoe UI", sans-serif;
-    min-height: 100vh;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 75% 10%, rgba(29,91,170,.13), transparent 38%),
+        radial-gradient(ellipse at 40% 90%, rgba(26,65,125,.10), transparent 45%),
+        var(--background);
+    color: var(--text);
+    font-family: Inter, system-ui, sans-serif;
 }
 
-header {
-    padding: 24px 5%;
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .16;
+    background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+    background-size: 42px 42px;
+}
+
+/* ==========================================
+   SIDEBAR
+   ========================================== */
+
+.sidebar {
+    position: fixed;
+    z-index: 20;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    min-width: 145px;
+    max-width: 420px;
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    padding: 18px 14px 16px;
+    background: rgba(8,13,24,.96);
+    border-right: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+}
+
+/* ==========================================
+   PREMIUM SEARCH BAR
+   ========================================== */
+
+.search-box {
+    position: relative;
+    flex-shrink: 0;
+    margin-bottom: 20px;
+}
+
+.search-container {
+    position: relative;
+    display: flex;
     align-items: center;
-    border-bottom: 1px solid #202c3d;
+    height: 49px;
+    border: 1px solid rgba(120,160,220,.14);
+    border-radius: 12px;
+    background: linear-gradient(145deg, #17243a, #0d1729);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.04),
+        0 6px 20px rgba(0,0,0,.2);
+    transition: .25s ease;
 }
 
-.logo {
-    font-size: 22px;
-    font-weight: 800;
+.search-container:hover {
+    border-color: rgba(120,170,255,.3);
+}
+
+.search-container:focus-within {
+    border-color: rgba(101,165,255,.75);
+    box-shadow:
+        0 0 0 3px rgba(74,143,255,.11),
+        0 0 24px rgba(54,127,255,.12);
+    background: linear-gradient(145deg, #1b2c47, #101e33);
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    width: 17px;
+    height: 17px;
+    color: #8198b9;
+    pointer-events: none;
+    transition: .25s ease;
+}
+
+.search-container:focus-within .search-icon {
+    color: #81b9ff;
+    transform: scale(1.1);
+}
+
+.search-input {
+    width: 100%;
+    height: 100%;
+    padding: 0 70px 0 42px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #edf4ff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 450;
+    letter-spacing: .15px;
+}
+
+.search-input::placeholder {
+    color: #8292aa;
+}
+
+.search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.search-shortcut {
+    position: absolute;
+    right: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 23px;
+    height: 23px;
+    padding: 0 6px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 6px;
+    background: rgba(255,255,255,.045);
+    color: #8295b0;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.search-box.has-query .search-shortcut {
+    display: none;
+}
+
+.clear-search {
+    position: absolute;
+    right: 10px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 6px;
+    background: rgba(255,255,255,.06);
+    color: #aebdd2;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.clear-search:hover {
+    color: #ffaaaa;
+    background: rgba(255,90,90,.12);
+    transform: rotate(90deg);
+}
+
+.search-status {
+    display: none;
+    margin: 10px 5px 0;
+    color: #8da6c8;
+    font-size: 10.5px;
+    letter-spacing: .2px;
+}
+
+/* ==========================================
+   TOPIC LIST
+   ========================================== */
+
+.topic-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    list-style: none;
+    padding: 2px 3px 14px;
+}
+
+.topic-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.topic-list::-webkit-scrollbar-thumb {
+    background: rgba(120,160,220,.18);
+    border-radius: 20px;
+}
+
+.topic-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(120,160,220,.35);
+}
+
+/* ==========================================
+   TOPIC LINKS
+   ========================================== */
+
+.topic-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 37px;
+    padding: 9px 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #9eacc2;
     text-decoration: none;
-    color: white;
+    font-size: 12px;
+    line-height: 1.45;
+    transition:
+        color .2s ease,
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
 }
 
-nav { display: flex; gap: 22px; }
+.topic-link:hover {
+    color: #e6f1ff;
+    background: rgba(78,140,235,.09);
+    border-color: rgba(101,165,255,.09);
+    transform: translateX(3px);
+}
 
-nav a {
-    color: #929fb2;
+.topic-link.active {
+    color: #a4ceff;
+    background: linear-gradient(
+        100deg,
+        rgba(65,135,240,.18),
+        rgba(65,135,240,.055)
+    );
+    border-color: rgba(101,165,255,.15);
+    box-shadow: inset 0 0 15px rgba(65,135,240,.035);
+}
+
+.topic-link.active::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: #70adff;
+    box-shadow: 0 0 10px rgba(80,155,255,.5);
+}
+
+.standalone-link {
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.055);
+}
+
+.standalone-link .topic-link {
+    min-height: 41px;
+    font-size: 12.5px;
+    font-weight: 550;
+}
+
+/* ==========================================
+   FILE ICONS
+   ========================================== */
+
+.file-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    background: rgba(130,160,205,.075);
+    color: #8197b7;
+    font-size: 12px;
+    transition: .2s ease;
+}
+
+.topic-link:hover .file-icon {
+    background: rgba(101,165,255,.13);
+    color: #9bc7ff;
+}
+
+.topic-link.active .file-icon {
+    background: rgba(101,165,255,.16);
+    color: #91c2ff;
+}
+
+/* ==========================================
+   CATEGORY FOLDERS
+   ========================================== */
+
+.category {
+    margin: 4px 0;
+}
+
+.category-heading {
+    position: relative;
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #b7c6dc;
+    text-align: left;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: .22s ease;
+}
+
+.category-heading:hover {
+    background: rgba(255,255,255,.045);
+    border-color: rgba(255,255,255,.055);
+    color: #edf4ff;
+}
+
+.category.open > .category-heading {
+    background: rgba(75,135,220,.065);
+    border-color: rgba(101,165,255,.08);
+    color: #d3e5ff;
+}
+
+/* Folder icon */
+
+.folder-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: rgba(92,151,240,.10);
+    color: #82b7ff;
+    font-size: 13px;
+    transition: .2s ease;
+}
+
+.category-heading:hover .folder-icon,
+.category.open .folder-icon {
+    background: rgba(92,151,240,.17);
+    color: #a5ceff;
+}
+
+/* Category number */
+
+.folder-number {
+    color: #6f85a4;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .4px;
+}
+
+/* Category title */
+
+.category-title {
+    min-width: 0;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Lesson count */
+
+.category-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 19px;
+    padding: 0 5px;
+    border: 1px solid rgba(255,255,255,.045);
+    border-radius: 6px;
+    background: rgba(255,255,255,.045);
+    color: #8295af;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+/* Chevron */
+
+.chevron {
+    color: #7185a2;
+    font-size: 17px;
+    line-height: 1;
+    transition: transform .25s ease, color .2s ease;
+}
+
+.category.open .chevron {
+    transform: rotate(90deg);
+    color: #88baff;
+}
+
+/* ==========================================
+   NESTED LESSONS
+   ========================================== */
+
+.category-items {
+    display: none;
+    list-style: none;
+    position: relative;
+    margin: 5px 0 7px 18px;
+    padding: 3px 0 3px 9px;
+    border-left: 1px solid rgba(111,151,204,.17);
+}
+
+.category.open .category-items {
+    display: block;
+}
+
+.category-items .topic-link {
+    min-height: 34px;
+    padding: 7px 8px;
+    margin: 2px 0;
+    font-size: 11.5px;
+    border-radius: 7px;
+}
+
+.category-items .topic-link::before {
+    left: -10px;
+}
+
+.category-items .topic-link.active {
+    background: rgba(67,133,231,.13);
+}
+
+/* ==========================================
+   SEARCH MATCHES
+   ========================================== */
+
+.category.search-match .category-items {
+    display: block;
+}
+
+.category.search-match > .category-heading {
+    background: rgba(75,145,255,.075);
+    border-color: rgba(101,165,255,.13);
+}
+
+.no-results {
+    margin-top: 8px;
+    padding: 18px 12px;
+    border: 1px dashed rgba(255,255,255,.10);
+    border-radius: 9px;
+    background: rgba(255,255,255,.02);
+    color: #8799b3;
+    font-size: 11.5px;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   RESIZE HANDLE
+   ========================================== */
+
+.resize-handle {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--sidebar-width) - 3px);
+    width: 6px;
+    cursor: col-resize;
+}
+
+.resize-handle:hover,
+.resize-handle.dragging {
+    background: rgba(91,155,255,.35);
+}
+
+/* ==========================================
+   MAIN AREA
+   ========================================== */
+
+.main-area {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* ==========================================
+   TOP NAVIGATION
+   ========================================== */
+
+.top-nav {
+    position: relative;
+    z-index: 10;
+    flex: 0 0 70px;
+    width: 100%;
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: rgba(8,13,24,.75);
+    border-bottom: 1px solid rgba(255,255,255,.035);
+    backdrop-filter: blur(16px);
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    list-style: none;
+}
+
+.nav-menu a {
+    position: relative;
+    display: block;
+    padding: 10px 17px;
+    border-radius: 8px;
+    color: #a8b5ca;
     text-decoration: none;
     font-size: 13px;
+    transition: .2s ease;
 }
 
-nav a:hover { color: #3998ff; }
-
-main {
-    min-height: 75vh;
+.nav-menu a:hover {
+    color: #edf5ff;
+    background: rgba(75,145,255,.11);
+    transform: translateY(-2px);
 }
 
-footer {
-    padding: 22px;
-    border-top: 1px solid #202c3d;
-    color: #929fb2;
-    text-align: center;
-    font-size: 12px;
+.nav-menu a.active {
+    color: #91bdff;
 }
 
-@media(max-width:550px) {
-    header { align-items: flex-start; gap: 15px; }
-    nav { gap: 12px; }
-    nav a { font-size: 11px; }
+.nav-menu a.active::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 17px;
+    right: 17px;
+    height: 2px;
+    border-radius: 5px;
+    background: var(--blue);
+}
+
+/* ==========================================
+   IFRAME WORKSPACE
+   ========================================== */
+
+.workspace {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    background: #080d18;
+}
+
+.topic-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #080d18;
+    color-scheme: dark;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 700px) {
+    :root {
+        --sidebar-width: 190px;
+    }
+
+    .sidebar {
+        padding: 14px 10px;
+    }
+
+    .category-heading {
+        gap: 6px;
+    }
+
+    .topic-link {
+        font-size: 11.5px;
+    }
+
+    .top-nav {
+        flex-basis: 62px;
+        padding: 8px 10px;
+    }
+
+    .nav-menu {
+        gap: 1px;
+    }
+
+    .nav-menu a {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --sidebar-width: 155px;
+    }
+
+    .search-input {
+        font-size: 11px;
+        padding-left: 34px;
+    }
+
+    .search-icon {
+        left: 10px;
+    }
+
+    .search-shortcut {
+        display: none;
+    }
+
+    .category-heading {
+        gap: 5px;
+        padding: 8px 6px;
+        font-size: 10px;
+    }
+
+    .category-items {
+        margin-left: 11px;
+        padding-left: 7px;
+    }
+
+    .category-items .topic-link {
+        font-size: 10px;
+        gap: 6px;
+    }
+
+    .folder-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .nav-menu a {
+        padding: 8px 7px;
+        font-size: 10px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-    <a href="../index.html" class="logo">Trombzo</a>
+<aside class="sidebar">
 
-    <nav>
-        <a href="../index.html">Home</a>
-        <a href="../about/index.html">About</a>
-        <a href="index.html">C Notes</a>
+    <!-- SEARCH -->
+    <div class="search-box" id="searchBox">
+
+        <div class="search-container">
+
+            <svg class="search-icon"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+            </svg>
+
+            <input
+                type="search"
+                class="search-input"
+                id="topicSearch"
+                placeholder="Find a topic..."
+                autocomplete="off"
+                aria-label="Search C notes"
+            >
+
+            <button
+                class="clear-search"
+                id="clearSearch"
+                type="button"
+                aria-label="Clear search"
+            >×</button>
+
+            <span class="search-shortcut">/</span>
+
+        </div>
+
+        <div class="search-status" id="searchStatus"></div>
+
+    </div>
+
+    <!-- TOPIC LIST -->
+    <ul class="topic-list" id="topicList"></ul>
+
+</aside>
+
+<div class="resize-handle" id="resizeHandle"></div>
+
+<main class="main-area">
+
+    <nav class="top-nav">
+        <ul class="nav-menu">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../about/index.html">About</a></li>
+            <li><a href="index.html" class="active">C Notes</a></li>
+        </ul>
     </nav>
-</header>
 
-<main>
-    <!-- C Notes content will be designed later. -->
+    <section class="workspace">
+
+        <iframe
+            class="topic-frame"
+            id="topicFrame"
+            name="topicFrame"
+            src="getting-started.html"
+            title="C Notes content"
+        ></iframe>
+
+    </section>
+
 </main>
 
-<footer>Made with curiosity.</footer>
-
 <script>
-// C Notes JavaScript will be added later.
+
+/* ==========================================
+   C NOTES DIRECTORY
+   ========================================== */
+
+const topicGroups = [
+
+    {
+        type: "standalone",
+        title: "Getting Started",
+        file: "getting-started.html",
+        description: "How to use these notes",
+        keywords: "start welcome guide learning notes"
+    },
+
+    {
+        type: "category",
+        number: "01",
+        title: "Introduction to C",
+        topics: [
+            {
+                title: "History of C",
+                file: "history-of-c.html",
+                keywords: "history origin development dennis ritchie"
+            },
+            {
+                title: "Features of C",
+                file: "features-of-c.html",
+                keywords: "features characteristics portability efficiency"
+            },
+            {
+                title: "How C Programs Work",
+                file: "how-c-programs-work.html",
+                keywords: "program source code execution compiler"
+            },
+            {
+                title: "C Standards",
+                file: "c-standards.html",
+                keywords: "ansi iso c89 c90 c99 c11 c17 c23"
+            }
+        ]
+    },
+
+    {
+        type: "category",
+        number: "02",
+        title: "C Fundamentals",
+        topics: [
+            {
+                title: "Variables and Data Types",
+                file: "variables-and-data-types.html",
+                keywords: "variables data types int float char double declaration"
+            },
+            {
+                title: "Operators",
+                file: "operators.html",
+                keywords: "arithmetic relational logical assignment"
+            },
+            {
+                title: "Conditional Statements",
+                file: "conditional-statements.html",
+                keywords: "if else else if switch decision condition"
+            },
+            {
+                title: "Loops",
+                file: "loops.html",
+                keywords: "for while do while iteration repetition"
+            },
+            {
+                title: "Functions",
+                file: "functions.html",
+                keywords: "function parameter argument return"
+            },
+            {
+                title: "Recursion",
+                file: "recursion.html",
+                keywords: "recursive function base case call stack"
+            },
+            {
+                title: "Scope and Storage Classes",
+                file: "scope-and-storage-classes.html",
+                keywords: "scope local global auto static extern register lifetime"
+            }
+        ]
+    },
+
+    {
+        type: "category",
+        number: "03",
+        title: "Arrays and Strings",
+        topics: [
+            {
+                title: "One-Dimensional Arrays",
+                file: "one-dimensional-arrays.html",
+                keywords: "array single dimension index elements"
+            },
+            {
+                title: "Multidimensional Arrays",
+                file: "multidimensional-arrays.html",
+                keywords: "two dimensional 2d matrix rows columns"
+            },
+            {
+                title: "Character Arrays",
+                file: "character-arrays.html",
+                keywords: "char character array"
+            },
+            {
+                title: "String Representation",
+                file: "string-representation.html",
+                keywords: "string representation characters"
+            },
+            {
+                title: "Null Terminators",
+                file: "null-terminators.html",
+                keywords: "null terminator zero character string end"
+            },
+            {
+                title: "Manual String Operations",
+                file: "manual-string-operations.html",
+                keywords: "string length copy compare concatenate manual"
+            }
+        ]
+    },
+
+    {
+        type: "category",
+        number: "04",
+        title: "Pointers",
+        topics: [
+            {
+                title: "Pointer Fundamentals",
+                file: "pointer-fundamentals.html",
+                keywords: "pointer basics introduction memory"
+            },
+            {
+                title: "Address and Dereferencing",
+                file: "address-and-dereferencing.html",
+                keywords: "address operator dereference ampersand asterisk"
+            },
+            {
+                title: "Pointer Arithmetic",
+                file: "pointer-arithmetic.html",
+                keywords: "pointer increment decrement addition subtraction"
+            },
+            {
+                title: "Pointers and Arrays",
+                file: "pointers-and-arrays.html",
+                keywords: "array pointer indexing"
+            },
+            {
+                title: "Pointers and Strings",
+                file: "pointers-and-strings.html",
+                keywords: "string pointer character"
+            },
+            {
+                title: "Pointer to Pointer",
+                file: "pointer-to-pointer.html",
+                keywords: "double pointer multiple indirection"
+            },
+            {
+                title: "Array of Pointers",
+                file: "array-of-pointers.html",
+                keywords: "pointer array collection"
+            },
+            {
+                title: "Pointer to Array",
+                file: "pointer-to-array.html",
+                keywords: "array pointer declaration"
+            },
+            {
+                title: "Function Pointers",
+                file: "function-pointers.html",
+                keywords: "function pointer callback"
+            },
+            {
+                title: "Void Pointers",
+                file: "void-pointers.html",
+                keywords: "void generic pointer"
+            },
+            {
+                title: "Constant Pointers",
+                file: "constant-pointers.html",
+                keywords: "const pointer constant"
+            }
+        ]
+    },
+
+    {
+        type: "category",
+        number: "05",
+        title: "Memory Management",
+        topics: [
+            {
+                title: "Stack and Heap",
+                file: "stack-and-heap.html",
+                keywords: "stack heap memory regions"
+            },
+            {
+                title: "Static and Automatic Memory",
+                file: "static-and-automatic-memory.html",
+                keywords: "static automatic storage duration"
+            },
+            {
+                title: "Dynamic Memory Allocation",
+                file: "dynamic-memory-allocation.html",
+                keywords: "malloc calloc realloc free allocation"
+            },
+            {
+                title: "Memory Layout",
+                file: "memory-layout.html",
+                keywords: "memory segments layout text data bss"
+            },
+            {
+                title: "Memory Alignment",
+                file: "memory-alignment.html",
+                keywords: "alignment address boundary"
+            },
+            {
+                title: "Structure Padding",
+                file: "structure-padding.html",
+                keywords: "struct padding memory layout"
+            },
+            {
+                title: "Memory Leaks",
+                file: "memory-leaks.html",
+                keywords: "leak allocation free"
+            },
+            {
+                title: "Dangling Pointers",
+                file: "dangling-pointers.html",
+                keywords: "dangling pointer invalid reference"
+            },
+            {
+                title: "Memory Fragmentation",
+                file: "memory-fragmentation.html",
+                keywords: "fragmentation internal external memory"
+            }
+        ]
+    },
+
+    {
+        type: "category",
+        number: "06",
+        title: "Data Representation",
+        topics: [
+            {
+                title: "Binary and Hexadecimal",
+                file: "binary-and-hexadecimal.html",
+                keywords: "binary hexadecimal base 2 base 16"
+            },
+            {
+                title: "Integer Representation",
+                file: "integer-representation.html",
+                keywords: "integer number representation"
+            },
+            {
+                title: "Signed and Unsigned Types",
+                file: "signed-and-unsigned-types.html",
+                keywords: "signed unsigned integer"
+            },
+            {
+                title: "Two's Complement",
+                file: "twos-complement.html",
+                keywords: "twos complement negative numbers"
+            },
+            {
+                title: "Endianness",
+                file: "endianness.html",
+                keywords: "big endian little endian byte order"
+            },
+            {
+                title: "Type Sizes",
+                file: "type-sizes.html",
+                keywords: "sizeof size bytes integer"
+            },
+            {
+                title: "Type Conversion",
+                file: "type-conversion.html",
+                keywords: "casting conversion implicit explicit"
+            },
+            {
+                title: "Bit Fields",
+                file: "bit-fields.html",
+                keywords: "bit field structure"
+            },
+            {
+                title: "Unions",
+                file: "unions.html",
+                keywords: "union shared memory"
+            },
+            {
+                title: "Structures",
+                file: "structures.html",
+                keywords: "struct member aggregate"
+            }
+        ]
+    },
+
+    {
+        type: "category",
+        number: "07",
+        title: "Bitwise Programming",
+        topics: [
+            {
+                title: "Bitwise AND",
+                file: "bitwise-and.html",
+                keywords: "and ampersand bit operator"
+            },
+            {
+                title: "Bitwise OR",
+                file: "bitwise-or.html",
+                keywords: "or pipe bit operator"
+            },
+            {
+                title: "Bitwise XOR",
+                file: "bitwise-xor.html",
+                keywords: "xor exclusive or"
+            },
+            {
+                title: "Bitwise NOT",
+                file: "bitwise-not.html",
+                keywords: "not complement inversion"
+            },
+            {
+                title: "Left and Right Shifts",
+                file: "left-and-right-shifts.html",
+                keywords: "shift left right bit"
+            },
+            {
+                title: "Bit Masking",
+                file: "bit-masking.html",
+                keywords: "mask bit mask"
+            },
+            {
+                title: "Setting Bits",
+                file: "setting-bits.html",
+                keywords: "set bit turn on"
+            },
+            {
+                title: "Clearing Bits",
+                file: "clearing-bits.html",
+                keywords: "clear bit turn off"
+            },
+            {
+                title: "Toggling Bits",
+                file: "toggling-bits.html",
+                keywords: "toggle flip bit"
+            },
+            {
+                title: "Checking Bits",
+                file: "checking-bits.html",
+                keywords: "check test bit"
+            }
+        ]
+    },
+
+    {
+        type: "category",
+        number: "08",
+        title: "Advanced C",
+        topics: [
+            {
+                title: "Preprocessor",
+                file: "preprocessor.html",
+                keywords: "preprocessing directives"
+            },
+            {
+                title: "Macros",
+                file: "macros.html",
+                keywords: "define macro function like"
+            },
+            {
+                title: "Header Files",
+                file: "header-files.html",
+                keywords: "include header h file"
+            },
+            {
+                title: "Multiple Source Files",
+                file: "multiple-source-files.html",
+                keywords: "source files modular programming"
+            },
+            {
+                title: "Compilation Process",
+                file: "compilation-process.html",
+                keywords: "compile preprocessing assembly object"
+            },
+            {
+                title: "Linking",
+                file: "linking.html",
+                keywords: "linker symbols object files"
+            },
+            {
+                title: "Static and External Linkage",
+                file: "static-and-external-linkage.html",
+                keywords: "static extern internal external linkage"
+            },
+            {
+                title: "const",
+                file: "const.html",
+                keywords: "constant qualifier read only"
+            },
+            {
+                title: "volatile",
+                file: "volatile.html",
+                keywords: "volatile qualifier memory"
+            },
+            {
+                title: "restrict",
+                file: "restrict.html",
+                keywords: "restrict pointer qualifier"
+            },
+            {
+                title: "Undefined Behavior",
+                file: "undefined-behavior.html",
+                keywords: "undefined behavior compiler"
+            },
+            {
+                title: "Strict Aliasing",
+                file: "strict-aliasing.html",
+                keywords: "aliasing type access"
+            },
+            {
+                title: "Alignment Requirements",
+                file: "alignment-requirements.html",
+                keywords: "alignment requirements object"
+            }
+        ]
+    }
+
+];
+
+
+/* ==========================================
+   ELEMENT REFERENCES
+   ========================================== */
+
+const topicList = document.getElementById("topicList");
+const searchInput = document.getElementById("topicSearch");
+const clearSearch = document.getElementById("clearSearch");
+const searchStatus = document.getElementById("searchStatus");
+const searchBox = document.getElementById("searchBox");
+const topicFrame = document.getElementById("topicFrame");
+
+let currentTopic = "getting-started.html";
+let searchActive = false;
+
+
+/* ==========================================
+   CREATE TOPIC LINK
+   ========================================== */
+
+function createTopicLink(topic, standalone = false) {
+
+    const li = document.createElement("li");
+
+    const link = document.createElement("a");
+
+    link.className = "topic-link";
+    link.href = topic.file;
+    link.target = "topicFrame";
+    link.dataset.file = topic.file;
+
+    if (!standalone) {
+
+        const icon = document.createElement("span");
+
+        icon.className = "file-icon";
+        icon.textContent = "↳";
+
+        link.appendChild(icon);
+
+    }
+
+    const text = document.createElement("span");
+
+    text.textContent = topic.title;
+
+    link.appendChild(text);
+
+    if (topic.file === currentTopic) {
+        link.classList.add("active");
+    }
+
+    link.addEventListener("click", () => {
+
+        currentTopic = topic.file;
+
+        updateActiveTopic();
+
+    });
+
+    li.appendChild(link);
+
+    return li;
+}
+
+
+/* ==========================================
+   UPDATE ACTIVE TOPIC
+   ========================================== */
+
+function updateActiveTopic() {
+
+    document.querySelectorAll(".topic-link").forEach(link => {
+
+        link.classList.toggle(
+            "active",
+            link.dataset.file === currentTopic
+        );
+
+    });
+
+}
+
+
+/* ==========================================
+   CREATE CATEGORY
+   ========================================== */
+
+function createCategory(group, matchingTopics = null, searchMode = false) {
+
+    const category = document.createElement("li");
+
+    category.className = "category";
+
+    const heading = document.createElement("button");
+
+    heading.className = "category-heading";
+    heading.type = "button";
+
+    const folder = document.createElement("span");
+
+    folder.className = "folder-icon";
+    folder.textContent = "▰";
+
+    const number = document.createElement("span");
+
+    number.className = "folder-number";
+    number.textContent = group.number;
+
+    const title = document.createElement("span");
+
+    title.className = "category-title";
+    title.textContent = group.title;
+
+    const count = document.createElement("span");
+
+    count.className = "category-count";
+
+    count.textContent = searchMode
+        ? matchingTopics.length
+        : group.topics.length;
+
+    const arrow = document.createElement("span");
+
+    arrow.className = "chevron";
+    arrow.textContent = "›";
+
+    heading.append(folder, number, title, count, arrow);
+
+    const items = document.createElement("ul");
+
+    items.className = "category-items";
+
+    const visibleTopics = matchingTopics || group.topics;
+
+    visibleTopics.forEach(topic => {
+
+        items.appendChild(createTopicLink(topic));
+
+    });
+
+    heading.addEventListener("click", () => {
+
+        category.classList.toggle("open");
+
+    });
+
+    category.append(heading, items);
+
+    if (searchMode) {
+
+        category.classList.add("open", "search-match");
+
+    } else {
+
+        const hasActiveTopic = group.topics.some(
+            topic => topic.file === currentTopic
+        );
+
+        if (hasActiveTopic) {
+            category.classList.add("open");
+        }
+
+    }
+
+    return category;
+}
+
+
+/* ==========================================
+   NORMAL SIDEBAR
+   ========================================== */
+
+function renderNormalSidebar() {
+
+    topicList.innerHTML = "";
+
+    topicGroups.forEach(group => {
+
+        if (group.type === "standalone") {
+
+            const item = createTopicLink(group, true);
+
+            item.classList.add("standalone-link");
+
+            topicList.appendChild(item);
+
+        }
+
+        if (group.type === "category") {
+
+            topicList.appendChild(createCategory(group));
+
+        }
+
+    });
+
+    updateActiveTopic();
+
+}
+
+
+/* ==========================================
+   SEARCH RESULTS
+   ========================================== */
+
+function renderSearchResults(query) {
+
+    const search = query.trim().toLowerCase();
+
+    topicList.innerHTML = "";
+
+    let totalResults = 0;
+
+    topicGroups.forEach(group => {
+
+        if (group.type === "standalone") {
+
+            const content = (
+                group.title + " " +
+                group.description + " " +
+                group.keywords
+            ).toLowerCase();
+
+            if (content.includes(search)) {
+
+                const item = createTopicLink(group, true);
+
+                item.classList.add("standalone-link");
+
+                topicList.appendChild(item);
+
+                totalResults++;
+
+            }
+
+            return;
+        }
+
+        if (group.type === "category") {
+
+            const matches = group.topics.filter(topic => {
+
+                const content = (
+                    topic.title + " " +
+                    topic.keywords + " " +
+                    group.title
+                ).toLowerCase();
+
+                return content.includes(search);
+
+            });
+
+            if (matches.length > 0) {
+
+                topicList.appendChild(
+                    createCategory(group, matches, true)
+                );
+
+                totalResults += matches.length;
+
+            }
+
+        }
+
+    });
+
+
+    if (totalResults === 0) {
+
+        const empty = document.createElement("li");
+
+        empty.className = "no-results";
+
+        empty.textContent =
+            "No matching topics found. Try another keyword.";
+
+        topicList.appendChild(empty);
+
+    }
+
+
+    searchStatus.style.display = "block";
+
+    searchStatus.textContent =
+        totalResults +
+        (totalResults === 1
+            ? " matching topic"
+            : " matching topics");
+
+}
+
+
+/* ==========================================
+   HANDLE SEARCH
+   ========================================== */
+
+function handleSearch() {
+
+    const query = searchInput.value.trim();
+
+    clearSearch.style.display = query ? "flex" : "none";
+
+    searchBox.classList.toggle("has-query", Boolean(query));
+
+    searchActive = Boolean(query);
+
+    if (searchActive) {
+
+        renderSearchResults(query);
+
+    } else {
+
+        searchStatus.style.display = "none";
+
+        renderNormalSidebar();
+
+    }
+
+}
+
+searchInput.addEventListener("input", handleSearch);
+
+
+/* ==========================================
+   CLEAR SEARCH
+   ========================================== */
+
+clearSearch.addEventListener("click", () => {
+
+    searchInput.value = "";
+
+    handleSearch();
+
+    searchInput.focus();
+
+});
+
+
+/* ==========================================
+   IFRAME NAVIGATION SYNC
+   ========================================== */
+
+topicFrame.addEventListener("load", () => {
+
+    try {
+
+        const frameURL = new URL(
+            topicFrame.contentWindow.location.href
+        );
+
+        const filename = frameURL.pathname.split("/").pop();
+
+        const allFiles = topicGroups.flatMap(group => {
+
+            if (group.type === "standalone") {
+                return [group.file];
+            }
+
+            return group.topics.map(topic => topic.file);
+
+        });
+
+        if (allFiles.includes(filename)) {
+
+            currentTopic = filename;
+
+            if (searchActive) {
+
+                renderSearchResults(searchInput.value);
+
+            } else {
+
+                renderNormalSidebar();
+
+            }
+
+        }
+
+    } catch (error) {
+
+        // Ignore pages outside this site's origin.
+
+    }
+
+});
+
+
+/* ==========================================
+   KEYBOARD SHORTCUTS
+   ========================================== */
+
+document.addEventListener("keydown", event => {
+
+    const active = document.activeElement;
+
+    const typing = active &&
+        ["INPUT", "TEXTAREA"].includes(active.tagName);
+
+    if (event.key === "/" && !typing) {
+
+        event.preventDefault();
+
+        searchInput.focus();
+
+    }
+
+    if (event.key === "Escape" && active === searchInput) {
+
+        searchInput.value = "";
+
+        handleSearch();
+
+        searchInput.blur();
+
+    }
+
+});
+
+
+/* ==========================================
+   SIDEBAR RESIZING
+   ========================================== */
+
+const resizeHandle = document.getElementById("resizeHandle");
+
+let resizing = false;
+
+resizeHandle.addEventListener("pointerdown", event => {
+
+    resizing = true;
+
+    resizeHandle.classList.add("dragging");
+
+    resizeHandle.setPointerCapture(event.pointerId);
+
+    document.body.style.cursor = "col-resize";
+
+    document.body.style.userSelect = "none";
+
+});
+
+
+resizeHandle.addEventListener("pointermove", event => {
+
+    if (!resizing) return;
+
+    const width = Math.max(
+        145,
+        Math.min(420, event.clientX)
+    );
+
+    document.documentElement.style.setProperty(
+        "--sidebar-width",
+        width + "px"
+    );
+
+});
+
+
+function stopResizing() {
+
+    resizing = false;
+
+    resizeHandle.classList.remove("dragging");
+
+    document.body.style.cursor = "";
+
+    document.body.style.userSelect = "";
+
+}
+
+resizeHandle.addEventListener("pointerup", stopResizing);
+
+resizeHandle.addEventListener("pointercancel", stopResizing);
+
+
+/* ==========================================
+   INITIALISE
+   ========================================== */
+
+renderNormalSidebar();
+
 </script>
 
 </body>
