@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Stack and Heap | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 12% 8%,rgba(57,152,255,.11),transparent 32%),radial-gradient(ellipse at 92% 82%,rgba(57,152,255,.07),transparent 34%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 34px,rgba(57,152,255,.018) 35px 36px,transparent 37px 70px)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080b12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff);box-shadow:0 0 12px rgba(57,152,255,.5)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}
+h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}
+strong{color:var(--text)}
+.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}
+.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}
+section{margin:42px 0;scroll-margin-top:25px}
+.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}
+.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}
+.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}
+.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}
+.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}
+.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}
+.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.cell{flex:1;min-width:115px;padding:12px 8px;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c;text-align:center}
+.cell.active{background:#3998ff30;border-color:var(--blue-light)}
+.cell b{display:block;color:var(--text);font:14px Consolas}
+.cell small{color:var(--muted);font-size:10px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}
+summary{cursor:pointer;color:#dceaff;font-weight:650}
+details p{font-size:13px}
+.quiz-question{font-weight:650;margin-bottom:12px}
+.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}
+.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}
+.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}
+.closing h2{font-size:20px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Memory Management</div>
+<h1>Stack and Heap</h1>
+<p class="intro">A C program needs memory for local variables, function calls, dynamically allocated objects, and other data. Stack and heap are common implementation concepts used to describe two ways memory is organised and managed.</p>
+<div class="meta"><span>Memory regions</span><span>Function calls</span><span>Dynamic allocation</span><span>Object lifetime</span></div>
+<hr>
+
+<section>
+<span class="number">01 / FUNDAMENTALS</span>
+<h2>What Is the Stack?</h2>
+<p>The <strong>stack</strong> is a common memory-management mechanism used by implementations to handle function calls. When a function is called, the implementation may reserve a region of storage for information associated with that call. This region is often called a stack frame.</p>
+<p>A stack frame may contain local variables, saved register information, function parameters, and other bookkeeping data. When the function returns, the storage associated with that call can usually be reclaimed.</p>
+<div class="grid">
+<div class="tile"><b>Typical purpose</b><p>Managing function calls and temporary local data.</p></div>
+<div class="tile"><b>Common lifetime</b><p>Often associated with the execution of a function or block.</p></div>
+<div class="tile"><b>Management</b><p>Usually handled automatically by the compiler and runtime.</p></div>
+<div class="tile"><b>Limitation</b><p>Large automatic objects or deep recursion may exceed implementation limits.</p></div>
+</div>
+<div class="note"><strong>C language distinction:</strong> C specifies storage duration and object lifetime. It does not require every implementation to use a physical stack for automatic objects.</div>
+</section>
+
+<section>
+<span class="number">02 / FUNDAMENTALS</span>
+<h2>What Is the Heap?</h2>
+<p>The <strong>heap</strong> is a common name for storage used by dynamic memory allocation. C provides standard library functions such as <code>malloc()</code>, <code>calloc()</code>, <code>realloc()</code>, and <code>free()</code> in <code>&lt;stdlib.h&gt;</code>.</p>
+<p>Unlike an ordinary local variable, a dynamically allocated object does not automatically stop existing when the function that requested it returns. Its allocated lifetime continues until the storage is released or the program terminates.</p>
+<div class="grid">
+<div class="tile"><b>Typical purpose</b><p>Data whose size or lifetime is determined during execution.</p></div>
+<div class="tile"><b>Common lifetime</b><p>From successful allocation until the corresponding release.</p></div>
+<div class="tile"><b>Management</b><p>The program must arrange for the correct allocation and release.</p></div>
+<div class="tile"><b>Limitation</b><p>Allocation can fail, and careless ownership can cause leaks or invalid accesses.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">03 / COMPARISON</span>
+<h2>Stack vs Heap</h2>
+<div class="grid">
+<div class="tile"><b>Stack-style storage</b><p>Often used for function-call information and automatic objects. Storage is commonly reclaimed as the relevant calls or blocks finish.</p></div>
+<div class="tile"><b>Heap-style storage</b><p>Used for dynamically allocated objects. The program controls when allocated storage is released.</p></div>
+<div class="tile"><b>Automatic management</b><p>Ordinary automatic objects do not require an explicit release function.</p></div>
+<div class="tile"><b>Explicit management</b><p>Allocated objects must be released with the appropriate allocation-management function.</p></div>
+</div>
+<div class="note"><strong>Do not treat this as a guaranteed memory map.</strong> The physical arrangement and allocation strategy are implementation-dependent. The C standard defines object behaviour, not a mandatory stack-and-heap diagram.</div>
+</section>
+
+<section>
+<span class="number">04 / VISUAL MODEL</span>
+<h2>Explore the Two Memory Models</h2>
+<p>Select a model to see how its lifetime is commonly managed. This is a conceptual illustration, not a representation of fixed physical addresses.</p>
+<div class="visual">
+<div class="visual-title">Memory lifetime explorer</div>
+<div class="visual-row" id="memoryCells">
+<div class="cell active"><small>Function begins</small><b>Local object</b></div>
+<div class="cell"><small>Function runs</small><b>Object in use</b></div>
+<div class="cell"><small>Function returns</small><b>Lifetime ends</b></div>
+</div>
+<p class="feedback" id="memoryInfo">An automatic local object exists during the relevant block execution.</p>
+<div class="controls">
+<button class="control-btn" id="memoryPrev">← Previous</button>
+<button class="control-btn" id="memoryNext">Next stage →</button>
+<button class="control-btn" id="memorySwitch">Show heap model</button>
+</div>
+</div>
+</section>
+
+<section>
+<span class="number">05 / C EXAMPLE</span>
+<h2>Automatic Object and Dynamic Allocation</h2>
+<p>This program creates an ordinary local integer and requests storage for another integer dynamically. It checks whether allocation succeeded before accessing the allocated object.</p>
+<div class="code-card">
+<div class="code-head"><span>stack_heap.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    int local_value = 25;
+
+    int *dynamic_value = malloc(sizeof *dynamic_value);
+
+    if (dynamic_value == NULL) {
+        puts("Allocation failed.");
+        return 1;
+    }
+
+    *dynamic_value = 80;
+
+    printf("Local value: %d\n", local_value);
+    printf("Dynamic value: %d\n", *dynamic_value);
+
+    free(dynamic_value);
+    dynamic_value = NULL;
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Local value: 25
+Dynamic value: 80</div>
+</div>
+<h3>Understanding the important statements</h3>
+<p><code>local_value</code> is an automatic local object. Its lifetime is associated with the execution of the <code>main</code> block.</p>
+<p><code>malloc(sizeof *dynamic_value)</code> requests enough storage for one object of the type pointed to by <code>dynamic_value</code>. The <code>sizeof</code> expression does not require the pointer to be dereferenced at runtime.</p>
+<p>The returned pointer is checked against <code>NULL</code>. If the allocation succeeds, the program writes a value through the pointer. Finally, <code>free()</code> releases the allocated storage.</p>
+<div class="note"><strong>Why use sizeof *pointer?</strong> It keeps the allocation size connected to the pointed-to type. If the pointer's declared type changes, the allocation expression is less likely to become outdated.</div>
+</section>
+
+<section>
+<span class="number">06 / FUNCTION CALLS</span>
+<h2>How Function Calls Use Temporary Storage</h2>
+<p>Consider a function that receives two integers and calculates their sum. Each call has its own parameters and local execution state.</p>
+<div class="code-card">
+<div class="code-head"><span>function_calls.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int add(int a, int b)
+{
+    int result = a + b;
+    return result;
+}
+
+int main(void)
+{
+    int answer = add(12, 8);
+    printf("Answer: %d\n", answer);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Answer: 20</div>
+</div>
+<p>Conceptually, the call to <code>add()</code> has its own parameters, <code>a</code> and <code>b</code>, and its own local variable, <code>result</code>. When the function returns, the lifetime of these automatic objects ends.</p>
+<p>The compiler may use registers, stack storage, or optimisation to implement this behaviour. The C language does not require a specific instruction sequence or physical location.</p>
+</section>
+
+<section>
+<span class="number">07 / HARDWARE CONNECTION</span>
+<h2>What Happens Inside the Computer?</h2>
+<p>A running process commonly uses a virtual address space. The operating system and memory-management hardware coordinate how virtual addresses are mapped to physical memory and how access permissions are enforced.</p>
+<p>For function calls, a processor architecture and its calling convention define how arguments, return information, registers, and stack-related state are handled. Many architectures use a stack pointer register, but not every local variable must occupy a stack location.</p>
+<p>Dynamic allocation is commonly implemented by a runtime allocator. It manages available blocks and may request additional memory from the operating system when needed. The exact allocation strategy differs between systems.</p>
+<div class="grid">
+<div class="tile"><b>CPU</b><p>Executes instructions and performs memory reads and writes.</p></div>
+<div class="tile"><b>RAM</b><p>Stores active program data while the computer is running.</p></div>
+<div class="tile"><b>Operating system</b><p>Manages process address spaces and memory protection.</p></div>
+<div class="tile"><b>Memory allocator</b><p>Tracks dynamically allocated blocks and their release.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">08 / COMMON MISTAKES</span>
+<h2>Errors to Avoid</h2>
+<details><summary>Assuming every local variable is physically on the stack</summary><p>The C standard defines automatic storage duration, not a mandatory physical location. An optimiser may keep a value in a register or eliminate the object when doing so preserves observable behaviour.</p></details>
+<details><summary>Forgetting to release allocated memory</summary><p>If the program loses access to an allocation without releasing it, the storage remains allocated for the program's lifetime. This is a memory leak.</p></details>
+<details><summary>Returning the address of a local variable</summary><p>An automatic local object's lifetime ends when its block finishes. Returning its address does not extend its lifetime. Use a returned value, caller-provided storage, or a correctly managed dynamic allocation instead.</p></details>
+<details><summary>Thinking free() changes every copy of a pointer</summary><p><code>free(pointer)</code> releases the allocation but does not update other pointer variables that may contain the same address. Those other pointers must not be used to access the released object.</p></details>
+<details><summary>Assuming heap allocation always succeeds</summary><p>Allocation functions can fail. Check the returned pointer before accessing the requested storage.</p></details>
+</section>
+
+<section>
+<span class="number">09 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="1" data-explanation="A dynamically allocated object remains allocated until its storage is released or program execution ends.">
+<p class="quiz-question">Which statement about dynamically allocated memory is correct?</p>
+<button class="quiz-option">A. It is always released when the requesting function returns.</button>
+<button class="quiz-option">B. It remains allocated until it is released or the program terminates.</button>
+<button class="quiz-option">C. It can only store global variables.</button>
+<button class="quiz-option">D. It does not require a pointer to access it.</button>
+<p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="2" data-explanation="C specifies storage duration and lifetime rules, but does not require a physical stack implementation.">
+<p class="quiz-question">Which statement is guaranteed by the C language?</p>
+<button class="quiz-option">A. Every local variable must be stored on a hardware stack.</button>
+<button class="quiz-option">B. Every dynamic allocation uses a single fixed heap region.</button>
+<button class="quiz-option">C. Object lifetime and storage-duration rules determine when objects exist.</button>
+<button class="quiz-option">D. Every function call must create a physical stack frame.</button>
+<p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing">
+<h2>What You Should Remember</h2>
+<p>Stack and heap are common implementation concepts. Automatic objects have lifetimes associated with their blocks, while dynamically allocated objects remain alive until released. Understanding this distinction helps you manage pointers, object lifetimes, and memory ownership safely.</p>
+</div>
+
+<div class="next-topic">
+<a href="constant-pointers.html" target="topicFrame">← Previous: Constant Pointers</a>
+<a href="static-and-automatic-memory.html" target="topicFrame">Next: Static and Automatic Memory →</a>
+</div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");
+function update(){let max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"}
+addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+
+document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}
+catch{b.textContent="Unavailable";setTimeout(()=>b.textContent="Copy code",1300)}
+}));
+
+let stage=0,heap=false;
+const cells=[...document.querySelectorAll("#memoryCells .cell")];
+const info=document.getElementById("memoryInfo");
+function renderMemory(){
+const automatic=[
+"An automatic local object comes into existence as execution enters its block.",
+"The function is running. The automatic object can be accessed while its lifetime continues.",
+"When execution leaves the block, the automatic object's lifetime ends."
+];
+const dynamic=[
+"A successful allocation creates an object with allocated storage duration.",
+"The function may return while the allocated object remains available through a valid pointer.",
+"The allocation remains valid until the program releases it with free()."
+];
+cells.forEach((c,i)=>c.classList.toggle("active",i===stage));
+info.textContent=(heap?dynamic:automatic)[stage];
+document.getElementById("memoryPrev").disabled=stage===0;
+document.getElementById("memoryNext").disabled=stage===2;
+document.getElementById("memorySwitch").textContent=heap?"Show automatic model":"Show heap model";
+cells[0].querySelector("b").textContent=heap?"malloc() succeeds":"Function begins";
+cells[1].querySelector("b").textContent=heap?"Object remains allocated":"Local object in use";
+cells[2].querySelector("b").textContent=heap?"free() releases storage":"Function returns";
+}
+document.getElementById("memoryPrev").onclick=()=>{if(stage>0){stage--;renderMemory()}};
+document.getElementById("memoryNext").onclick=()=>{if(stage<2){stage++;renderMemory()}};
+document.getElementById("memorySwitch").onclick=()=>{heap=!heap;stage=0;renderMemory()};
+renderMemory();
+
+document.querySelectorAll(".quiz").forEach(q=>{
+let done=false;
+q.querySelectorAll(".quiz-option").forEach((b,i)=>b.onclick=()=>{
+if(done)return;
+done=true;
+const good=i===Number(q.dataset.answer);
+b.classList.add(good?"correct":"wrong");
+if(!good)q.querySelectorAll(".quiz-option")[Number(q.dataset.answer)].classList.add("correct");
+q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation;
+});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Learn C conditional statements including if, else, else if, switch, and the conditional operator with practical examples.">
+<title>Conditional Statements | C Notes</title>
+<style>
+:root {
+    --bg:#080b12; --text:#e8eef7; --muted:#a1afc1;
+    --blue:#3998ff; --blue-light:#83bdff;
+    --border:rgba(145,174,211,.14);
+    --green:#70d6a1; --orange:#ffbd75;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 85% 12%,rgba(57,152,255,.14),transparent 32%),
+ radial-gradient(ellipse at 10% 60%,rgba(38,95,170,.12),transparent 36%),
+ radial-gradient(ellipse at 65% 100%,rgba(57,152,255,.07),transparent 38%);
+}
+body::after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+ background:
+ linear-gradient(30deg,transparent 48%,rgba(75,145,220,.12) 49%,transparent 50%),
+ linear-gradient(150deg,transparent 48%,rgba(75,145,220,.10) 49%,transparent 50%);
+ background-size:75px 75px;
+ mask-image:linear-gradient(to bottom,black,transparent 90%);
+}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(#3998ff,#244d78);border-radius:10px}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:2px;z-index:100}
+.progress-bar{height:100%;width:0;background:var(--blue);box-shadow:0 0 12px rgba(57,152,255,.7)}
+article{max-width:790px;margin:auto;padding:72px 28px 90px}
+.chapter-label{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:17px}
+h1{font-size:clamp(38px,7vw,57px);line-height:1.08;letter-spacing:-2px;margin-bottom:19px;background:linear-gradient(110deg,#fff 20%,#83bdff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro{color:var(--muted);font-size:16px;line-height:1.85}
+.metadata{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}
+.metadata span{font-size:11px;color:#b8c9df;border:1px solid var(--border);background:rgba(17,29,45,.65);border-radius:30px;padding:7px 11px}
+.divider{height:1px;background:var(--border);margin:35px 0 38px}
+section{margin-bottom:39px;scroll-margin-top:25px}
+h2{font-size:23px;letter-spacing:-.5px;margin-bottom:15px}
+h3{font-size:16px;color:var(--blue-light);margin:23px 0 10px}
+p{color:var(--muted);font-size:14.5px;line-height:1.9;margin-bottom:13px}
+strong{color:#e7f1ff}
+code{color:#9dccff;background:rgba(57,152,255,.10);padding:2px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:.92em}
+ul,ol{padding-left:22px;margin:12px 0 17px}
+li{color:var(--muted);font-size:14px;line-height:1.85;margin-bottom:6px;padding-left:4px}
+.code-card{background:#080f1b;border:1px solid rgba(93,151,211,.22);border-radius:11px;overflow:hidden;margin:17px 0;box-shadow:0 12px 35px rgba(0,0,0,.13)}
+.code-header{min-height:37px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--border);color:#91a7c2;font-size:11px}
+.code-header button{border:1px solid var(--border);color:#a9cfff;background:rgba(57,152,255,.08);border-radius:5px;padding:5px 9px;font-size:11px;cursor:pointer}
+pre{padding:17px;overflow-x:auto;color:#d8e8fa;font:13px/1.85 Consolas,monospace}
+.note{border-left:3px solid var(--blue);background:rgba(57,152,255,.07);padding:15px 17px;border-radius:0 8px 8px 0;margin:18px 0}
+.note p{margin:0}
+.warning{border-left-color:var(--orange);background:rgba(255,189,117,.06)}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.info-card{background:rgba(13,20,33,.85);border:1px solid var(--border);padding:15px;border-radius:9px}
+.info-card h3{margin:0 0 7px;font-size:14px}
+.info-card p{font-size:12.5px;line-height:1.7;margin:0}
+.table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--border);border-radius:9px}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:13px}
+th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--blue-light);background:rgba(57,152,255,.08)}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.flow{display:flex;flex-direction:column;align-items:center;gap:9px;margin:20px 0;padding:20px;background:rgba(13,20,33,.8);border:1px solid var(--border);border-radius:11px}
+.flow-box{width:min(100%,290px);text-align:center;padding:12px;border:1px solid rgba(91,155,255,.32);background:rgba(57,152,255,.09);border-radius:8px;color:#d9eaff;font:12px Consolas,monospace}
+.flow-arrow{color:var(--blue-light);font-size:19px}
+.flow-branches{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.flow-branch{text-align:center;padding:12px;border:1px solid var(--border);border-radius:8px;background:#0a1320}
+.flow-branch strong{display:block;color:var(--blue-light);font-size:12px;margin-bottom:7px}
+.flow-branch span{color:var(--muted);font-size:11px;line-height:1.6}
+.explorer{background:linear-gradient(145deg,rgba(16,29,47,.95),rgba(9,16,28,.95));border:1px solid rgba(91,155,255,.25);border-radius:12px;padding:19px;margin:20px 0}
+.explorer h3{margin:0 0 7px}
+.explorer button{border:1px solid var(--border);background:#0b1423;color:#b7c9df;border-radius:7px;padding:9px 12px;font-size:12px;cursor:pointer}
+.explorer button:hover{border-color:var(--blue);background:rgba(57,152,255,.14);color:white}
+.explorer input{width:100%;padding:10px;background:#080f1b;color:white;border:1px solid var(--border);border-radius:7px;margin:7px 0 13px}
+.explorer-output{border:1px solid var(--border);border-radius:8px;background:rgba(3,9,17,.65);padding:15px;min-height:75px;color:var(--green);font:13px/1.8 Consolas,monospace;white-space:pre-wrap}
+.quiz{border:1px solid rgba(91,155,255,.24);background:rgba(13,20,33,.9);border-radius:11px;padding:18px;margin:18px 0}
+.quiz-question{color:#e8eef7;font-size:14px;line-height:1.7;margin-bottom:13px}
+.quiz-options{display:grid;gap:8px}
+.quiz-options button{text-align:left;background:#0a1320;border:1px solid var(--border);color:#b7c7db;border-radius:7px;padding:11px;cursor:pointer;font-size:12px}
+.quiz-feedback{min-height:20px;margin-top:12px;color:var(--blue-light);font-size:12px;line-height:1.6}
+.closing{margin-top:40px;padding:21px;border:1px solid rgba(57,152,255,.22);background:linear-gradient(120deg,rgba(57,152,255,.10),rgba(57,152,255,.02));border-radius:10px}
+.closing h2{font-size:19px;margin-bottom:8px}
+.closing p{margin:0;font-size:13px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:20px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:12px;border:1px solid var(--border);padding:10px 13px;border-radius:7px}
+.next-topic a:hover{background:rgba(57,152,255,.10);border-color:var(--blue)}
+@media(max-width:600px){article{padding:52px 19px 65px}h1{letter-spacing:-1.3px}.info-grid{grid-template-columns:1fr}.next-topic{flex-direction:column}.next-topic a{text-align:center}.flow-branches{gap:7px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<main><article>
+<div class="chapter-label">C FUNDAMENTALS · PROGRAM FLOW</div>
+<h1>Conditional Statements.</h1>
+<p class="intro">
+A C program normally executes statements in sequence, from one line to the
+next. Conditional statements allow it to make decisions. They let a program
+choose different actions depending on whether a condition is true or false.
+</p>
+<div class="metadata">
+<span>Decision making</span><span>Program flow</span><span>Conditions</span>
+</div>
+<div class="divider"></div>
+
+<section>
+<h2>1. What is a condition?</h2>
+<p>
+A <strong>condition</strong> is an expression that is evaluated to determine
+whether something is true or false. In C, zero is treated as false and
+a nonzero value is treated as true when used as a condition.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Simple conditions</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int age = 20;
+
+age &gt;= 18   // true: evaluates to 1
+age &lt; 18    // false: evaluates to 0</pre>
+</div>
+<p>
+Relational operators such as <code>&gt;</code>, <code>&lt;</code>,
+<code>==</code>, and <code>!=</code> are often used to create conditions.
+Logical operators such as <code>&amp;&amp;</code>, <code>||</code>, and
+<code>!</code> combine or reverse them.
+</p>
+</section>
+
+<section>
+<h2>2. The if statement</h2>
+<p>
+The <code>if</code> statement executes a block only when its condition
+evaluates to true.
+</p>
+<h3>Syntax</h3>
+<div class="code-card">
+<div class="code-header"><span>if syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>if (condition) {
+    // statements executed when condition is true
+}</pre>
+</div>
+<h3>Example</h3>
+<div class="code-card">
+<div class="code-header"><span>Check a number</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number;
+
+    printf("Enter a number: ");
+    scanf("%d", &amp;number);
+
+    if (number &gt; 0) {
+        printf("The number is positive.\n");
+    }
+
+    printf("Program finished.\n");
+
+    return 0;
+}</pre>
+</div>
+<h3>Important lines explained</h3>
+<ul>
+<li><code>#include &lt;stdio.h&gt;</code> makes the declarations of standard input/output functions such as <code>printf()</code> and <code>scanf()</code> available.</li>
+<li><code>int number;</code> declares an integer variable to hold the input.</li>
+<li><code>printf()</code> displays a message on the screen.</li>
+<li><code>scanf("%d", &amp;number)</code> reads an integer and stores it in <code>number</code>.</li>
+<li><code>%d</code> is the format specifier for an <code>int</code> in these calls.</li>
+<li><code>&amp;number</code> supplies the variable's address so <code>scanf()</code> can write the input value there.</li>
+<li><code>if (number &gt; 0)</code> checks whether the value is greater than zero.</li>
+<li>The braces contain the statements that execute only when the condition is true.</li>
+</ul>
+<div class="flow">
+<div class="flow-box">Start</div><div class="flow-arrow">↓</div>
+<div class="flow-box">Check: number &gt; 0 ?</div><div class="flow-arrow">↓</div>
+<div class="flow-branches">
+<div class="flow-branch"><strong>TRUE</strong><span>Display positive message</span></div>
+<div class="flow-branch"><strong>FALSE</strong><span>Skip the if block</span></div>
+</div>
+<div class="flow-arrow">↓</div><div class="flow-box">Continue program</div>
+</div>
+</section>
+
+<section>
+<h2>3. The if-else statement</h2>
+<p>
+The <code>if-else</code> statement provides two paths. One block executes
+when the condition is true, and the other executes when it is false.
+</p>
+<div class="code-card">
+<div class="code-header"><span>if-else syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>if (condition) {
+    // true block
+} else {
+    // false block
+}</pre>
+</div>
+<h3>Example: even or odd</h3>
+<div class="code-card">
+<div class="code-header"><span>Even or odd checker</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number;
+
+    printf("Enter an integer: ");
+    scanf("%d", &amp;number);
+
+    if (number % 2 == 0) {
+        printf("Even number\n");
+    } else {
+        printf("Odd number\n");
+    }
+
+    return 0;
+}</pre>
+</div>
+<p>
+The expression <code>number % 2</code> calculates the remainder after
+division by two. If the remainder is zero, the integer is even.
+Otherwise, it is odd.
+</p>
+<div class="note">
+<p><strong>Remember:</strong> The modulo operator <code>%</code> works with integer operands in C. It is commonly used to check divisibility and remainders.</p>
+</div>
+</section>
+
+<section>
+<h2>4. The else-if ladder</h2>
+<p>
+When there are several possible conditions, an <code>else-if</code> ladder
+allows the program to check them in order. The first true branch is
+executed; the remaining branches are skipped.
+</p>
+<div class="code-card">
+<div class="code-header"><span>else-if syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>if (condition1) {
+    // first block
+} else if (condition2) {
+    // second block
+} else if (condition3) {
+    // third block
+} else {
+    // default block
+}</pre>
+</div>
+<h3>Example: simple grade category</h3>
+<div class="code-card">
+<div class="code-header"><span>Grade checker</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int marks;
+
+    printf("Enter marks (0 to 100): ");
+    scanf("%d", &amp;marks);
+
+    if (marks &lt; 0 || marks &gt; 100) {
+        printf("Invalid marks\n");
+    } else if (marks &gt;= 90) {
+        printf("Grade: A\n");
+    } else if (marks &gt;= 75) {
+        printf("Grade: B\n");
+    } else if (marks &gt;= 50) {
+        printf("Grade: C\n");
+    } else {
+        printf("Grade: Needs improvement\n");
+    }
+
+    return 0;
+}</pre>
+</div>
+<p>
+The first condition checks whether the input is outside the accepted range.
+If it is valid, the remaining conditions are checked from top to bottom.
+For example, a mark of 82 reaches the second grade condition and produces
+grade B.
+</p>
+<div class="note warning">
+<p>Order matters. If you check <code>marks &gt;= 50</code> before <code>marks &gt;= 90</code>, a mark of 95 will match the first condition and never reach the higher-grade condition.</p>
+</div>
+</section>
+
+<section>
+<h2>5. Nested if statements</h2>
+<p>
+A nested <code>if</code> is an <code>if</code> statement placed inside
+another <code>if</code> or <code>else</code> block. It is useful when
+one decision should only be considered after another condition is met.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Nested if syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>if (condition1) {
+    if (condition2) {
+        // both conditions are true
+    }
+}</pre>
+</div>
+<h3>Example</h3>
+<div class="code-card">
+<div class="code-header"><span>Two checks</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int age;
+    int hasPermission;
+
+    printf("Enter age: ");
+    scanf("%d", &amp;age);
+
+    printf("Enter permission (1=yes, 0=no): ");
+    scanf("%d", &amp;hasPermission);
+
+    if (age &gt;= 18) {
+        if (hasPermission == 1) {
+            printf("Both checks passed.\n");
+        } else {
+            printf("Permission is required.\n");
+        }
+    } else {
+        printf("Age requirement not met.\n");
+    }
+
+    return 0;
+}</pre>
+</div>
+<p>
+The inner condition is checked only after the outer condition is true.
+This creates a decision inside another decision.
+</p>
+</section>
+
+<section>
+<h2>6. The switch statement</h2>
+<p>
+The <code>switch</code> statement selects a branch based on the value of
+an integer-type expression, such as an integer or character. It is useful
+when comparing one expression against several constant case values.
+</p>
+<h3>Syntax</h3>
+<div class="code-card">
+<div class="code-header"><span>switch syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>switch (expression) {
+    case constant1:
+        // statements
+        break;
+
+    case constant2:
+        // statements
+        break;
+
+    default:
+        // no matching case
+}</pre>
+</div>
+<h3>Example: simple menu</h3>
+<div class="code-card">
+<div class="code-header"><span>Menu selection</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int choice;
+
+    printf("1. Start\n");
+    printf("2. Settings\n");
+    printf("3. Exit\n");
+    printf("Choose an option: ");
+
+    scanf("%d", &amp;choice);
+
+    switch (choice) {
+        case 1:
+            printf("Starting...\n");
+            break;
+
+        case 2:
+            printf("Opening settings...\n");
+            break;
+
+        case 3:
+            printf("Exiting...\n");
+            break;
+
+        default:
+            printf("Invalid option\n");
+    }
+
+    return 0;
+}</pre>
+</div>
+<h3>What do break and default do?</h3>
+<div class="info-grid">
+<div class="info-card"><h3>break</h3><p>Ends the switch statement so execution does not continue into the following case.</p></div>
+<div class="info-card"><h3>default</h3><p>Runs when none of the case values match. It is optional.</p></div>
+</div>
+<div class="note warning">
+<p>Without <code>break</code>, execution normally continues into the next case labels. This is called fall-through. It can be intentional, but accidental fall-through is a common source of bugs.</p>
+</div>
+<h3>Important switch rules</h3>
+<ul>
+<li>The switch expression must have an integer type, including an enumeration type.</li>
+<li>Each case label must be an integer constant expression.</li>
+<li>Case values within the same switch must be unique.</li>
+<li>Use <code>break</code> when you want to leave the switch after a matching case.</li>
+</ul>
+</section>
+
+<section>
+<h2>7. The conditional operator ?: </h2>
+<p>
+The conditional operator is a compact way to choose between two expressions.
+It is sometimes called the ternary operator because it uses three operands.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>condition ? expression_if_true : expression_if_false;</pre>
+</div>
+<h3>Example</h3>
+<div class="code-card">
+<div class="code-header"><span>Find the larger number</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, b;
+    int larger;
+
+    printf("Enter two integers: ");
+    scanf("%d %d", &amp;a, &amp;b);
+
+    larger = (a &gt; b) ? a : b;
+
+    printf("Larger value: %d\n", larger);
+
+    return 0;
+}</pre>
+</div>
+<p>
+If <code>a &gt; b</code> is true, the value of <code>a</code> is selected.
+Otherwise, the value of <code>b</code> is selected. The selected value is
+then assigned to <code>larger</code>.
+</p>
+<div class="note">
+<p>Use the conditional operator for simple choices. For multiple statements or complex decision logic, an ordinary <code>if-else</code> structure is usually easier to read.</p>
+</div>
+</section>
+
+<section>
+<h2>8. How conditional statements work in hardware</h2>
+<p>
+A C condition is evaluated by the processor using operations such as
+comparisons, tests, and branches. The compiler translates the C code
+into instructions for the target processor.
+</p>
+<div class="flow">
+<div class="flow-box">Evaluate condition</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Processor determines true or false</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-branches">
+<div class="flow-branch"><strong>TRUE</strong><span>Continue along the true path</span></div>
+<div class="flow-branch"><strong>FALSE</strong><span>Continue along the alternative path</span></div>
+</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Continue execution</div>
+</div>
+<p>
+For example, a statement such as <code>if (temperature &gt; 30)</code>
+requires the processor to evaluate a comparison. Depending on the result,
+the program follows the appropriate execution path.
+</p>
+<h3>Why this matters in microcontrollers</h3>
+<p>
+Microcontroller programs frequently check sensor readings, button states,
+timer conditions, and hardware status flags. Conditional statements allow
+the firmware to respond differently to those values.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Conceptual embedded-style example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int sensorValue = 720;
+
+if (sensorValue &gt; 600) {
+    printf("Threshold exceeded\n");
+} else {
+    printf("Value is within the limit\n");
+}</pre>
+</div>
+<p>
+This example demonstrates the decision logic. In an actual microcontroller
+program, the sensor value would normally come from a sensor interface or
+peripheral driver, and output might control an LED or another device.
+</p>
+<div class="note warning">
+<p><code>printf()</code> is useful for learning and debugging, but many small microcontrollers do not have a standard console attached. Embedded projects often use a serial connection, a debugger, or another output interface instead.</p>
+</div>
+</section>
+
+<section>
+<h2>9. Interactive decision tester</h2>
+<p>Enter a number and see which branch of a simple C-style condition is selected.</p>
+<div class="explorer">
+<h3>Positive, negative, or zero?</h3>
+<label for="decisionNumber" style="font-size:12px;color:#a1afc1">Enter an integer</label>
+<input id="decisionNumber" type="number" value="12">
+<button id="checkDecision">Evaluate condition</button>
+<div class="explorer-output" id="decisionOutput" style="margin-top:13px">if (number &gt; 0) → Positive</div>
+</div>
+</section>
+
+<section>
+<h2>10. Common mistakes</h2>
+<div class="info-grid">
+<div class="info-card"><h3>Using = instead of ==</h3><p><code>=</code> assigns a value; <code>==</code> compares two values.</p></div>
+<div class="info-card"><h3>Missing braces</h3><p>Use braces around multi-statement blocks to make the intended structure clear.</p></div>
+<div class="info-card"><h3>Wrong condition order</h3><p>In an else-if ladder, earlier true conditions prevent later branches from running.</p></div>
+<div class="info-card"><h3>Forgetting break</h3><p>In a switch, execution can fall through to following cases without a break.</p></div>
+</div>
+</section>
+
+<section>
+<h2>11. Quick knowledge check</h2>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 1:</strong> Which statement executes a block only when its condition is true?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,true)">if</button>
+<button onclick="answerQuiz(this,false)">printf</button>
+<button onclick="answerQuiz(this,false)">return</button>
+</div><div class="quiz-feedback"></div></div>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 2:</strong> What does <code>break</code> normally do inside a switch case?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">Repeats the case</button>
+<button onclick="answerQuiz(this,true)">Exits the switch</button>
+<button onclick="answerQuiz(this,false)">Reads user input</button>
+</div><div class="quiz-feedback"></div></div>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 3:</strong> Which structure is suitable for selecting from several fixed integer choices?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">while</button>
+<button onclick="answerQuiz(this,false)">sizeof</button>
+<button onclick="answerQuiz(this,true)">switch</button>
+</div><div class="quiz-feedback"></div></div>
+</section>
+
+<div class="closing">
+<h2>Now your program can make decisions.</h2>
+<p>Conditional statements control which path a program follows. Combined with operators, they allow C programs to respond to values, inputs, and changing conditions.</p>
+</div>
+
+<div class="next-topic">
+<a href="operators.html" target="topicFrame">← Operators</a>
+<a href="loops.html" target="topicFrame">Loops →</a>
+</div>
+</article></main>
+
+<script>
+const progressBar=document.getElementById("progressBar");
+function updateProgress(){
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ progressBar.style.width=(max>0?window.scrollY/max*100:0)+"%";
+}
+window.addEventListener("scroll",updateProgress);
+window.addEventListener("resize",updateProgress);
+updateProgress();
+
+function copyCode(button){
+ const code=button.closest(".code-card").querySelector("pre").innerText;
+ if(!navigator.clipboard){button.textContent="Unavailable";return;}
+ navigator.clipboard.writeText(code).then(()=>{
+  button.textContent="Copied!";
+  setTimeout(()=>button.textContent="Copy code",1400);
+ }).catch(()=>button.textContent="Copy failed");
+}
+
+function answerQuiz(button,correct){
+ const quiz=button.closest(".quiz");
+ const feedback=quiz.querySelector(".quiz-feedback");
+ quiz.querySelectorAll("button").forEach(item=>item.disabled=true);
+ button.style.borderColor=correct?"#70d6a1":"#ffbd75";
+ feedback.textContent=correct?"Correct! You understood the concept.":"Not quite. Review the explanation and try again.";
+ feedback.style.color=correct?"#70d6a1":"#ffbd75";
+}
+
+const decisionInput=document.getElementById("decisionNumber");
+const decisionOutput=document.getElementById("decisionOutput");
+
+function evaluateDecision(){
+ const raw=decisionInput.value.trim();
+
+ if(raw===""){
+  decisionOutput.textContent="Enter a number first.";
+  return;
+ }
+
+ const value=Number(raw);
+
+ if(!Number.isSafeInteger(value)){
+  decisionOutput.textContent="Enter a valid safe integer for this demonstration.";
+  return;
+ }
+
+ if(value>0){
+  decisionOutput.textContent=`if (${value} > 0) → TRUE\nOutput: Positive number`;
+ }else if(value<0){
+  decisionOutput.textContent=`if (${value} > 0) → FALSE\nelse if (${value} < 0) → TRUE\nOutput: Negative number`;
+ }else{
+  decisionOutput.textContent=`if (${value} > 0) → FALSE\nelse if (${value} < 0) → FALSE\nelse → TRUE\nOutput: Zero`;
+ }
+}
+
+document.getElementById("checkDecision").addEventListener("click",evaluateDecision);
+decisionInput.addEventListener("keydown",event=>{
+ if(event.key==="Enter") evaluateDecision();
+});
+</script>
+</body>
+</html>

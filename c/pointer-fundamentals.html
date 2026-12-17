@@ -1,0 +1,1202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Learn C pointer fundamentals, pointer declarations, addresses, and basic memory relationships with examples.">
+<title>Pointer Fundamentals | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --surface: #101827;
+    --surface-light: #152238;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --cyan: #48d6d0;
+    --purple: #a78bfa;
+    --green: #62d6a5;
+    --red: #ff8585;
+    --border: rgba(145,174,211,.14);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1423;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(#3998ff, #2865a8);
+    border-radius: 10px;
+}
+
+/* Background: layered circuit-inspired gradients */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 15% 12%, rgba(30,112,210,.19), transparent 36%),
+        radial-gradient(ellipse at 88% 28%, rgba(91,65,180,.13), transparent 33%),
+        radial-gradient(ellipse at 55% 90%, rgba(25,145,155,.10), transparent 38%),
+        #080b12;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .16;
+    background-image:
+        linear-gradient(rgba(115,155,205,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(115,155,205,.08) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 100;
+    background: rgba(255,255,255,.04);
+}
+
+.progress-bar {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    box-shadow: 0 0 12px rgba(57,152,255,.5);
+}
+
+main {
+    width: 100%;
+    padding: 1px 22px;
+}
+
+article {
+    max-width: 790px;
+    margin: 0 auto;
+    padding: 68px 0 75px;
+}
+
+.chapter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.chapter-label::before {
+    content: "";
+    width: 22px;
+    height: 2px;
+    background: var(--blue);
+    border-radius: 5px;
+}
+
+h1 {
+    font-size: clamp(36px, 7vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+    margin-bottom: 17px;
+    background: linear-gradient(110deg, #ffffff 15%, #83bdff 65%, #48d6d0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.intro {
+    max-width: 680px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+.metadata span {
+    color: #b6c8df;
+    background: rgba(57,152,255,.08);
+    border: 1px solid rgba(57,152,255,.17);
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 11px;
+    letter-spacing: .3px;
+}
+
+.divider {
+    height: 1px;
+    margin: 34px 0;
+    background: linear-gradient(90deg, rgba(57,152,255,.45), var(--border), transparent);
+}
+
+section {
+    margin-top: 37px;
+}
+
+h2 {
+    font-size: 23px;
+    letter-spacing: -.5px;
+    margin-bottom: 15px;
+    color: #f0f5ff;
+}
+
+h3 {
+    font-size: 16px;
+    margin: 23px 0 10px;
+    color: var(--blue-light);
+}
+
+p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 12px 0;
+}
+
+strong {
+    color: #e7f1ff;
+    font-weight: 650;
+}
+
+code {
+    color: #8dc5ff;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: .94em;
+}
+
+ul, ol {
+    margin: 13px 0 15px 22px;
+    color: var(--muted);
+}
+
+li {
+    padding-left: 5px;
+    margin: 9px 0;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.code-card {
+    overflow: hidden;
+    margin: 20px 0;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: rgba(9,16,28,.88);
+    box-shadow: 0 15px 40px rgba(0,0,0,.16);
+}
+
+.code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 15px;
+    background: rgba(255,255,255,.035);
+    border-bottom: 1px solid var(--border);
+}
+
+.code-title {
+    color: #a9bfdc;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.copy-button {
+    border: 1px solid rgba(131,189,255,.24);
+    border-radius: 6px;
+    background: rgba(57,152,255,.10);
+    color: var(--blue-light);
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.copy-button:hover {
+    background: rgba(57,152,255,.22);
+}
+
+pre {
+    overflow-x: auto;
+    padding: 19px;
+    color: #d7e6f8;
+    font: 13px/1.85 "Consolas", "Courier New", monospace;
+    tab-size: 4;
+}
+
+.output {
+    padding: 13px 17px;
+    background: rgba(98,214,165,.055);
+    border-top: 1px solid rgba(98,214,165,.15);
+    color: #9ce9c4;
+    font: 12px/1.8 "Consolas", monospace;
+    white-space: pre-wrap;
+}
+
+.note {
+    margin: 19px 0;
+    padding: 15px 17px;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 9px 9px 0;
+    background: rgba(57,152,255,.075);
+}
+
+.note p {
+    margin: 0;
+}
+
+.warning {
+    border-left-color: var(--red);
+    background: rgba(255,133,133,.065);
+}
+
+.success {
+    border-left-color: var(--green);
+    background: rgba(98,214,165,.065);
+}
+
+.concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 13px;
+    margin: 20px 0;
+}
+
+.concept-card {
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: linear-gradient(145deg, rgba(21,34,56,.85), rgba(12,19,32,.8));
+}
+
+.concept-card .symbol {
+    display: block;
+    color: var(--cyan);
+    font: 700 25px "Consolas", monospace;
+    margin-bottom: 9px;
+}
+
+.concept-card h3 {
+    margin: 0 0 7px;
+    color: #e8eef7;
+    font-size: 14px;
+}
+
+.concept-card p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.memory-panel {
+    padding: 19px;
+    margin: 20px 0;
+    border: 1px solid rgba(72,214,208,.2);
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(15,35,45,.85), rgba(12,19,32,.9));
+}
+
+.memory-panel h3 {
+    margin: 0 0 8px;
+    color: var(--cyan);
+}
+
+.memory-visual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.memory-cell {
+    min-width: 0;
+    padding: 15px 10px;
+    border: 1px solid rgba(131,189,255,.22);
+    border-radius: 9px;
+    text-align: center;
+    background: rgba(57,152,255,.07);
+}
+
+.memory-cell.pointer {
+    border-color: rgba(72,214,208,.4);
+    background: rgba(72,214,208,.08);
+}
+
+.memory-cell small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 8px;
+}
+
+.memory-cell strong {
+    display: block;
+    font: 700 18px "Consolas", monospace;
+    color: var(--blue-light);
+    overflow-wrap: anywhere;
+}
+
+.memory-cell.pointer strong {
+    color: var(--cyan);
+}
+
+.memory-cell span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.interactive-box {
+    margin: 21px 0;
+    padding: 19px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: rgba(15,24,39,.85);
+}
+
+.interactive-box h3 {
+    margin: 0 0 8px;
+}
+
+.demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 15px;
+}
+
+.action-button {
+    border: 1px solid rgba(57,152,255,.28);
+    background: rgba(57,152,255,.12);
+    color: #a9d2ff;
+    padding: 9px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.action-button:hover {
+    background: rgba(57,152,255,.24);
+    transform: translateY(-1px);
+}
+
+.demo-status {
+    min-height: 42px;
+    margin-top: 13px;
+    padding: 11px;
+    border-radius: 7px;
+    background: rgba(255,255,255,.035);
+    color: #b9cce3;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.quiz {
+    padding: 20px;
+    border: 1px solid rgba(167,139,250,.2);
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(35,27,57,.55), rgba(14,19,32,.9));
+    margin: 20px 0;
+}
+
+.quiz h3 {
+    color: #c5b4ff;
+    margin: 0 0 12px;
+}
+
+.quiz-question {
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+.quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 8px 0;
+    padding: 11px 13px;
+    color: #c3d0e1;
+    background: rgba(255,255,255,.035);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.quiz-option:hover {
+    border-color: rgba(167,139,250,.5);
+    background: rgba(167,139,250,.08);
+}
+
+.quiz-feedback {
+    min-height: 24px;
+    margin-top: 12px;
+    color: #c5b4ff;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 17px 0;
+    font-size: 12px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+    line-height: 1.6;
+}
+
+th {
+    color: var(--blue-light);
+    background: rgba(57,152,255,.08);
+}
+
+td {
+    color: var(--muted);
+    background: rgba(255,255,255,.015);
+}
+
+.closing {
+    margin-top: 45px;
+    padding: 23px;
+    border: 1px solid rgba(57,152,255,.2);
+    border-radius: 13px;
+    background: linear-gradient(120deg, rgba(31,83,145,.18), rgba(19,33,49,.55));
+}
+
+.closing h2 {
+    margin-bottom: 8px;
+}
+
+.topic-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.topic-link {
+    display: block;
+    max-width: 48%;
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--blue-light);
+    text-decoration: none;
+    background: rgba(255,255,255,.025);
+    font-size: 12px;
+    line-height: 1.6;
+    transition: .2s;
+}
+
+.topic-link:hover {
+    border-color: rgba(57,152,255,.4);
+    background: rgba(57,152,255,.08);
+}
+
+.topic-link span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+
+@media(max-width:600px) {
+    main {
+        padding: 1px 17px;
+    }
+
+    article {
+        padding-top: 45px;
+    }
+
+    .concept-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .memory-visual {
+        grid-template-columns: 1fr;
+    }
+
+    .topic-navigation {
+        flex-direction: column;
+    }
+
+    .topic-link {
+        max-width: 100%;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main>
+<article>
+
+<header>
+    <div class="chapter-label">Pointers · Memory Fundamentals</div>
+
+    <h1>Pointer Fundamentals.</h1>
+
+    <p class="intro">
+        A pointer is a variable that stores the address of another object.
+        Pointers allow C programs to work directly with object locations,
+        pass data efficiently to functions, and build important structures
+        such as linked lists and dynamic data structures.
+    </p>
+
+    <div class="metadata">
+        <span>Core C concept</span>
+        <span>Memory and addresses</span>
+        <span>Beginner level</span>
+    </div>
+</header>
+
+<div class="divider"></div>
+
+<section>
+    <h2>1. Your first pointer program</h2>
+
+    <p>
+        Start with a normal integer variable. Then create a pointer that
+        stores the address of that integer.
+    </p>
+
+    <div class="code-card">
+        <div class="code-header">
+            <span class="code-title">Basic pointer program · pointer.c</span>
+            <button class="copy-button" onclick="copyCode('code1',this)">Copy code</button>
+        </div>
+
+<pre id="code1">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number = 25;
+
+    int *ptr = &amp;number;
+
+    printf("Value: %d\n", number);
+    printf("Address: %p\n", (void *)ptr);
+    printf("Pointer value: %d\n", *ptr);
+
+    return 0;
+}</pre>
+
+        <div class="output">Example output:
+
+Value: 25
+Address: implementation-dependent
+Pointer value: 25</div>
+    </div>
+
+    <h3>Important lines explained</h3>
+
+    <p>
+        <strong><code>int number = 25;</code></strong><br>
+        Creates an integer object named <code>number</code> and initializes
+        its value to 25.
+    </p>
+
+    <p>
+        <strong><code>int *ptr = &amp;number;</code></strong><br>
+        Declares <code>ptr</code> as a pointer to an integer. The
+        <code>&amp;</code> operator obtains the address of
+        <code>number</code>, and that address is stored in
+        <code>ptr</code>.
+    </p>
+
+    <p>
+        <strong><code>*ptr</code></strong><br>
+        Uses the indirection operator to access the integer object
+        pointed to by <code>ptr</code>. Its value is 25.
+    </p>
+
+    <p>
+        <strong><code>(void *)ptr</code></strong><br>
+        Converts the object pointer to <code>void *</code> for use with
+        the <code>%p</code> format specifier. The displayed address
+        representation depends on the implementation.
+    </p>
+
+    <div class="note">
+        <p>
+            <strong>Remember:</strong> A pointer stores an address.
+            It does not automatically store the value of the object
+            located at that address.
+        </p>
+    </div>
+</section>
+
+<section>
+    <h2>2. Understanding the two important operators</h2>
+
+    <div class="concept-grid">
+        <div class="concept-card">
+            <span class="symbol">&amp;</span>
+            <h3>Address-of operator</h3>
+            <p>
+                Obtains the address of an object.
+                Example: <code>&amp;number</code>.
+            </p>
+        </div>
+
+        <div class="concept-card">
+            <span class="symbol">*</span>
+            <h3>Indirection operator</h3>
+            <p>
+                Accesses the object through a valid pointer.
+                Example: <code>*ptr</code>.
+            </p>
+        </div>
+    </div>
+
+    <p>
+        The same <code>*</code> symbol has two different uses in pointer
+        code. In a declaration, it identifies a pointer type. In an
+        expression, it performs indirection.
+    </p>
+
+    <div class="code-card">
+        <div class="code-header">
+            <span class="code-title">Declaration versus expression</span>
+            <button class="copy-button" onclick="copyCode('code2',this)">Copy code</button>
+        </div>
+
+<pre id="code2">int number = 40;
+
+int *ptr = &amp;number;  // Declaration: ptr is an integer pointer
+
+int result = *ptr;   // Expression: read the pointed-to integer
+
+*ptr = 90;           // Expression: modify the pointed-to integer</pre>
+    </div>
+
+    <p>
+        After <code>*ptr = 90;</code>, the original
+        <code>number</code> object contains 90. The pointer has not moved;
+        the object it points to has been modified.
+    </p>
+
+    <div class="note warning">
+        <p>
+            <strong>Common mistake:</strong> Writing
+            <code>int *ptr;</code> does not automatically make
+            <code>ptr</code> point to a valid integer. It is uninitialized
+            until you assign it a valid address or a null pointer value.
+        </p>
+    </div>
+</section>
+
+<section>
+    <h2>3. How a pointer relates to memory</h2>
+
+    <p>
+        Think of an object as a named storage location and its address
+        as the location identifier used to access it. A pointer holds
+        that address.
+    </p>
+
+    <div class="memory-panel">
+        <h3>Visual memory representation</h3>
+        <p>
+            This is a conceptual illustration, not a real memory map.
+            Actual addresses and layouts depend on the system.
+        </p>
+
+        <div class="memory-visual">
+            <div class="memory-cell">
+                <small>INTEGER OBJECT · number</small>
+                <strong>25</strong>
+                <span>Contains the integer value</span>
+            </div>
+
+            <div class="memory-cell pointer">
+                <small>POINTER OBJECT · ptr</small>
+                <strong>Address of number</strong>
+                <span>Stores the location of number</span>
+            </div>
+        </div>
+    </div>
+
+    <h3>What happens at hardware level?</h3>
+
+    <p>
+        When the program runs, the compiler and processor work together
+        to implement the operations. The important hardware ideas are:
+    </p>
+
+    <ul>
+        <li>
+            <strong>Address calculation:</strong> The program needs a way
+            to identify the location associated with an object.
+        </li>
+        <li>
+            <strong>Pointer storage:</strong> The pointer's address value
+            is represented in the program's storage, often using a
+            machine-sized pointer representation.
+        </li>
+        <li>
+            <strong>Memory access:</strong> When <code>*ptr</code> is
+            evaluated, the generated program obtains the pointed-to
+            object's value.
+        </li>
+        <li>
+            <strong>Writing through a pointer:</strong> An assignment such
+            as <code>*ptr = 90;</code> updates the pointed-to object.
+        </li>
+    </ul>
+
+    <div class="note">
+        <p>
+            <strong>Hardware distinction:</strong> C describes objects,
+            pointers, and their behavior through its abstract machine.
+            A compiler may use CPU registers, cache, or main memory in
+            different ways. A pointer value is not necessarily a direct
+            physical RAM location.
+        </p>
+    </div>
+</section>
+
+<section>
+    <h2>4. Changing a value through a pointer</h2>
+
+    <p>
+        A pointer can be used to modify an existing object without
+        referring to that object by its original variable name.
+    </p>
+
+    <div class="code-card">
+        <div class="code-header">
+            <span class="code-title">Modify an object through a pointer</span>
+            <button class="copy-button" onclick="copyCode('code3',this)">Copy code</button>
+        </div>
+
+<pre id="code3">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int score = 60;
+    int *ptr = &amp;score;
+
+    printf("Before: %d\n", score);
+
+    *ptr = 95;
+
+    printf("After: %d\n", score);
+
+    return 0;
+}</pre>
+
+        <div class="output">Output:
+
+Before: 60
+After: 95</div>
+    </div>
+
+    <h3>Why does the value change?</h3>
+
+    <p>
+        <code>ptr</code> points to <code>score</code>.
+        Therefore, <code>*ptr = 95;</code> assigns 95 to the object
+        that <code>ptr</code> points to.
+    </p>
+
+    <p>
+        The pointer is not a separate copy of the integer. It provides
+        another way to access the same object.
+    </p>
+
+    <div class="interactive-box">
+        <h3>Interactive pointer demonstration</h3>
+        <p>
+            Change the value through the pointer and observe how the
+            original object changes.
+        </p>
+
+        <div class="memory-visual">
+            <div class="memory-cell">
+                <small>ORIGINAL OBJECT · score</small>
+                <strong id="demoValue">60</strong>
+                <span>Current integer value</span>
+            </div>
+
+            <div class="memory-cell pointer">
+                <small>POINTER · ptr</small>
+                <strong>→ score</strong>
+                <span>Still points to the same object</span>
+            </div>
+        </div>
+
+        <div class="demo-controls">
+            <button class="action-button" onclick="changeDemo(95)">Set to 95</button>
+            <button class="action-button" onclick="changeDemo(25)">Set to 25</button>
+            <button class="action-button" onclick="changeDemo(60)">Reset</button>
+        </div>
+
+        <div class="demo-status" id="demoStatus" aria-live="polite">
+            The pointer refers to score, whose current value is 60.
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>5. Pointer declaration and initialization</h2>
+
+    <p>
+        A pointer should be initialized before it is used to access an
+        object. Here are common declaration forms:
+    </p>
+
+    <div class="code-card">
+        <div class="code-header">
+            <span class="code-title">Pointer declaration examples</span>
+            <button class="copy-button" onclick="copyCode('code4',this)">Copy code</button>
+        </div>
+
+<pre id="code4">int *p;             // Pointer to int
+char *letter;       // Pointer to char
+float *measurement; // Pointer to float
+double *value;      // Pointer to double
+
+int number = 10;
+
+p = &amp;number;        // Assign a valid address</pre>
+    </div>
+
+    <p>
+        The pointer type matters because it tells C what kind of object
+        is accessed through the pointer.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Declaration</th>
+                <th>Points to</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>int *p;</code></td>
+                <td>An integer object</td>
+            </tr>
+            <tr>
+                <td><code>char *p;</code></td>
+                <td>A character object</td>
+            </tr>
+            <tr>
+                <td><code>float *p;</code></td>
+                <td>A float object</td>
+            </tr>
+            <tr>
+                <td><code>double *p;</code></td>
+                <td>A double object</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Using a null pointer</h3>
+
+    <p>
+        If a pointer does not currently refer to an object, it can be
+        initialized with <code>NULL</code>.
+    </p>
+
+    <div class="code-card">
+        <div class="code-header">
+            <span class="code-title">Safe initial state</span>
+            <button class="copy-button" onclick="copyCode('code5',this)">Copy code</button>
+        </div>
+
+<pre id="code5">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int *ptr = NULL;
+
+    if (ptr == NULL)
+    {
+        printf("Pointer does not point to an object.\n");
+    }
+
+    return 0;
+}</pre>
+
+        <div class="output">Output:
+
+Pointer does not point to an object.</div>
+    </div>
+
+    <div class="note warning">
+        <p>
+            <strong>Important:</strong> Never use <code>*ptr</code> when
+            <code>ptr</code> is null or uninitialized. Indirection is
+            only valid when the pointer refers to a suitable live object.
+        </p>
+    </div>
+</section>
+
+<section>
+    <h2>6. Pointer size is not the pointed-to object's size</h2>
+
+    <p>
+        <code>sizeof</code> can help distinguish the size of a pointer
+        from the size of the object it points to.
+    </p>
+
+    <div class="code-card">
+        <div class="code-header">
+            <span class="code-title">Using sizeof with pointers</span>
+            <button class="copy-button" onclick="copyCode('code6',this)">Copy code</button>
+        </div>
+
+<pre id="code6">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number = 100;
+    int *ptr = &amp;number;
+
+    printf("Integer size: %zu bytes\n", sizeof(number));
+    printf("Pointer size: %zu bytes\n", sizeof(ptr));
+
+    return 0;
+}</pre>
+
+        <div class="output">Example output on one possible system:
+
+Integer size: 4 bytes
+Pointer size: 8 bytes</div>
+    </div>
+
+    <p>
+        The example output is not universal. The size of an integer
+        and the size of a pointer depend on the C implementation and
+        target platform.
+    </p>
+
+    <div class="note">
+        <p>
+            <strong>Common mistake:</strong> Do not assume every pointer
+            is 8 bytes or that every integer is 4 bytes. Use
+            <code>sizeof</code> when your program needs the actual size.
+        </p>
+    </div>
+</section>
+
+<section>
+    <h2>7. Quick knowledge check</h2>
+
+    <div class="quiz">
+        <h3>Test your understanding</h3>
+
+        <div class="quiz-question">
+            Consider this code:
+
+            <pre>int x = 15;
+int *p = &amp;x;</pre>
+
+            What does <code>*p</code> represent?
+        </div>
+
+        <button class="quiz-option" onclick="answerQuiz(this,false)">
+            A. The address of x
+        </button>
+
+        <button class="quiz-option" onclick="answerQuiz(this,true)">
+            B. The value stored in x
+        </button>
+
+        <button class="quiz-option" onclick="answerQuiz(this,false)">
+            C. The size of the pointer
+        </button>
+
+        <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+    </div>
+</section>
+
+<section>
+    <h2>8. Important points to remember</h2>
+
+    <ul>
+        <li>A pointer stores an address of an object or a null pointer value.</li>
+        <li><code>&amp;</code> obtains an object's address.</li>
+        <li><code>*</code> accesses the object through a valid pointer.</li>
+        <li>A pointer's type determines the type of object accessed through it.</li>
+        <li>Changing <code>*ptr</code> changes the pointed-to object.</li>
+        <li>Initialize pointers before using them.</li>
+        <li>Pointer size and object size are different concepts.</li>
+        <li>Never dereference a null, uninitialized, or otherwise invalid pointer.</li>
+    </ul>
+</section>
+
+<div class="closing">
+    <h2>Next: Address and Dereferencing.</h2>
+    <p>
+        Now that you understand what a pointer is, explore how addresses
+        are obtained and how dereferencing accesses objects through them.
+    </p>
+</div>
+
+<div class="topic-navigation">
+    <a class="topic-link" href="scope-and-storage-classes.html" target="topicFrame">
+        <span>PREVIOUS TOPIC</span>
+        Scope and Storage Classes
+    </a>
+
+    <a class="topic-link" href="address-and-dereferencing.html" target="topicFrame">
+        <span>NEXT TOPIC</span>
+        Address and Dereferencing →
+    </a>
+</div>
+
+</article>
+</main>
+
+<script>
+/* Reading progress */
+
+const progressBar = document.getElementById("progressBar");
+
+function updateProgress() {
+    const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = scrollable > 0
+        ? (window.scrollY / scrollable) * 100
+        : 0;
+
+    progressBar.style.width = progress + "%";
+}
+
+window.addEventListener("scroll", updateProgress);
+window.addEventListener("resize", updateProgress);
+updateProgress();
+
+
+/* Copy code */
+
+function copyCode(id, button) {
+    const code = document.getElementById(id).innerText;
+
+    if (!navigator.clipboard) {
+        button.textContent = "Select code to copy";
+        return;
+    }
+
+    navigator.clipboard.writeText(code).then(() => {
+        const original = button.textContent;
+        button.textContent = "Copied!";
+
+        setTimeout(() => {
+            button.textContent = original;
+        }, 1500);
+    }).catch(() => {
+        button.textContent = "Copy unavailable";
+    });
+}
+
+
+/* Pointer value demonstration */
+
+let demoValue = 60;
+
+function changeDemo(value) {
+    demoValue = value;
+
+    document.getElementById("demoValue").textContent = demoValue;
+
+    document.getElementById("demoStatus").textContent =
+        "The pointer still refers to score. The object now contains " +
+        demoValue + ".";
+}
+
+
+/* Knowledge check */
+
+function answerQuiz(button, correct) {
+    const feedback = document.getElementById("quizFeedback");
+
+    if (correct) {
+        feedback.textContent =
+            "Correct! *p accesses the object pointed to by p. Since p points to x, its value is 15.";
+        feedback.style.color = "#62d6a5";
+    } else {
+        feedback.textContent =
+            "Not quite. Remember: p stores the address, while *p accesses the pointed-to object's value.";
+        feedback.style.color = "#ff8585";
+    }
+}
+</script>
+
+</body>
+</html>

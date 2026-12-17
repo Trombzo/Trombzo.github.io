@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Learn C operators with syntax, examples, input and output, precedence, and hardware-level explanations.">
+<title>Operators | C Notes</title>
+<style>
+:root {
+    --bg:#080b12; --text:#e8eef7; --muted:#a1afc1;
+    --blue:#3998ff; --blue-light:#83bdff;
+    --border:rgba(145,174,211,.14);
+    --green:#70d6a1; --orange:#ffbd75;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 10% 12%,rgba(57,152,255,.14),transparent 34%),radial-gradient(ellipse at 90% 75%,rgba(57,100,190,.10),transparent 38%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.25;background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(90,150,220,.09) 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(90,150,220,.09) 40px);mask-image:linear-gradient(120deg,black,transparent 85%)}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(#3998ff,#244d78);border-radius:10px}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:2px;z-index:100}
+.progress-bar{height:100%;width:0;background:var(--blue);box-shadow:0 0 12px rgba(57,152,255,.7)}
+article{max-width:790px;margin:auto;padding:72px 28px 90px}
+.chapter-label{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:17px}
+h1{font-size:clamp(38px,7vw,57px);line-height:1.08;letter-spacing:-2px;margin-bottom:19px;background:linear-gradient(110deg,#fff 20%,#83bdff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro{color:var(--muted);font-size:16px;line-height:1.85}
+.metadata{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}
+.metadata span{font-size:11px;color:#b8c9df;border:1px solid var(--border);background:rgba(17,29,45,.65);border-radius:30px;padding:7px 11px}
+.divider{height:1px;background:var(--border);margin:35px 0 38px}
+section{margin-bottom:39px;scroll-margin-top:25px}
+h2{font-size:23px;letter-spacing:-.5px;margin-bottom:15px}
+h3{font-size:16px;color:var(--blue-light);margin:23px 0 10px}
+p{color:var(--muted);font-size:14.5px;line-height:1.9;margin-bottom:13px}
+strong{color:#e7f1ff}
+code{color:#9dccff;background:rgba(57,152,255,.10);padding:2px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:.92em}
+ul,ol{padding-left:22px;margin:12px 0 17px}
+li{color:var(--muted);font-size:14px;line-height:1.85;margin-bottom:6px;padding-left:4px}
+.code-card{background:#080f1b;border:1px solid rgba(93,151,211,.22);border-radius:11px;overflow:hidden;margin:17px 0;box-shadow:0 12px 35px rgba(0,0,0,.13)}
+.code-header{min-height:37px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--border);color:#91a7c2;font-size:11px}
+.code-header button{border:1px solid var(--border);color:#a9cfff;background:rgba(57,152,255,.08);border-radius:5px;padding:5px 9px;font-size:11px;cursor:pointer}
+pre{padding:17px;overflow-x:auto;color:#d8e8fa;font:13px/1.85 Consolas,monospace}
+.note{border-left:3px solid var(--blue);background:rgba(57,152,255,.07);padding:15px 17px;border-radius:0 8px 8px 0;margin:18px 0}
+.note p{margin:0}
+.warning{border-left-color:var(--orange);background:rgba(255,189,117,.06)}
+.table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--border);border-radius:9px}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:13px}
+th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--blue-light);background:rgba(57,152,255,.08)}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.info-card{background:rgba(13,20,33,.85);border:1px solid var(--border);padding:15px;border-radius:9px}
+.info-card h3{margin:0 0 7px;font-size:14px}
+.info-card p{font-size:12.5px;line-height:1.7;margin:0}
+.explorer{background:linear-gradient(145deg,rgba(16,29,47,.95),rgba(9,16,28,.95));border:1px solid rgba(91,155,255,.25);border-radius:12px;padding:19px;margin:20px 0}
+.explorer h3{margin:0 0 7px}
+.explorer-controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.explorer button{border:1px solid var(--border);background:#0b1423;color:#b7c9df;border-radius:7px;padding:9px 12px;font-size:12px;cursor:pointer}
+.explorer button.active,.explorer button:hover{border-color:var(--blue);background:rgba(57,152,255,.14);color:white}
+.explorer-output{border:1px solid var(--border);border-radius:8px;background:rgba(3,9,17,.65);padding:15px;min-height:75px;color:var(--green);font:14px/1.8 Consolas,monospace}
+.quiz{border:1px solid rgba(91,155,255,.24);background:rgba(13,20,33,.9);border-radius:11px;padding:18px;margin:18px 0}
+.quiz-question{color:#e8eef7;font-size:14px;line-height:1.7;margin-bottom:13px}
+.quiz-options{display:grid;gap:8px}
+.quiz-options button{text-align:left;background:#0a1320;border:1px solid var(--border);color:#b7c7db;border-radius:7px;padding:11px;cursor:pointer;font-size:12px}
+.quiz-feedback{min-height:20px;margin-top:12px;color:var(--blue-light);font-size:12px;line-height:1.6}
+.closing{margin-top:40px;padding:21px;border:1px solid rgba(57,152,255,.22);background:linear-gradient(120deg,rgba(57,152,255,.10),rgba(57,152,255,.02));border-radius:10px}
+.closing h2{font-size:19px;margin-bottom:8px}
+.closing p{margin:0;font-size:13px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:20px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:12px;border:1px solid var(--border);padding:10px 13px;border-radius:7px}
+.next-topic a:hover{background:rgba(57,152,255,.10);border-color:var(--blue)}
+@media(max-width:600px){article{padding:52px 19px 65px}h1{letter-spacing:-1.3px}.info-grid{grid-template-columns:1fr}.next-topic{flex-direction:column}.next-topic a{text-align:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<main><article>
+<div class="chapter-label">C FUNDAMENTALS · EXPRESSIONS</div>
+<h1>Operators.</h1>
+<p class="intro">
+Operators are symbols that tell C to perform operations on values and variables.
+They are used for calculations, comparisons, logical decisions, bit manipulation,
+and much more. They form the building blocks of C expressions.
+</p>
+<div class="metadata">
+<span>Expressions</span><span>Calculations</span><span>Bitwise operations</span>
+</div>
+<div class="divider"></div>
+
+<section>
+<h2>1. What is an operator?</h2>
+<p>
+An <strong>operator</strong> is a symbol that performs an operation on one or
+more operands. An operand is the value or variable on which the operator acts.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Simple expression</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int result = 10 + 5;</pre>
+</div>
+<ul>
+<li><code>10</code> and <code>5</code> are operands.</li>
+<li><code>+</code> is the operator.</li>
+<li><code>10 + 5</code> is an expression.</li>
+<li><code>result</code> receives the calculated value.</li>
+</ul>
+<p>The expression is evaluated, and its result is used by the surrounding statement.</p>
+</section>
+
+<section>
+<h2>2. Arithmetic operators</h2>
+<p>
+Arithmetic operators perform mathematical calculations. They are commonly
+used with integer and floating-point values.
+</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Operator</th><th>Operation</th><th>Example</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>+</code></td><td>Addition</td><td><code>8 + 3</code></td><td>11</td></tr>
+<tr><td><code>-</code></td><td>Subtraction</td><td><code>8 - 3</code></td><td>5</td></tr>
+<tr><td><code>*</code></td><td>Multiplication</td><td><code>8 * 3</code></td><td>24</td></tr>
+<tr><td><code>/</code></td><td>Division</td><td><code>8 / 3</code></td><td>2 (integer division)</td></tr>
+<tr><td><code>%</code></td><td>Remainder</td><td><code>8 % 3</code></td><td>2</td></tr>
+</tbody></table></div>
+
+<h3>Try arithmetic with input</h3>
+<p>This program reads two integers and calculates their sum, difference, product, quotient, and remainder.</p>
+<div class="code-card">
+<div class="code-header"><span>Arithmetic calculator</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a, b;
+
+    printf("Enter two integers: ");
+    scanf("%d %d", &amp;a, &amp;b);
+
+    printf("Sum = %d\n", a + b);
+    printf("Difference = %d\n", a - b);
+    printf("Product = %d\n", a * b);
+
+    if (b != 0) {
+        printf("Quotient = %d\n", a / b);
+        printf("Remainder = %d\n", a % b);
+    } else {
+        printf("Division by zero is not allowed.\n");
+    }
+
+    return 0;
+}</pre>
+</div>
+
+<h3>Understanding printf() and scanf()</h3>
+<div class="info-grid">
+<div class="info-card"><h3>printf()</h3><p>Displays formatted output. For example, <code>printf("%d", a);</code> displays an integer.</p></div>
+<div class="info-card"><h3>scanf()</h3><p>Reads formatted input. For example, <code>scanf("%d", &amp;a);</code> reads an integer into <code>a</code>.</p></div>
+<div class="info-card"><h3>%d</h3><p>Format specifier used with an <code>int</code> argument in these examples.</p></div>
+<div class="info-card"><h3>&amp;a</h3><p>The address-of operator obtains the address of <code>a</code>. scanf needs that address so it can store the input there.</p></div>
+</div>
+<div class="note">
+<p><strong>Why use &amp; with scanf?</strong> The function needs a location where it can place the value it reads. <code>&amp;a</code> supplies the address of the variable. For a character array used as a string, the array name is passed without <code>&amp;</code>.</p>
+</div>
+<div class="note warning">
+<p>Integer division discards the fractional part: <code>7 / 2</code> produces <code>3</code>. Use floating-point operands, such as <code>7.0 / 2.0</code>, when you need a fractional result. Division by zero and a remainder operation with a zero divisor must be avoided.</p>
+</div>
+</section>
+
+<section>
+<h2>3. Relational operators</h2>
+<p>
+Relational operators compare two values. The result of a comparison is an
+integer value: zero when false and one when true.
+</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>==</code></td><td>Equal to</td><td><code>a == b</code></td></tr>
+<tr><td><code>!=</code></td><td>Not equal to</td><td><code>a != b</code></td></tr>
+<tr><td><code>&gt;</code></td><td>Greater than</td><td><code>a &gt; b</code></td></tr>
+<tr><td><code>&lt;</code></td><td>Less than</td><td><code>a &lt; b</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>Greater than or equal to</td><td><code>a &gt;= b</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>Less than or equal to</td><td><code>a &lt;= b</code></td></tr>
+</tbody></table></div>
+<div class="code-card">
+<div class="code-header"><span>Comparison example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int a = 10;
+int b = 20;
+
+printf("%d\n", a &lt; b);   // 1: true
+printf("%d\n", a == b);  // 0: false</pre>
+</div>
+<div class="note warning"><p><code>=</code> assigns a value. <code>==</code> compares two values. Confusing these operators is a common programming mistake.</p></div>
+</section>
+
+<section>
+<h2>4. Logical operators</h2>
+<p>
+Logical operators combine or reverse conditions. They are especially useful
+when a program must check more than one requirement.
+</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Operator</th><th>Name</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>&amp;&amp;</code></td><td>Logical AND</td><td>True when both conditions are true.</td></tr>
+<tr><td><code>||</code></td><td>Logical OR</td><td>True when at least one condition is true.</td></tr>
+<tr><td><code>!</code></td><td>Logical NOT</td><td>Reverses the truth value.</td></tr>
+</tbody></table></div>
+<div class="code-card">
+<div class="code-header"><span>Logical example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int age = 20;
+int hasID = 1;
+
+printf("%d\n", age &gt;= 18 &amp;&amp; hasID == 1);
+printf("%d\n", age &lt; 18 || hasID == 1);
+printf("%d\n", !(age &gt;= 18));</pre>
+</div>
+<p>
+The logical AND and OR operators use <strong>short-circuit evaluation</strong>.
+For AND, if the left side is false, the right side is not evaluated.
+For OR, if the left side is true, the right side is not evaluated.
+</p>
+</section>
+
+<section>
+<h2>5. Assignment operators</h2>
+<p>
+Assignment operators store a value in a modifiable object. The basic
+assignment operator is <code>=</code>. Compound assignment operators
+combine an operation with assignment.
+</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Operator</th><th>Equivalent idea</th></tr></thead>
+<tbody>
+<tr><td><code>x += 5</code></td><td><code>x = x + 5</code></td></tr>
+<tr><td><code>x -= 5</code></td><td><code>x = x - 5</code></td></tr>
+<tr><td><code>x *= 5</code></td><td><code>x = x * 5</code></td></tr>
+<tr><td><code>x /= 5</code></td><td><code>x = x / 5</code></td></tr>
+<tr><td><code>x %= 5</code></td><td><code>x = x % 5</code></td></tr>
+</tbody></table></div>
+<div class="code-card">
+<div class="code-header"><span>Assignment example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int score = 10;
+score += 5;  // score becomes 15
+score *= 2;  // score becomes 30
+score -= 4;  // score becomes 26</pre>
+</div>
+</section>
+
+<section>
+<h2>6. Increment and decrement</h2>
+<p>
+The increment operator <code>++</code> increases a variable by one.
+The decrement operator <code>--</code> decreases it by one.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Increment and decrement</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int count = 5;
+
+count++;  // count is now 6
+count--;  // count is now 5</pre>
+</div>
+<h3>Prefix and postfix</h3>
+<div class="info-grid">
+<div class="info-card"><h3>Prefix: ++x</h3><p>In an expression, the increment happens before the new value is used.</p></div>
+<div class="info-card"><h3>Postfix: x++</h3><p>In an expression, the old value is used before the increment takes effect.</p></div>
+</div>
+<div class="code-card">
+<div class="code-header"><span>Difference in an expression</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int x = 5;
+int a = ++x;  // x = 6, a = 6
+
+int y = 5;
+int b = y++;  // b = 5, then y = 6</pre>
+</div>
+<div class="note warning"><p>Avoid modifying the same variable multiple times in one complicated expression. The result can become difficult to understand and may involve undefined behaviour.</p></div>
+</section>
+
+<section>
+<h2>7. Bitwise operators</h2>
+<p>
+Bitwise operators work on the individual bits of integer values.
+They are important in low-level programming, embedded systems, hardware
+register handling, and binary data processing.
+</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Operator</th><th>Name</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><code>&amp;</code></td><td>Bitwise AND</td><td>Sets a result bit when both input bits are 1.</td></tr>
+<tr><td><code>|</code></td><td>Bitwise OR</td><td>Sets a result bit when either input bit is 1.</td></tr>
+<tr><td><code>^</code></td><td>Bitwise XOR</td><td>Sets a result bit when input bits differ.</td></tr>
+<tr><td><code>~</code></td><td>Bitwise NOT</td><td>Inverts the bits.</td></tr>
+<tr><td><code>&lt;&lt;</code></td><td>Left shift</td><td>Shifts bits to the left.</td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>Right shift</td><td>Shifts bits to the right.</td></tr>
+</tbody></table></div>
+<h3>Example with binary values</h3>
+<p>Consider two small positive integer values:</p>
+<div class="code-card">
+<div class="code-header"><span>Bitwise example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int a = 6;  // binary: 0110
+int b = 3;  // binary: 0011
+
+printf("AND = %d\n", a &amp; b);
+printf("OR  = %d\n", a | b);
+printf("XOR = %d\n", a ^ b);</pre>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Operation</th><th>Binary result</th><th>Decimal</th></tr></thead>
+<tbody>
+<tr><td><code>6 &amp; 3</code></td><td>0010</td><td>2</td></tr>
+<tr><td><code>6 | 3</code></td><td>0111</td><td>7</td></tr>
+<tr><td><code>6 ^ 3</code></td><td>0101</td><td>5</td></tr>
+</tbody></table></div>
+<div class="note">
+<p>Bitwise operations are different from logical operations. <code>&amp;</code> works on integer bits, while <code>&amp;&amp;</code> combines conditions and produces a logical result.</p>
+</div>
+</section>
+
+<section>
+<h2>8. Conditional operator</h2>
+<p>
+The conditional operator <code>?:</code> selects one of two expressions
+based on a condition. It is the only C operator that takes three operands.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Conditional expression</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int age = 20;
+int result = (age &gt;= 18) ? 1 : 0;</pre>
+</div>
+<p>If the condition is true, the expression before the colon is selected. Otherwise, the expression after the colon is selected.</p>
+</section>
+
+<section>
+<h2>9. Operator precedence</h2>
+<p>
+When an expression contains multiple operators, C follows precedence
+and associativity rules to determine how it is grouped.
+Parentheses can make the intended order clearer.
+</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Operator group</th><th>Examples</th><th>General precedence</th></tr></thead>
+<tbody>
+<tr><td>Multiplicative</td><td><code>* / %</code></td><td>Higher</td></tr>
+<tr><td>Additive</td><td><code>+ -</code></td><td>Below multiplicative</td></tr>
+<tr><td>Relational</td><td><code>&lt; &gt; &lt;= &gt;=</code></td><td>Below additive</td></tr>
+<tr><td>Equality</td><td><code>== !=</code></td><td>Below relational</td></tr>
+<tr><td>Logical AND</td><td><code>&amp;&amp;</code></td><td>Below equality</td></tr>
+<tr><td>Logical OR</td><td><code>||</code></td><td>Below logical AND</td></tr>
+<tr><td>Assignment</td><td><code>= += -=</code></td><td>Low</td></tr>
+</tbody></table></div>
+<div class="code-card">
+<div class="code-header"><span>Parentheses clarify expressions</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int result = 2 + 3 * 4;    // 14
+int other  = (2 + 3) * 4;  // 20</pre>
+</div>
+</section>
+
+<section>
+<h2>10. How operators connect to hardware</h2>
+<p>
+C operators are language-level descriptions of operations. The compiler
+translates them into instructions suitable for the target processor.
+For example, addition may become an integer-add instruction, a comparison
+may become a compare or test instruction, and a bitwise expression may
+become a bitwise machine instruction.
+</p>
+<div class="info-grid">
+<div class="info-card"><h3>Arithmetic</h3><p>Often translated into processor arithmetic instructions.</p></div>
+<div class="info-card"><h3>Comparison</h3><p>May become compare instructions and condition checks.</p></div>
+<div class="info-card"><h3>Logical</h3><p>Can become branches, tests, or combinations of instructions.</p></div>
+<div class="info-card"><h3>Bitwise</h3><p>Often maps directly to bit manipulation instructions.</p></div>
+</div>
+<p>
+On microcontrollers, bitwise operators are especially useful when working
+with individual bits in peripheral control registers. The exact register
+operations depend on the microcontroller's hardware documentation.
+</p>
+<div class="note warning"><p>The C compiler may optimize or rearrange operations when the language rules allow it. A C operator does not always correspond to exactly one machine instruction.</p></div>
+</section>
+
+<section>
+<h2>11. Interactive operator explorer</h2>
+<p>Select an operation to see how two integer operands produce a result.</p>
+<div class="explorer">
+<h3>Expression explorer</h3>
+<div class="explorer-controls" id="operatorButtons">
+<button class="active" data-op="add">Addition</button>
+<button data-op="subtract">Subtraction</button>
+<button data-op="multiply">Multiplication</button>
+<button data-op="divide">Division</button>
+<button data-op="remainder">Remainder</button>
+<button data-op="and">Bitwise AND</button>
+<button data-op="or">Bitwise OR</button>
+<button data-op="xor">Bitwise XOR</button>
+</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0">
+<label style="font-size:12px;color:#a1afc1">A <input id="operandA" type="number" value="6" style="width:85px;padding:8px;background:#080f1b;color:white;border:1px solid var(--border);border-radius:6px"></label>
+<label style="font-size:12px;color:#a1afc1">B <input id="operandB" type="number" value="3" style="width:85px;padding:8px;background:#080f1b;color:white;border:1px solid var(--border);border-radius:6px"></label>
+</div>
+<div class="explorer-output" id="operatorOutput">6 + 3 = 9</div>
+</div>
+</section>
+
+<section>
+<h2>12. Quick knowledge check</h2>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 1:</strong> Which operator checks whether two values are equal?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">=</button>
+<button onclick="answerQuiz(this,true)">==</button>
+<button onclick="answerQuiz(this,false)">!=</button>
+</div><div class="quiz-feedback"></div></div>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 2:</strong> What is the result of integer expression <code>9 / 2</code>?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">4.5</button>
+<button onclick="answerQuiz(this,true)">4</button>
+<button onclick="answerQuiz(this,false)">5</button>
+</div><div class="quiz-feedback"></div></div>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 3:</strong> Which operator performs bitwise XOR?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">&amp;&amp;</button>
+<button onclick="answerQuiz(this,false)">|</button>
+<button onclick="answerQuiz(this,true)">^</button>
+</div><div class="quiz-feedback"></div></div>
+</section>
+
+<div class="closing">
+<h2>Expressions are the building blocks.</h2>
+<p>Operators let C calculate, compare, and manipulate values. The next step is learning how to use these expressions to control which statements a program executes.</p>
+</div>
+<div class="next-topic">
+<a href="variables-and-data-types.html" target="topicFrame">← Variables and Data Types</a>
+<a href="conditional-statements.html" target="topicFrame">Conditional Statements →</a>
+</div>
+</article></main>
+
+<script>
+const progressBar=document.getElementById("progressBar");
+function updateProgress(){
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ progressBar.style.width=(max>0?window.scrollY/max*100:0)+"%";
+}
+window.addEventListener("scroll",updateProgress);
+window.addEventListener("resize",updateProgress);
+updateProgress();
+
+function copyCode(button){
+ const code=button.closest(".code-card").querySelector("pre").innerText;
+ if(!navigator.clipboard){button.textContent="Unavailable";return;}
+ navigator.clipboard.writeText(code).then(()=>{
+  button.textContent="Copied!";
+  setTimeout(()=>button.textContent="Copy code",1400);
+ }).catch(()=>button.textContent="Copy failed");
+}
+
+function answerQuiz(button,correct){
+ const quiz=button.closest(".quiz");
+ const feedback=quiz.querySelector(".quiz-feedback");
+ quiz.querySelectorAll("button").forEach(item=>item.disabled=true);
+ button.style.borderColor=correct?"#70d6a1":"#ffbd75";
+ feedback.textContent=correct?"Correct! You understood the concept.":"Not quite. Review the section and remember the operator.";
+ feedback.style.color=correct?"#70d6a1":"#ffbd75";
+}
+
+const operations={
+ add:{symbol:"+",run:(a,b)=>a+b},
+ subtract:{symbol:"-",run:(a,b)=>a-b},
+ multiply:{symbol:"*",run:(a,b)=>a*b},
+ divide:{symbol:"/",run:(a,b)=>b===0?"Cannot divide by zero":Math.trunc(a/b)},
+ remainder:{symbol:"%",run:(a,b)=>b===0?"Cannot divide by zero":a%b},
+ and:{symbol:"&",run:(a,b)=>a&b},
+ or:{symbol:"|",run:(a,b)=>a|b},
+ xor:{symbol:"^",run:(a,b)=>a^b}
+};
+let selectedOperation="add";
+const inputA=document.getElementById("operandA");
+const inputB=document.getElementById("operandB");
+const operatorOutput=document.getElementById("operatorOutput");
+
+function updateOperator(){
+ const a=Number(inputA.value),b=Number(inputB.value);
+ if(!Number.isInteger(a)||!Number.isInteger(b)){
+  operatorOutput.textContent="Enter whole-number values.";
+  return;
+ }
+ const op=operations[selectedOperation];
+ const result=op.run(a,b);
+ operatorOutput.textContent=`${a} ${op.symbol} ${b} = ${result}`;
+}
+document.querySelectorAll("#operatorButtons button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("#operatorButtons button").forEach(item=>item.classList.remove("active"));
+  button.classList.add("active");
+  selectedOperation=button.dataset.op;
+  updateOperator();
+ });
+});
+inputA.addEventListener("input",updateOperator);
+inputB.addEventListener("input",updateOperator);
+updateOperator();
+</script>
+</body>
+</html>

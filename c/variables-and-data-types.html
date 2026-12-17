@@ -1,0 +1,1537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Learn C variables and data types, including syntax, declarations, memory representation, and hardware-level concepts.">
+<title>Variables and Data Types | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --panel: #0d1421;
+    --panel-light: #111d2d;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+    --green: #70d6a1;
+    --orange: #ffbd75;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1423;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(#3998ff, #244d78);
+    border-radius: 10px;
+}
+
+/* Unique blueprint-style background */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 12% 8%, rgba(57,152,255,.13), transparent 34%),
+        radial-gradient(ellipse at 88% 42%, rgba(28,94,165,.10), transparent 38%),
+        radial-gradient(ellipse at 45% 100%, rgba(57,152,255,.07), transparent 40%);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .22;
+    background-image:
+        linear-gradient(rgba(87,153,220,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(87,153,220,.07) 1px, transparent 1px),
+        linear-gradient(135deg, transparent 49.8%, rgba(57,152,255,.08) 50%, transparent 50.2%);
+    background-size: 44px 44px, 44px 44px, 100px 100px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 100;
+    background: transparent;
+}
+
+.progress-bar {
+    width: 0;
+    height: 100%;
+    background: var(--blue);
+    box-shadow: 0 0 12px rgba(57,152,255,.7);
+}
+
+main {
+    width: 100%;
+}
+
+article {
+    max-width: 790px;
+    margin: auto;
+    padding: 72px 28px 90px;
+}
+
+.chapter-label {
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 17px;
+}
+
+h1 {
+    font-size: clamp(38px, 7vw, 57px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+    margin-bottom: 19px;
+    background: linear-gradient(110deg, #ffffff 20%, #83bdff 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.intro {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.85;
+    max-width: 690px;
+}
+
+.metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 23px;
+}
+
+.metadata span {
+    font-size: 11px;
+    color: #b8c9df;
+    border: 1px solid var(--border);
+    background: rgba(17,29,45,.65);
+    border-radius: 30px;
+    padding: 7px 11px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 35px 0 38px;
+}
+
+section {
+    margin-bottom: 39px;
+    scroll-margin-top: 25px;
+}
+
+h2 {
+    font-size: 23px;
+    letter-spacing: -.5px;
+    margin-bottom: 15px;
+    color: #f0f5ff;
+}
+
+h3 {
+    font-size: 16px;
+    color: var(--blue-light);
+    margin: 23px 0 10px;
+}
+
+p {
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.9;
+    margin-bottom: 13px;
+}
+
+strong {
+    color: #e7f1ff;
+    font-weight: 650;
+}
+
+.highlight {
+    color: var(--blue-light);
+}
+
+ul, ol {
+    padding-left: 22px;
+    margin: 12px 0 17px;
+}
+
+li {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.85;
+    padding-left: 4px;
+    margin-bottom: 6px;
+}
+
+code {
+    color: #9dccff;
+    background: rgba(57,152,255,.10);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: .92em;
+}
+
+.code-card {
+    background: #080f1b;
+    border: 1px solid rgba(93,151,211,.22);
+    border-radius: 11px;
+    overflow: hidden;
+    margin: 17px 0;
+    box-shadow: 0 12px 35px rgba(0,0,0,.13);
+}
+
+.code-header {
+    min-height: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: rgba(255,255,255,.025);
+    border-bottom: 1px solid var(--border);
+    color: #91a7c2;
+    font-size: 11px;
+}
+
+.code-header button {
+    border: 1px solid var(--border);
+    color: #a9cfff;
+    background: rgba(57,152,255,.08);
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.code-header button:hover {
+    background: rgba(57,152,255,.2);
+}
+
+pre {
+    padding: 17px;
+    overflow-x: auto;
+    color: #d8e8fa;
+    font: 13px/1.85 "Consolas", "Courier New", monospace;
+}
+
+.comment {
+    color: #71879f;
+}
+
+.keyword {
+    color: #83bdff;
+}
+
+.number {
+    color: #ffbd75;
+}
+
+.string {
+    color: #9de0b8;
+}
+
+.note {
+    border-left: 3px solid var(--blue);
+    background: rgba(57,152,255,.07);
+    padding: 15px 17px;
+    border-radius: 0 8px 8px 0;
+    margin: 18px 0;
+}
+
+.note p {
+    margin: 0;
+}
+
+.warning {
+    border-left-color: var(--orange);
+    background: rgba(255,189,117,.06);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.info-card {
+    background: rgba(13,20,33,.85);
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: 9px;
+}
+
+.info-card h3 {
+    margin: 0 0 7px;
+    font-size: 14px;
+}
+
+.info-card p {
+    font-size: 12.5px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 520px;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 12px 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    color: var(--blue-light);
+    background: rgba(57,152,255,.08);
+    font-weight: 700;
+}
+
+td {
+    color: var(--muted);
+}
+
+tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Memory illustration */
+
+.memory-visual {
+    background: rgba(13,20,33,.88);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 18px;
+    margin: 19px 0;
+}
+
+.memory-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+    font-size: 12px;
+    color: #c7d8ec;
+}
+
+.memory-title span:last-child {
+    color: var(--blue-light);
+    font-size: 10px;
+}
+
+.memory-cell {
+    display: flex;
+    align-items: stretch;
+    min-height: 58px;
+    border: 1px solid rgba(91,155,255,.28);
+    border-radius: 7px;
+    overflow: hidden;
+    margin-top: 8px;
+    background: rgba(57,152,255,.045);
+}
+
+.memory-name {
+    width: 34%;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid var(--border);
+}
+
+.memory-name strong {
+    color: #e8f3ff;
+    font: 13px "Consolas", monospace;
+}
+
+.memory-name small {
+    color: #8196af;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.memory-value {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    font: 14px "Consolas", monospace;
+    letter-spacing: 1px;
+}
+
+.memory-address {
+    width: 86px;
+    border-left: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8ca5c2;
+    font: 10px "Consolas", monospace;
+}
+
+.caption {
+    color: #8193aa;
+    font-size: 11px;
+    margin-top: 12px;
+    line-height: 1.6;
+}
+
+/* Interactive explorer */
+
+.explorer {
+    background: linear-gradient(145deg, rgba(16,29,47,.95), rgba(9,16,28,.95));
+    border: 1px solid rgba(91,155,255,.25);
+    border-radius: 12px;
+    padding: 19px;
+    margin: 20px 0;
+}
+
+.explorer h3 {
+    margin: 0 0 7px;
+}
+
+.explorer > p {
+    font-size: 12.5px;
+}
+
+.explorer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.explorer-controls button {
+    border: 1px solid var(--border);
+    background: #0b1423;
+    color: #b7c9df;
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.explorer-controls button.active,
+.explorer-controls button:hover {
+    border-color: var(--blue);
+    background: rgba(57,152,255,.14);
+    color: white;
+}
+
+.explorer-output {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(3,9,17,.65);
+    padding: 15px;
+    min-height: 105px;
+}
+
+.explorer-output .type {
+    color: var(--blue-light);
+    font: 12px "Consolas", monospace;
+    margin-bottom: 9px;
+}
+
+.explorer-output .value {
+    color: var(--green);
+    font: 21px "Consolas", monospace;
+    margin-bottom: 8px;
+}
+
+.explorer-output .explain {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+details {
+    background: rgba(13,20,33,.75);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 12px 0;
+    overflow: hidden;
+}
+
+summary {
+    cursor: pointer;
+    padding: 13px 15px;
+    color: #c9d9ed;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+summary:hover {
+    color: var(--blue-light);
+}
+
+.details-content {
+    padding: 0 15px 14px;
+}
+
+.details-content p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.quiz {
+    border: 1px solid rgba(91,155,255,.24);
+    background: rgba(13,20,33,.9);
+    border-radius: 11px;
+    padding: 18px;
+    margin: 18px 0;
+}
+
+.quiz-question {
+    color: #e8eef7;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 13px;
+}
+
+.quiz-options {
+    display: grid;
+    gap: 8px;
+}
+
+.quiz-options button {
+    text-align: left;
+    background: #0a1320;
+    border: 1px solid var(--border);
+    color: #b7c7db;
+    border-radius: 7px;
+    padding: 11px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.quiz-options button:hover {
+    border-color: var(--blue);
+}
+
+.quiz-feedback {
+    min-height: 20px;
+    margin-top: 12px;
+    color: var(--blue-light);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.closing {
+    margin-top: 40px;
+    padding: 21px;
+    border: 1px solid rgba(57,152,255,.22);
+    background: linear-gradient(120deg, rgba(57,152,255,.10), rgba(57,152,255,.02));
+    border-radius: 10px;
+}
+
+.closing h2 {
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.closing p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.next-topic {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 34px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.next-topic a {
+    color: var(--blue-light);
+    text-decoration: none;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    padding: 10px 13px;
+    border-radius: 7px;
+    transition: .2s;
+}
+
+.next-topic a:hover {
+    background: rgba(57,152,255,.10);
+    border-color: var(--blue);
+}
+
+@media(max-width:600px) {
+    article {
+        padding: 52px 19px 65px;
+    }
+
+    h1 {
+        letter-spacing: -1.3px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .next-topic {
+        flex-direction: column;
+    }
+
+    .next-topic a {
+        text-align: center;
+    }
+
+    .memory-name {
+        width: 38%;
+    }
+
+    .memory-address {
+        width: 70px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    * {
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main>
+<article>
+
+<div class="chapter-label">C FUNDAMENTALS · DATA AND MEMORY</div>
+
+<h1>Variables and Data Types.</h1>
+
+<p class="intro">
+A computer works with data represented in binary form. C gives us a way to
+name that data, decide how it should be interpreted, and work with it through
+variables and data types. Understanding these concepts is essential before
+moving into pointers, memory, and low-level programming.
+</p>
+
+<div class="metadata">
+    <span>Core C concept</span>
+    <span>Memory fundamentals</span>
+    <span>Hardware connection</span>
+</div>
+
+<div class="divider"></div>
+
+<section>
+<h2>1. What is a variable?</h2>
+
+<p>
+A <strong>variable</strong> is a named object that stores a value which a
+program can access and, when permitted, modify. Instead of repeatedly
+working with an unnamed value, we give it a meaningful identifier.
+</p>
+
+<p>
+For example, a program may need to store a person's age, a sensor reading,
+or the number of times a loop has executed. Each value can be represented
+using a variable.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Example · variable</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">int</span> age = <span class="number">18</span>;</pre>
+</div>
+
+<p>Let's understand each part of this statement:</p>
+
+<ul>
+    <li><code>int</code> specifies the type of the object.</li>
+    <li><code>age</code> is the variable's identifier.</li>
+    <li><code>=</code> initializes the variable with a value.</li>
+    <li><code>18</code> is the initial value.</li>
+    <li><code>;</code> marks the end of the declaration statement.</li>
+</ul>
+
+<div class="note">
+    <p>
+    A variable is not simply a box in RAM in every situation. The C language
+    defines objects and their behaviour; a compiler may use registers,
+    memory, or other implementation techniques to represent them.
+    </p>
+</div>
+</section>
+
+<section>
+<h2>2. Variable declaration syntax</h2>
+
+<p>
+Before using an ordinary variable, we normally declare it. A declaration
+introduces its name and type to the compiler.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>General syntax</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre>data_type variable_name;</pre>
+</div>
+
+<p>To declare multiple variables of the same type:</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Multiple declarations</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">int</span> first, second, third;</pre>
+</div>
+
+<p>
+A declaration can also include initialization. Initialization gives an
+object its initial value as part of its definition.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Declaration with initialization</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">int</span> count = <span class="number">10</span>;
+<span class="keyword">float</span> temperature = <span class="number">26.5f</span>;
+<span class="keyword">char</span> grade = <span class="string">'A'</span>;</pre>
+</div>
+
+<h3>Declaration vs initialization vs assignment</h3>
+
+<div class="info-grid">
+    <div class="info-card">
+        <h3>Declaration</h3>
+        <p><code>int score;</code><br>Introduces an integer object.</p>
+    </div>
+    <div class="info-card">
+        <h3>Initialization</h3>
+        <p><code>int score = 90;</code><br>Gives it an initial value.</p>
+    </div>
+    <div class="info-card">
+        <h3>Assignment</h3>
+        <p><code>score = 95;</code><br>Stores a new value later.</p>
+    </div>
+    <div class="info-card">
+        <h3>Reading</h3>
+        <p><code>printf("%d", score);</code><br>Uses the stored value.</p>
+    </div>
+</div>
+
+<div class="note warning">
+    <p>
+    An uninitialized local automatic variable does not have a predictable
+    value. Do not read it before assigning a valid value.
+    </p>
+</div>
+</section>
+
+<section>
+<h2>3. What are data types?</h2>
+
+<p>
+A <strong>data type</strong> tells the compiler how a value should be
+interpreted and what operations are valid for it. It also influences
+the object's representation, alignment, and storage requirements.
+</p>
+
+<p>
+For example, the number <code>65</code> can be stored as an integer,
+while a character object can represent a character value such as
+<code>'A'</code>. The underlying representation depends on the type
+and the implementation.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Different data types</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">int</span> age = <span class="number">18</span>;
+<span class="keyword">char</span> letter = <span class="string">'A'</span>;
+<span class="keyword">float</span> price = <span class="number">12.5f</span>;
+<span class="keyword">double</span> distance = <span class="number">123.456</span>;</pre>
+</div>
+
+<h3>Explore the data types</h3>
+
+<p>
+Select a type to see an example and understand what kind of value it
+represents.
+</p>
+
+<div class="explorer">
+    <h3>Data type explorer</h3>
+    <p>Choose a type below.</p>
+
+    <div class="explorer-controls">
+        <button class="active" data-type="int">int</button>
+        <button data-type="char">char</button>
+        <button data-type="float">float</button>
+        <button data-type="double">double</button>
+        <button data-type="_Bool">_Bool</button>
+    </div>
+
+    <div class="explorer-output" id="typeOutput">
+        <div class="type">int age = 18;</div>
+        <div class="value">18</div>
+        <div class="explain">
+            Represents an integer value without a fractional part.
+            Its exact size is implementation-dependent.
+        </div>
+    </div>
+</div>
+</section>
+
+<section>
+<h2>4. Important fundamental data types</h2>
+
+<h3>Integer type — int</h3>
+
+<p>
+The <code>int</code> type represents whole-number values, including
+negative values and zero. It is commonly used for counters, indexes,
+quantities, and arithmetic.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Integer example</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">int</span> marks = <span class="number">95</span>;
+<span class="keyword">int</span> temperature = <span class="number">-4</span>;
+<span class="keyword">int</span> total = marks + <span class="number">5</span>;</pre>
+</div>
+
+<h3>Character type — char</h3>
+
+<p>
+The <code>char</code> type is used to represent a character-sized
+integer value. In common C environments, character encodings such as
+ASCII map character codes to familiar symbols.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Character example</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">char</span> letter = <span class="string">'A'</span>;
+<span class="keyword">char</span> digit = <span class="string">'7'</span>;</pre>
+</div>
+
+<p>
+In C, a character constant such as <code>'A'</code> has type
+<code>int</code>, while the variable declared as <code>char</code>
+stores a character-sized integer value.
+</p>
+
+<h3>Floating-point type — float</h3>
+
+<p>
+The <code>float</code> type represents real-number approximations
+using floating-point representation. It is useful when a program needs
+fractional values.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Float example</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">float</span> voltage = <span class="number">3.3f</span>;
+<span class="keyword">float</span> speed = <span class="number">45.75f</span>;</pre>
+</div>
+
+<h3>Double type — double</h3>
+
+<p>
+The <code>double</code> type provides at least as much precision as
+<code>float</code> and is commonly used when greater floating-point
+precision is useful.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Double example</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">double</span> pi = <span class="number">3.141592653589793</span>;
+<span class="keyword">double</span> measurement = <span class="number">125.6789</span>;</pre>
+</div>
+
+<h3>Boolean type — _Bool</h3>
+
+<p>
+C provides the built-in <code>_Bool</code> type to represent logical
+values. It stores either zero or one. The <code>stdbool.h</code>
+header also provides the familiar names <code>bool</code>,
+<code>true</code>, and <code>false</code>.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Boolean example</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">#include</span> &lt;stdbool.h&gt;
+
+<span class="keyword">bool</span> isReady = <span class="keyword">true</span>;</pre>
+</div>
+</section>
+
+<section>
+<h2>5. Type modifiers</h2>
+
+<p>
+C provides type modifiers that can change the range or properties
+of certain integer types.
+</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+    <th>Modifier</th>
+    <th>Purpose</th>
+    <th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><code>signed</code></td>
+    <td>Allows positive and negative values.</td>
+    <td><code>signed int</code></td>
+</tr>
+<tr>
+    <td><code>unsigned</code></td>
+    <td>Represents non-negative values.</td>
+    <td><code>unsigned int</code></td>
+</tr>
+<tr>
+    <td><code>short</code></td>
+    <td>Requests a short integer type.</td>
+    <td><code>short int</code></td>
+</tr>
+<tr>
+    <td><code>long</code></td>
+    <td>Requests a long integer type.</td>
+    <td><code>long int</code></td>
+</tr>
+<tr>
+    <td><code>long long</code></td>
+    <td>Provides a longer integer type.</td>
+    <td><code>long long int</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Modified integer examples</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">short int</span> smallNumber = <span class="number">120</span>;
+<span class="keyword">unsigned int</span> count = <span class="number">500</span>;
+<span class="keyword">long int</span> population = <span class="number">1000000</span>;
+<span class="keyword">long long int</span> largeValue = <span class="number">9000000000LL</span>;</pre>
+</div>
+
+<p>
+The exact ranges depend on the implementation. For portable programs,
+use the limits provided by headers such as <code>limits.h</code>
+rather than assuming every computer uses identical integer sizes.
+</p>
+</section>
+
+<section>
+<h2>6. How variables relate to memory</h2>
+
+<p>
+Now let's connect C variables to computer hardware.
+A processor works with binary data. When a C program creates an object,
+the implementation provides a way to store and access its value.
+For ordinary objects, this often involves RAM.
+</p>
+
+<p>
+Consider the following example:
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Memory example</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">int</span> count = <span class="number">25</span>;
+<span class="keyword">char</span> grade = <span class="string">'A'</span>;</pre>
+</div>
+
+<div class="memory-visual">
+    <div class="memory-title">
+        <span>Conceptual memory representation</span>
+        <span>ILLUSTRATION</span>
+    </div>
+
+    <div class="memory-cell">
+        <div class="memory-name">
+            <strong>count</strong>
+            <small>int object</small>
+        </div>
+        <div class="memory-value">25</div>
+        <div class="memory-address">Address A</div>
+    </div>
+
+    <div class="memory-cell">
+        <div class="memory-name">
+            <strong>grade</strong>
+            <small>char object</small>
+        </div>
+        <div class="memory-value">A</div>
+        <div class="memory-address">Address B</div>
+    </div>
+
+    <p class="caption">
+        Simplified illustration only. Actual addresses, memory layout,
+        object sizes, and physical placement depend on the system and compiler.
+    </p>
+</div>
+
+<p>
+The variable name is mainly a programming-language identifier.
+The processor does not normally search RAM using the word
+<code>count</code>. The compiler translates references to the variable
+into suitable machine operations, using registers or memory locations
+as appropriate.
+</p>
+
+<h3>What happens when a variable is used?</h3>
+
+<ol>
+    <li>The compiler determines the object's type and its permitted operations.</li>
+    <li>The compiler chooses how the object will be represented and accessed.</li>
+    <li>The processor executes instructions that operate on the value.</li>
+    <li>If the object is stored in memory, the generated instructions access the relevant memory location.</li>
+</ol>
+
+<div class="note">
+    <p>
+    A variable declared in C does not always occupy a permanent RAM
+    location. A compiler may keep it in a CPU register, optimize it away,
+    or combine its operations with other instructions when allowed.
+    </p>
+</div>
+</section>
+
+<section>
+<h2>7. How a data type affects hardware</h2>
+
+<p>
+A data type influences how the compiler translates an operation into
+machine instructions. Different types may require different
+representations, sizes, ranges, and arithmetic operations.
+</p>
+
+<div class="info-grid">
+    <div class="info-card">
+        <h3>Integer operations</h3>
+        <p>
+        Integer values are commonly processed using the processor's
+        integer arithmetic instructions.
+        </p>
+    </div>
+    <div class="info-card">
+        <h3>Floating-point operations</h3>
+        <p>
+        These may use dedicated floating-point hardware, or software
+        routines on systems without suitable hardware.
+        </p>
+    </div>
+    <div class="info-card">
+        <h3>Character operations</h3>
+        <p>
+        Character objects are integer values interpreted using a
+        character encoding when displayed or processed as text.
+        </p>
+    </div>
+    <div class="info-card">
+        <h3>Boolean operations</h3>
+        <p>
+        Conditions are translated into comparisons, branches, or
+        other machine-level operations.
+        </p>
+    </div>
+</div>
+
+<h3>Why this matters in microcontrollers</h3>
+
+<p>
+Microcontrollers often have limited RAM, program memory, and processing
+resources. Choosing an appropriate type can help a programmer represent
+data clearly and avoid unnecessary storage or computation.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Simple embedded-style example</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">unsigned int</span> sensorValue = <span class="number">450</span>;
+<span class="keyword">float</span> voltage = <span class="number">3.3f</span>;
+
+<span class="keyword">if</span> (sensorValue > <span class="number">400</span>) {
+    voltage = <span class="number">5.0f</span>;
+}</pre>
+</div>
+
+<p>
+Here, the integer stores a sensor reading and the floating-point
+variable represents a voltage value. The compiler selects the
+instructions needed for the target microcontroller.
+</p>
+
+<div class="note warning">
+    <p>
+    Floating-point operations can be more expensive on some small
+    microcontrollers, especially when there is no hardware floating-point
+    unit. The actual cost depends on the processor and compiler.
+    </p>
+</div>
+</section>
+
+<section>
+<h2>8. Finding the size of a data type</h2>
+
+<p>
+C provides the <code>sizeof</code> operator to find the size, in bytes,
+of a type or object in the current implementation.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Using sizeof</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">#include</span> &lt;stdio.h&gt;
+
+<span class="keyword">int</span> main(<span class="keyword">void</span>)
+{
+    printf(<span class="string">"int: %zu bytes\n"</span>, <span class="keyword">sizeof</span>(<span class="keyword">int</span>));
+    printf(<span class="string">"char: %zu bytes\n"</span>, <span class="keyword">sizeof</span>(<span class="keyword">char</span>));
+    printf(<span class="string">"float: %zu bytes\n"</span>, <span class="keyword">sizeof</span>(<span class="keyword">float</span>));
+    printf(<span class="string">"double: %zu bytes\n"</span>, <span class="keyword">sizeof</span>(<span class="keyword">double</span>));
+
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</pre>
+</div>
+
+<p>
+The <code>%zu</code> format specifier is used to print a value of
+type <code>size_t</code>, which is the type returned by
+<code>sizeof</code>.
+</p>
+
+<div class="note">
+    <p>
+    <code>sizeof(char)</code> is always 1 by definition. A C byte is
+    the size of a character unit and is not guaranteed to contain
+    exactly eight bits. Use <code>CHAR_BIT</code> from
+    <code>limits.h</code> to find the number of bits in a byte.
+    </p>
+</div>
+
+<h3>Common sizes on many modern systems</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+    <th>Type</th>
+    <th>Common size</th>
+    <th>Important note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td><code>char</code></td>
+    <td>1 byte</td>
+    <td>Always one C byte.</td>
+</tr>
+<tr>
+    <td><code>short</code></td>
+    <td>2 bytes</td>
+    <td>At least 16 bits.</td>
+</tr>
+<tr>
+    <td><code>int</code></td>
+    <td>4 bytes</td>
+    <td>At least 16 bits.</td>
+</tr>
+<tr>
+    <td><code>long</code></td>
+    <td>4 or 8 bytes</td>
+    <td>Depends on the data model.</td>
+</tr>
+<tr>
+    <td><code>float</code></td>
+    <td>Often 4 bytes</td>
+    <td>Exact format is implementation-dependent.</td>
+</tr>
+<tr>
+    <td><code>double</code></td>
+    <td>Often 8 bytes</td>
+    <td>At least as much precision as float.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p>
+These are common examples, not guaranteed sizes for every C platform.
+Always check the target system when size matters.
+</p>
+</section>
+
+<section>
+<h2>9. Naming rules for variables</h2>
+
+<p>
+C identifiers follow specific naming rules. A variable name should
+also be meaningful so that its purpose is easy to understand.
+</p>
+
+<div class="info-grid">
+    <div class="info-card">
+        <h3>Valid identifiers</h3>
+        <p>
+        <code>age</code><br>
+        <code>total_marks</code><br>
+        <code>sensorValue</code><br>
+        <code>_count</code>
+        </p>
+    </div>
+    <div class="info-card">
+        <h3>Invalid identifiers</h3>
+        <p>
+        <code>2value</code><br>
+        <code>total-marks</code><br>
+        <code>my value</code><br>
+        <code>int</code>
+        </p>
+    </div>
+</div>
+
+<ul>
+    <li>An identifier can contain letters, digits, and underscores.</li>
+    <li>It cannot begin with a digit.</li>
+    <li>Spaces and hyphens are not allowed.</li>
+    <li>C is case-sensitive: <code>count</code> and <code>Count</code> are different.</li>
+    <li>Keywords such as <code>int</code> and <code>return</code> cannot be used as ordinary identifiers.</li>
+</ul>
+</section>
+
+<section>
+<h2>10. Complete example</h2>
+
+<p>
+This example combines several data types in one program. Notice how
+each variable has a type that matches the kind of information it stores.
+</p>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Complete C program</span>
+        <button onclick="copyCode(this)">Copy code</button>
+    </div>
+<pre><span class="keyword">#include</span> &lt;stdio.h&gt;
+
+<span class="keyword">int</span> main(<span class="keyword">void</span>)
+{
+    <span class="keyword">int</span> age = <span class="number">18</span>;
+    <span class="keyword">char</span> grade = <span class="string">'A'</span>;
+    <span class="keyword">float</span> temperature = <span class="number">26.5f</span>;
+    <span class="keyword">double</span> distance = <span class="number">125.75</span>;
+
+    printf(<span class="string">"Age: %d\n"</span>, age);
+    printf(<span class="string">"Grade: %c\n"</span>, grade);
+    printf(<span class="string">"Temperature: %.1f\n"</span>, temperature);
+    printf(<span class="string">"Distance: %.2f\n"</span>, distance);
+
+    <span class="keyword">return</span> <span class="number">0</span>;
+}</pre>
+</div>
+
+<h3>Expected output</h3>
+
+<div class="code-card">
+    <div class="code-header">
+        <span>Program output</span>
+    </div>
+<pre>Age: 18
+Grade: A
+Temperature: 26.5
+Distance: 125.75</pre>
+</div>
+</section>
+
+<section>
+<h2>11. Test your understanding</h2>
+
+<p>
+Try these quick questions to check whether the important ideas are clear.
+</p>
+
+<div class="quiz">
+    <div class="quiz-question">
+        <strong>Question 1:</strong> Which part of a declaration specifies
+        the kind of value a variable represents?
+    </div>
+    <div class="quiz-options">
+        <button onclick="answerQuiz(this, false)">Variable name</button>
+        <button onclick="answerQuiz(this, true)">Data type</button>
+        <button onclick="answerQuiz(this, false)">Semicolon</button>
+    </div>
+    <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+    <div class="quiz-question">
+        <strong>Question 2:</strong> Which operator tells you the size of
+        a type or object in bytes?
+    </div>
+    <div class="quiz-options">
+        <button onclick="answerQuiz(this, false)">sizeof()</button>
+        <button onclick="answerQuiz(this, true)">sizeof</button>
+        <button onclick="answerQuiz(this, false)">size()</button>
+    </div>
+    <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz">
+    <div class="quiz-question">
+        <strong>Question 3:</strong> Does every C variable have to occupy
+        a separate permanent RAM location?
+    </div>
+    <div class="quiz-options">
+        <button onclick="answerQuiz(this, false)">Yes, always</button>
+        <button onclick="answerQuiz(this, true)">No, the compiler may use registers or optimize it</button>
+        <button onclick="answerQuiz(this, false)">Only integer variables do</button>
+    </div>
+    <div class="quiz-feedback"></div>
+</div>
+</section>
+
+<div class="closing">
+    <h2>From values to memory.</h2>
+    <p>
+    Variables give names to data, while data types define how that data
+    is interpreted. These ideas form the foundation for understanding
+    arrays, pointers, memory representation, and low-level C programming.
+    </p>
+</div>
+
+<div class="next-topic">
+    <a href="c-standards.html" target="topicFrame">← C Standards</a>
+    <a href="operators.html" target="topicFrame">Operators →</a>
+</div>
+
+</article>
+</main>
+
+<script>
+/* Reading progress */
+
+const progressBar = document.getElementById("progressBar");
+
+function updateProgress() {
+    const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = scrollable > 0
+        ? (window.scrollY / scrollable) * 100
+        : 0;
+
+    progressBar.style.width = progress + "%";
+}
+
+window.addEventListener("scroll", updateProgress);
+window.addEventListener("resize", updateProgress);
+updateProgress();
+
+/* Copy code buttons */
+
+function copyCode(button) {
+    const code = button.closest(".code-card").querySelector("pre").innerText;
+
+    if (!navigator.clipboard) {
+        button.textContent = "Unavailable";
+        return;
+    }
+
+    navigator.clipboard.writeText(code).then(() => {
+        button.textContent = "Copied!";
+        setTimeout(() => {
+            button.textContent = "Copy code";
+        }, 1400);
+    }).catch(() => {
+        button.textContent = "Copy failed";
+    });
+}
+
+/* Data type explorer */
+
+const typeInformation = {
+    int: {
+        syntax: "int age = 18;",
+        value: "18",
+        explanation: "Represents an integer value without a fractional part. Its exact size and range depend on the implementation."
+    },
+    char: {
+        syntax: "char letter = 'A';",
+        value: "'A'",
+        explanation: "Stores a character-sized integer value. Character encodings determine how values correspond to displayed characters."
+    },
+    float: {
+        syntax: "float voltage = 3.3f;",
+        value: "3.3",
+        explanation: "Represents an approximate floating-point value. It is commonly used for measurements and fractional calculations."
+    },
+    double: {
+        syntax: "double pi = 3.141592653589793;",
+        value: "3.14159...",
+        explanation: "Provides at least as much precision as float and is commonly used when greater floating-point precision is useful."
+    },
+    _Bool: {
+        syntax: "_Bool isReady = 1;",
+        value: "1",
+        explanation: "Represents a logical value. A _Bool object stores zero or one."
+    }
+};
+
+const typeButtons = document.querySelectorAll("[data-type]");
+const typeOutput = document.getElementById("typeOutput");
+
+typeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        typeButtons.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+
+        const info = typeInformation[button.dataset.type];
+
+        typeOutput.innerHTML = `
+            <div class="type">${info.syntax}</div>
+            <div class="value">${info.value}</div>
+            <div class="explain">${info.explanation}</div>
+        `;
+    });
+});
+
+/* Quiz feedback */
+
+function answerQuiz(button, correct) {
+    const quiz = button.closest(".quiz");
+    const feedback = quiz.querySelector(".quiz-feedback");
+    const buttons = quiz.querySelectorAll(".quiz-options button");
+
+    buttons.forEach(option => {
+        option.disabled = true;
+        option.style.opacity = ".55";
+    });
+
+    button.style.opacity = "1";
+
+    if (correct) {
+        feedback.textContent = "Correct! You understood this concept.";
+        feedback.style.color = "#70d6a1";
+        button.style.borderColor = "#70d6a1";
+    } else {
+        feedback.textContent = "Not quite. Review the explanation and try the next question.";
+        feedback.style.color = "#ffbd75";
+        button.style.borderColor = "#ffbd75";
+    }
+}
+</script>
+
+</body>
+</html>

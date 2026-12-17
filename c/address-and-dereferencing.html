@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>Address and Dereferencing | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--light:#83bdff;--cyan:#48d6d0;--border:rgba(145,174,211,.15)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.8}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 15% 15%,#123a63 0,transparent 40%),radial-gradient(ellipse at 90% 70%,#123d45 0,transparent 35%),#080b12}
+body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.12;background:repeating-linear-gradient(115deg,transparent 0 35px,#55aaff 36px,transparent 37px 70px)}
+.progress{height:3px;position:fixed;top:0;left:0;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));z-index:9}
+main{max-width:790px;margin:auto;padding:65px 22px 80px}
+.tag{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,55px);line-height:1.12;letter-spacing:-2px;margin:15px 0;background:linear-gradient(100deg,#fff,var(--light),var(--cyan));background-clip:text;color:transparent}
+.intro{color:var(--muted);font-size:15px}
+h2{font-size:23px;margin:35px 0 12px}
+h3{font-size:16px;color:var(--light);margin:20px 0 8px}
+p,li{color:var(--muted);font-size:14px;margin:10px 0;line-height:1.85}
+ul{padding-left:22px}
+strong{color:var(--text)}
+code{color:var(--light);font-family:Consolas,monospace}
+.card{margin:18px 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#0b1423}
+.bar{padding:10px 14px;background:#14243a;color:var(--light);font-size:11px;display:flex;justify-content:space-between}
+button{cursor:pointer;border:1px solid #397fc0;background:#153252;color:#c8e3ff;border-radius:7px;padding:8px 12px}
+pre{padding:17px;overflow:auto;color:#dceaff;font:13px/1.8 Consolas,monospace}
+.output{padding:12px 16px;border-top:1px solid var(--border);color:#8ee0b8;font:12px Consolas,monospace}
+.note{margin:17px 0;padding:14px 17px;background:#10243a;border-left:3px solid var(--blue);border-radius:0 8px 8px 0}
+.demo{padding:18px;background:#101d30;border:1px solid var(--border);border-radius:12px;margin:18px 0}
+.memory{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.cell{padding:17px;text-align:center;border:1px solid #315c83;border-radius:9px;background:#10263c}
+.cell b{display:block;color:var(--cyan);font:18px Consolas}
+.cell small{display:block;color:var(--muted);font-size:11px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.status{margin-top:12px;padding:12px;background:#0b1423;border-radius:8px;color:var(--light);font-size:13px}
+.quiz{padding:18px;background:#15152b;border:1px solid #464078;border-radius:12px;margin-top:20px}
+.quiz button{display:block;width:100%;text-align:left;margin:8px 0}
+footer{margin-top:40px;padding:20px;border:1px solid var(--border);border-radius:12px;background:#101d30}
+nav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+nav a{color:var(--light);text-decoration:none;border:1px solid var(--border);padding:11px;border-radius:8px;font-size:12px}
+@media(max-width:550px){main{padding:42px 16px}.memory{grid-template-columns:1fr}nav{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="tag">Pointers · Address operations</div>
+<h1>Address and Dereferencing.</h1>
+<p class="intro">Understand how C obtains an object's address and how a pointer accesses the object stored at that location.</p>
+
+<h2>1. The address-of operator (&amp;)</h2>
+<p>The unary <code>&amp;</code> operator obtains the address of an object. That address can be stored in a compatible pointer.</p>
+<div class="card">
+<div class="bar">ADDRESS-OF EXAMPLE <button onclick="copy('c1')">Copy</button></div>
+<pre id="c1">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int temperature = 28;
+    int *ptr = &amp;temperature;
+
+    printf("Value: %d\n", temperature);
+    printf("Address: %p\n", (void *)ptr);
+
+    return 0;
+}</pre>
+<div class="output">Example: Value: 28<br>Address: implementation-dependent</div>
+</div>
+<p><strong><code>int *ptr = &amp;temperature;</code></strong> declares an integer pointer and initializes it with the address of <code>temperature</code>.</p>
+<div class="note"><p><strong>Hardware connection:</strong> The compiler generates a way to obtain the object's location and represent it as a pointer value. The exact address representation depends on the platform.</p></div>
+
+<h2>2. Dereferencing with *</h2>
+<p>Dereferencing means accessing the object through a pointer. If <code>ptr</code> points to <code>temperature</code>, then <code>*ptr</code> refers to that same integer object.</p>
+<div class="card">
+<div class="bar">DEREFERENCING EXAMPLE <button onclick="copy('c2')">Copy</button></div>
+<pre id="c2">int temperature = 28;
+int *ptr = &amp;temperature;
+
+printf("%d\n", *ptr);
+
+*ptr = 35;
+
+printf("%d\n", temperature);</pre>
+<div class="output">28<br>35</div>
+</div>
+<p><strong><code>printf("%d", *ptr);</code></strong> reads the pointed-to integer. <strong><code>*ptr = 35;</code></strong> writes a new value into that object.</p>
+<div class="note"><p><strong>Hardware connection:</strong> A read through a pointer can require a memory load; an assignment through a pointer can require a memory store. Optimizers may use registers or eliminate unnecessary memory operations.</p></div>
+
+<h2>3. See dereferencing in action</h2>
+<div class="demo">
+<p>Change the integer through its pointer.</p>
+<div class="memory">
+<div class="cell"><small>INTEGER OBJECT</small><b id="val">28</b><small>temperature</small></div>
+<div class="cell"><small>POINTER RELATIONSHIP</small><b>→ object</b><small>ptr points to temperature</small></div>
+</div>
+<div class="controls">
+<button onclick="setVal(35)">Write 35</button>
+<button onclick="setVal(100)">Write 100</button>
+<button onclick="setVal(28)">Reset</button>
+</div>
+<div class="status" id="status">The object currently contains 28.</div>
+</div>
+
+<h2>4. Address versus value</h2>
+<ul>
+<li><code>temperature</code> means the value of the integer object in an expression.</li>
+<li><code>&amp;temperature</code> means the address of that object.</li>
+<li><code>ptr</code> means the address stored in the pointer.</li>
+<li><code>*ptr</code> means the object accessed through that pointer.</li>
+</ul>
+<div class="note"><p><strong>Common mistake:</strong> <code>&amp;ptr</code> is the address of the pointer variable itself. It is not the address of the integer that <code>ptr</code> points to.</p></div>
+
+<h2>5. Important safety rules</h2>
+<ul>
+<li>Never dereference an uninitialized pointer.</li>
+<li>Never dereference a null pointer.</li>
+<li>The pointed-to object must still be alive.</li>
+<li>The pointer must be correctly aligned and used with a compatible type.</li>
+<li>A pointer one past an array's last element cannot be dereferenced.</li>
+</ul>
+
+<div class="quiz">
+<h3>Quick check</h3>
+<p>Given <code>int x = 12; int *p = &amp;x;</code>, what does <code>&amp;*p</code> represent when p is valid?</p>
+<button onclick="check(true)">The address of x</button>
+<button onclick="check(false)">The value 12</button>
+<button onclick="check(false)">The address of p</button>
+<p id="answer"></p>
+</div>
+
+<footer><h2>Next: Pointer Arithmetic</h2><p>Learn how pointer movement works across array elements.</p></footer>
+<nav>
+<a href="pointer-fundamentals.html" target="topicFrame">← Pointer Fundamentals</a>
+<a href="pointer-arithmetic.html" target="topicFrame">Pointer Arithmetic →</a>
+</nav>
+</main>
+<script>
+function copy(id){navigator.clipboard?.writeText(document.getElementById(id).innerText)}
+function setVal(n){document.getElementById("val").textContent=n;document.getElementById("status").textContent="A write through the pointer changes the original object to "+n+"."}
+function check(ok){document.getElementById("answer").textContent=ok?"Correct. &*p refers to the same object as p points to.":"Try again. Dereferencing and taking the address cancel in this valid case.";document.getElementById("answer").style.color=ok?"#62d6a5":"#ff8585"}
+addEventListener("scroll",()=>{let d=document.documentElement;document.getElementById("progress").style.width=(scrollY/(d.scrollHeight-innerHeight)*100||0)+"%"});
+</script>
+</body>
+</html>

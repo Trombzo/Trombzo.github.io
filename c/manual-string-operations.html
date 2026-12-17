@@ -1,0 +1,411 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual String Operations | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 15% 12%,rgba(30,125,235,.2),transparent 37%),radial-gradient(ellipse at 88% 78%,rgba(0,180,220,.12),transparent 37%),#080b12}
+body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.17;pointer-events:none;background:linear-gradient(135deg,transparent 48%,rgba(78,154,255,.17) 49%,transparent 50%),linear-gradient(45deg,transparent 48%,rgba(78,154,255,.10) 49%,transparent 50%);background-size:48px 48px}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;z-index:20}#progress{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+article{width:min(790px,calc(100% - 40px));margin:auto;padding:72px 0 90px}
+.eyebrow{color:var(--blue-light);font-size:12px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(38px,7vw,62px);line-height:1.06;letter-spacing:-2px;margin:17px 0;background:linear-gradient(110deg,#fff,#83bdff);color:transparent;background-clip:text}
+.intro{font-size:18px;line-height:1.8;color:#b8c7da}
+.meta{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 28px}.meta span{font-size:12px;color:#a9c9ed;border:1px solid var(--border);background:#101b2b;padding:7px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:38px 0}h2{font-size:25px;margin-bottom:15px}h3{font-size:18px;margin:22px 0 10px;color:#dceaff}
+p,li{font-size:15.5px;line-height:1.85;color:var(--muted)}p{margin:11px 0}ul,ol{padding-left:23px;margin:12px 0}strong{color:#eaf3ff}
+pre{white-space:pre-wrap;overflow:auto;background:#07111f;border:1px solid rgba(91,155,255,.22);border-radius:13px;padding:19px;margin:16px 0;color:#c9e2ff;font:14px/1.8 Consolas,monospace}
+.note{padding:17px 19px;margin:18px 0;background:rgba(35,105,190,.09);border:1px solid rgba(80,155,255,.2);border-left:3px solid var(--blue);border-radius:10px}
+.diagram{margin:20px 0;padding:20px;background:rgba(11,24,41,.9);border:1px solid var(--border);border-radius:15px}
+button{background:#142d49;color:#d9edff;border:1px solid #315b83;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:700;margin:4px}button:hover{background:#1c4771}
+input{width:100%;padding:12px;background:#07111f;color:#e8eef7;border:1px solid #315b83;border-radius:8px;margin:7px 0 12px;font:15px Consolas}
+label{display:block;color:#a9c9ed;font-size:13px;margin-top:12px}
+.output{background:#050a12;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:13px;color:#9dccff;font:14px/1.7 Consolas,monospace;min-height:45px;overflow-wrap:anywhere}
+.cells{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.cell{min-width:35px;padding:10px 5px;text-align:center;background:#10243a;border:1px solid #28517a;border-radius:7px;color:#d9edff;font:14px Consolas}.cell.active{background:#185184;border-color:#83bdff;box-shadow:0 0 14px #3998ff55}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th,td{padding:12px;border:1px solid var(--border);text-align:left;color:var(--muted)}th{color:#dceaff;background:#122239}
+.closing{margin-top:45px;padding:23px;border:1px solid rgba(80,155,255,.25);border-radius:15px;background:linear-gradient(120deg,rgba(24,75,130,.25),rgba(10,20,35,.6))}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px}.next-topic a{color:#9dccff;text-decoration:none;border:1px solid var(--border);padding:12px 15px;border-radius:9px}
+@media(max-width:600px){article{padding-top:48px}.next-topic{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div id="progress"></div></div>
+<main><article>
+<div class="eyebrow">Strings · Processing Character Data</div>
+<h1>Manual String Operations.</h1>
+<p class="intro">A C string is a character array ending in a null character. You can process it using functions from the standard library, but understanding how to perform the operations manually reveals exactly how indexes, memory addresses, loops, and terminators work together.</p>
+<div class="meta"><span>Length</span><span>Copy</span><span>Compare and concatenate</span></div><hr>
+
+<section>
+<h2>1. Why learn manual string operations?</h2>
+<p>The standard library provides functions such as <code>strlen</code>, <code>strcpy</code>, <code>strcmp</code>, and <code>strcat</code>. These are useful tools, but implementing simple versions yourself helps you understand how strings are represented and processed.</p>
+<p>Every operation in this lesson relies on a few fundamental ideas:</p>
+<ul>
+<li>Start from the first character.</li>
+<li>Use an index or pointer to locate the current element.</li>
+<li>Check for the null terminator when scanning a string.</li>
+<li>Read or write character values at the appropriate addresses.</li>
+<li>Ensure destination arrays have enough capacity.</li>
+</ul>
+<div class="note"><p><strong>Hardware connection:</strong> These operations ultimately involve memory reads, comparisons, address calculations, and memory writes. A loop variable may be held in a CPU register while the character data remains in memory or cache.</p></div>
+</section>
+
+<section>
+<h2>2. Finding the length of a string</h2>
+<p>The length of a C string is the number of characters before its terminating null character. The terminator itself is not included.</p>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char text[] = "COMPUTER";
+    int i = 0;
+
+    while (text[i] != '\0')
+    {
+        i++;
+    }
+
+    printf("Length = %d\n", i);
+
+    return 0;
+}</pre>
+<p>At the beginning, <code>i</code> is zero. The loop checks the character at that index. If it is not the terminator, the index increases. When the terminator is reached, the loop stops.</p>
+<h3>What does the processor do?</h3>
+<ol>
+<li>Use the array's starting address and the current index to locate a character.</li>
+<li>Load the character value from memory.</li>
+<li>Compare it with zero.</li>
+<li>If it is not zero, increment the index and repeat.</li>
+<li>When it is zero, exit the loop and use the final index as the length.</li>
+</ol>
+<div class="diagram">
+<strong>Length counter demonstration</strong>
+<div class="cells" id="lengthCells"></div>
+<button onclick="lengthStep()">Next step</button><button onclick="lengthReset()">Reset</button>
+<div class="output" id="lengthOutput">Press Next step to scan "CODE".</div>
+</div>
+</section>
+
+<section>
+<h2>3. Copying one string into another</h2>
+<p>Copying means writing each source character into a destination array, including the final null character.</p>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char source[] = "HELLO";
+    char destination[20];
+    int i = 0;
+
+    while (source[i] != '\0')
+    {
+        destination[i] = source[i];
+        i++;
+    }
+
+    destination[i] = '\0';
+
+    printf("%s\n", destination);
+
+    return 0;
+}</pre>
+<p>The loop copies the visible characters. After the loop ends, <code>destination[i] = '\0';</code> writes the terminator into the destination array.</p>
+<div class="note"><p><strong>Capacity rule:</strong> The destination must have enough room for every copied character plus the terminating null character. The example uses a destination array large enough for the source string.</p></div>
+<h3>Memory-level view</h3>
+<p>Each loop iteration reads one element from the source address and stores it at the corresponding destination address. The source is not changed. The destination receives a new sequence of values.</p>
+</section>
+
+<section>
+<h2>4. Comparing two strings</h2>
+<p>Comparing strings means checking their characters in order. You should not use <code>==</code> to compare the text stored in two separate character arrays. Instead, compare their elements.</p>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char a[] = "APPLE";
+    char b[] = "APRICOT";
+    int i = 0;
+    int result = 0;
+
+    while (a[i] != '\0' && b[i] != '\0')
+    {
+        if (a[i] != b[i])
+        {
+            result = (unsigned char)a[i] -
+                     (unsigned char)b[i];
+            break;
+        }
+        i++;
+    }
+
+    if (result == 0)
+    {
+        if (a[i] == '\0' && b[i] == '\0')
+            printf("Strings are equal\n");
+        else if (a[i] == '\0')
+            printf("First string is shorter\n");
+        else
+            printf("Second string is shorter\n");
+    }
+    else if (result < 0)
+        printf("First string is smaller\n");
+    else
+        printf("First string is greater\n");
+
+    return 0;
+}</pre>
+<p>This example compares the character values as unsigned characters. It is a simple comparison based on the implementation's character encoding. The standard library's <code>strcmp</code> performs a lexicographic comparison according to the values of the characters in the strings.</p>
+<div class="note"><p><strong>Important:</strong> A comparison result of zero means equal. A negative result means the first string compares less than the second, and a positive result means it compares greater. Do not assume the result must be exactly -1 or 1.</p></div>
+</section>
+
+<section>
+<h2>5. Concatenating two strings</h2>
+<p>Concatenation means appending one string to the end of another. The destination's original terminator is replaced by the first character of the appended string. The new terminator is written after the appended characters.</p>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char first[30] = "GOOD";
+    char second[] = " DAY";
+    int i = 0;
+    int j = 0;
+
+    while (first[i] != '\0')
+        i++;
+
+    while (second[j] != '\0')
+    {
+        first[i] = second[j];
+        i++;
+        j++;
+    }
+
+    first[i] = '\0';
+
+    printf("%s\n", first);
+
+    return 0;
+}</pre>
+<p>First, the program finds the end of the first string. Then it copies the second string's characters into the available space. Finally, it writes a new null terminator.</p>
+<p><strong>Hardware view:</strong> The first scan reads the destination until zero. The second loop reads from the source and writes into the destination. The final store writes the terminator at the new end position.</p>
+<div class="note"><p><strong>Safety:</strong> The destination array must have enough unused space for the appended characters and the final terminator. Always calculate or check the available capacity before concatenating.</p></div>
+</section>
+
+<section>
+<h2>6. Inserting a character at a position</h2>
+<p>Insertion requires shifting some existing characters to make room. For a string with a valid terminator, you must also move the terminator so the resulting string remains valid.</p>
+<p>Suppose you want to insert a character at index 2 in <code>"CATS"</code>. The characters at and after that index must move one position to the right. This operation requires enough capacity in the array.</p>
+<pre>/* Assume text has enough spare capacity. */
+int i = 0;
+int position = 2;
+char inserted = 'R';
+
+/* Find current string length. */
+while (text[i] != '\0')
+    i++;
+
+/* Shift from the end, including '\0'. */
+for (; i &gt;= position; i--)
+    text[i + 1] = text[i];
+
+/* Write the new character. */
+text[position] = inserted;</pre>
+<p>The shift runs backwards so that characters are not overwritten before they have been moved. This is an important memory-handling pattern.</p>
+</section>
+
+<section>
+<h2>7. Removing a character from a position</h2>
+<p>Removing a character means shifting the characters after it one position to the left. The terminator must be copied too.</p>
+<pre>int position = 2;
+int i = position;
+
+while (text[i] != '\0')
+{
+    text[i] = text[i + 1];
+    i++;
+}</pre>
+<p>When the loop reaches the terminator, it copies that terminator into the previous position. The resulting string is one character shorter.</p>
+</section>
+
+<section>
+<h2>8. Reversing a string</h2>
+<p>Reversing means changing the order of the characters so the first becomes last and the last becomes first.</p>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char text[] = "LEVEL";
+    int length = 0;
+    int left, right;
+    char temp;
+
+    while (text[length] != '\0')
+        length++;
+
+    left = 0;
+    right = length - 1;
+
+    while (left &lt; right)
+    {
+        temp = text[left];
+        text[left] = text[right];
+        text[right] = temp;
+
+        left++;
+        right--;
+    }
+
+    printf("%s\n", text);
+    return 0;
+}</pre>
+<p>The program uses a temporary character to swap values at opposite ends. The left index moves forward and the right index moves backward until they meet or cross.</p>
+<p><strong>Processor view:</strong> Each swap involves loading two character values, keeping one temporarily, and writing the values back to their memory positions. The temporary value may be held in a CPU register.</p>
+</section>
+
+<section>
+<h2>9. Counting a particular character</h2>
+<p>You can count how many times a character appears by scanning the string and incrementing a counter when a match is found.</p>
+<pre>char text[] = "PROGRAMMING";
+char target = 'M';
+int i = 0;
+int count = 0;
+
+while (text[i] != '\0')
+{
+    if (text[i] == target)
+        count++;
+
+    i++;
+}
+
+printf("Occurrences: %d\n", count);</pre>
+<p>The comparison checks whether the current character equals the target. The counter changes only when the condition is true.</p>
+</section>
+
+<section>
+<h2>10. Standard string functions</h2>
+<p>The header <code>&lt;string.h&gt;</code> declares common string-processing functions.</p>
+<table>
+<tr><th>Function</th><th>Purpose</th></tr>
+<tr><td><code>strlen(s)</code></td><td>Returns the number of characters before the terminator.</td></tr>
+<tr><td><code>strcpy(d, s)</code></td><td>Copies a string, including its terminator.</td></tr>
+<tr><td><code>strcmp(a, b)</code></td><td>Compares two strings lexicographically.</td></tr>
+<tr><td><code>strcat(d, s)</code></td><td>Appends one string to another.</td></tr>
+<tr><td><code>strchr(s, c)</code></td><td>Finds the first occurrence of a character.</td></tr>
+<tr><td><code>strstr(s, sub)</code></td><td>Finds the first occurrence of a substring.</td></tr>
+</table>
+<p>These functions expect valid strings where required. Destination arrays for copying and concatenation must have sufficient capacity. The functions do not automatically resize ordinary character arrays.</p>
+</section>
+
+<section>
+<h2>11. Manual operations versus library functions</h2>
+<table>
+<tr><th>Manual approach</th><th>Library equivalent</th></tr>
+<tr><td>Count until <code>'\0'</code></td><td><code>strlen</code></td></tr>
+<tr><td>Copy each element</td><td><code>strcpy</code></td></tr>
+<tr><td>Compare corresponding elements</td><td><code>strcmp</code></td></tr>
+<tr><td>Append after destination end</td><td><code>strcat</code></td></tr>
+</table>
+<p>Manual implementations are useful for learning and specialised tasks. In real projects, prefer well-tested standard functions when they meet your requirements, and always respect their preconditions and destination capacity.</p>
+</section>
+
+<section>
+<h2>12. Interactive string operation lab</h2>
+<div class="diagram">
+<p>Enter two short strings. Try the basic operations and observe the results. This demonstration is a learning model; the C code examples above show how to implement the same ideas in C.</p>
+<label for="firstInput">First string</label>
+<input id="firstInput" maxlength="24" value="HELLO">
+<label for="secondInput">Second string</label>
+<input id="secondInput" maxlength="24" value="WORLD">
+<button onclick="runOperation('length')">Length</button>
+<button onclick="runOperation('copy')">Copy</button>
+<button onclick="runOperation('compare')">Compare</button>
+<button onclick="runOperation('join')">Concatenate</button>
+<div class="output" id="labOutput">Choose an operation.</div>
+</div>
+</section>
+
+<section>
+<h2>13. Common mistakes and safer habits</h2>
+<ul>
+<li>Forgetting to copy the null terminator.</li>
+<li>Writing beyond the destination array's capacity.</li>
+<li>Comparing string contents using <code>==</code>.</li>
+<li>Using a string function on an array that is not null-terminated.</li>
+<li>Shifting characters in the wrong direction during insertion.</li>
+<li>Forgetting that concatenation needs room for both strings and one final terminator.</li>
+<li>Assuming every string operation is constant-time. Scanning and copying generally take time proportional to the number of characters processed.</li>
+</ul>
+</section>
+
+<div class="closing">
+<h2>Strings are memory operations made understandable.</h2>
+<p>Length, copying, comparison, concatenation, insertion, deletion, and reversal all build on the same foundation: character arrays, indexes, addresses, loops, and null termination. Once you can trace these operations manually, C string handling becomes much less mysterious.</p>
+</div>
+<div class="next-topic">
+<a href="null-terminators.html" target="topicFrame">← Null Terminators</a>
+<a href="pointer-fundamentals.html" target="topicFrame">Next: Pointer Fundamentals →</a>
+</div>
+</article></main>
+<script>
+let lengthIndex=0;
+const sample="CODE";
+function drawLength(){
+ const box=document.getElementById("lengthCells");
+ box.innerHTML="";
+ for(let i=0;i<sample.length;i++){
+  const c=document.createElement("div");
+  c.className="cell"+(i===lengthIndex?" active":"");
+  c.textContent=sample[i];
+  box.appendChild(c);
+ }
+ const end=document.createElement("div");
+ end.className="cell"+(lengthIndex===sample.length?" active":"");
+ end.textContent="0";
+ box.appendChild(end);
+}
+function lengthStep(){
+ if(lengthIndex>sample.length){
+  document.getElementById("lengthOutput").textContent="Scan complete. Length = "+sample.length+".";
+  return;
+ }
+ if(lengthIndex===sample.length){
+  drawLength();
+  document.getElementById("lengthOutput").textContent="The null terminator is reached. The string length is "+sample.length+".";
+  lengthIndex++;
+  return;
+ }
+ drawLength();
+ document.getElementById("lengthOutput").textContent=
+ "Index "+lengthIndex+" contains '"+sample[lengthIndex]+"'. It is not the terminator, so the counter increases.";
+ lengthIndex++;
+}
+function lengthReset(){
+ lengthIndex=0;drawLength();
+ document.getElementById("lengthOutput").textContent="Scan reset. Start again.";
+}
+function runOperation(op){
+ const a=document.getElementById("firstInput").value;
+ const b=document.getElementById("secondInput").value;
+ let result="";
+ if(op==="length")result='Length of "'+a+'" = '+a.length;
+ if(op==="copy")result='A copy of the first string is: "'+a+'"';
+ if(op==="compare")result=a===b?'The strings are equal.':(a<b?'First string sorts before the second.':'First string sorts after the second.');
+ if(op==="join")result='Concatenated result: "'+a+b+'"';
+ document.getElementById("labOutput").textContent=result;
+}
+drawLength();
+window.addEventListener("scroll",()=>{
+ const max=document.documentElement.scrollHeight-innerHeight;
+ document.getElementById("progress").style.width=(max>0?scrollY/max*100:0)+"%";
+});
+</script>
+</body>
+</html>

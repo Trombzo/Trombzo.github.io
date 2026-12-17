@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Static and Automatic Memory | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 88% 8%,rgba(57,152,255,.11),transparent 31%),radial-gradient(ellipse at 5% 75%,rgba(57,152,255,.07),transparent 32%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at center,transparent 0 70px,rgba(57,152,255,.035) 71px 72px,transparent 73px 115px,rgba(57,152,255,.025) 116px 117px,transparent 118px);background-size:240px 240px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080b12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff);box-shadow:0 0 12px rgba(57,152,255,.5)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}
+h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}
+strong{color:var(--text)}
+.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}
+.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}
+section{margin:42px 0;scroll-margin-top:25px}
+.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}
+.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}
+.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}
+.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}
+.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}
+.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}
+.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.cell{flex:1;min-width:120px;padding:12px 8px;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c;text-align:center}
+.cell.active{background:#3998ff30;border-color:var(--blue-light)}
+.cell b{display:block;color:var(--text);font:14px Consolas}
+.cell small{color:var(--muted);font-size:10px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}
+summary{cursor:pointer;color:#dceaff;font-weight:650}
+details p{font-size:13px}
+.quiz-question{font-weight:650;margin-bottom:12px}
+.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}
+.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}
+.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}
+.closing h2{font-size:20px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Memory Management</div>
+<h1>Static and Automatic Memory</h1>
+<p class="intro">C objects have storage durations that determine how long their storage remains available. Automatic and static storage duration are two important categories that explain why some variables disappear after a function returns while others retain their values throughout program execution.</p>
+<div class="meta"><span>Storage duration</span><span>Object lifetime</span><span>static keyword</span><span>Initialization</span></div>
+<hr>
+
+<section>
+<span class="number">01 / STORAGE DURATION</span>
+<h2>What Is Storage Duration?</h2>
+<p>Storage duration describes the period during program execution in which storage for an object is reserved. It determines the object's lifetime: the period during which the object exists and can be accessed through a valid expression.</p>
+<p>Storage duration is not the same as scope. Scope determines where an identifier can be used in source code. An object can have a long lifetime while its identifier is visible only inside a small block.</p>
+<div class="grid">
+<div class="tile"><b>Scope</b><p>Where an identifier is visible in the program's source code.</p></div>
+<div class="tile"><b>Lifetime</b><p>When the object exists during program execution.</p></div>
+<div class="tile"><b>Storage duration</b><p>The language category that determines the duration of an object's storage.</p></div>
+<div class="tile"><b>Linkage</b><p>Whether declarations in different scopes or translation units can refer to the same entity.</p></div>
+</div>
+<div class="note"><strong>Important:</strong> Scope, storage duration, and linkage describe different properties. Do not use these terms as though they mean the same thing.</div>
+</section>
+
+<section>
+<span class="number">02 / AUTOMATIC STORAGE</span>
+<h2>Automatic Variables</h2>
+<p>Ordinary local variables declared inside a block generally have automatic storage duration. Their lifetime begins when execution enters the block and ends when execution leaves it.</p>
+<p>Function parameters also have automatic storage duration. A separate instance of a parameter and ordinary automatic local variables is associated with each function invocation.</p>
+<div class="code-card">
+<div class="code-head"><span>automatic.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+void show_value(void)
+{
+    int number = 10;
+
+    number++;
+    printf("%d\n", number);
+}
+
+int main(void)
+{
+    show_value();
+    show_value();
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+11
+11</div>
+</div>
+<p>Each call to <code>show_value()</code> creates a new automatic object named <code>number</code>. It is initialized to 10 on each call, incremented, and then its lifetime ends when the function returns.</p>
+<div class="note"><strong>Uninitialized automatic objects:</strong> If an automatic object is not initialized, its value is indeterminate. Do not read it before assigning a valid value.</div>
+</section>
+
+<section>
+<span class="number">03 / STATIC STORAGE</span>
+<h2>Static Variables</h2>
+<p>Objects with static storage duration exist for the entire execution of the program. File-scope objects have static storage duration. A block-scope variable declared using <code>static</code> also has static storage duration.</p>
+<p>A static local variable keeps its value between function calls. Its identifier remains limited to the block in which it is declared, even though the object itself continues to exist after that block finishes executing.</p>
+<div class="code-card">
+<div class="code-head"><span>static_local.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+void count_calls(void)
+{
+    static int count = 0;
+
+    count++;
+    printf("Calls: %d\n", count);
+}
+
+int main(void)
+{
+    count_calls();
+    count_calls();
+    count_calls();
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Calls: 1
+Calls: 2
+Calls: 3</div>
+</div>
+<p>The static local variable is initialized once. Its value is retained between calls, so each call continues from the value left by the previous call.</p>
+</section>
+
+<section>
+<span class="number">04 / VISUAL COMPARISON</span>
+<h2>Automatic vs Static Lifetime</h2>
+<p>Use the controls to compare what happens to each object when a function is called repeatedly.</p>
+<div class="visual">
+<div class="visual-title">Object lifetime explorer</div>
+<div class="visual-row" id="lifetimeCells">
+<div class="cell active"><small>Call 1</small><b>Automatic: 1</b><b>Static: 1</b></div>
+<div class="cell"><small>Call 2</small><b>Automatic: 1</b><b>Static: 2</b></div>
+<div class="cell"><small>Call 3</small><b>Automatic: 1</b><b>Static: 3</b></div>
+</div>
+<p class="feedback" id="lifetimeInfo">On the first call, both variables begin at zero and are incremented.</p>
+<div class="controls">
+<button class="control-btn" id="lifePrev">← Previous call</button>
+<button class="control-btn" id="lifeNext">Next call →</button>
+<button class="control-btn" id="lifeReset">Reset</button>
+</div>
+</div>
+<p>The automatic variable is recreated and initialized on each call. The static variable remains alive and keeps its previous value.</p>
+</section>
+
+<section>
+<span class="number">05 / INITIALIZATION</span>
+<h2>How Are Static Objects Initialized?</h2>
+<p>Objects with static storage duration are initialized before program execution begins. If no explicit initializer is supplied, they receive zero initialization. This includes file-scope variables and static local variables.</p>
+<div class="code-card">
+<div class="code-head"><span>static_initialization.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int global_count;
+
+void display(void)
+{
+    static int saved_count;
+
+    printf("Global: %d\n", global_count);
+    printf("Static: %d\n", saved_count);
+}
+
+int main(void)
+{
+    display();
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Global: 0
+Static: 0</div>
+</div>
+<p>Both objects have static storage duration, so their values are initialized to zero before normal program execution.</p>
+<h3>Automatic initialization is different</h3>
+<p>An automatic variable without an explicit initializer does not receive the same guaranteed zero initialization. A program must assign a value before reading it.</p>
+</section>
+
+<section>
+<span class="number">06 / STATIC KEYWORD</span>
+<h2>Different Uses of static</h2>
+<p>The <code>static</code> keyword has related but distinct effects depending on where it appears.</p>
+<div class="grid">
+<div class="tile"><b>Block scope</b><p>A local variable declared static has static storage duration and retains its value between calls.</p></div>
+<div class="tile"><b>File scope variable</b><p>A file-scope object declared static has internal linkage, so its identifier is limited to that translation unit.</p></div>
+<div class="tile"><b>File scope function</b><p>A function declared static has internal linkage and is intended for use within that translation unit.</p></div>
+<div class="tile"><b>Static duration</b><p>Static storage duration means the object exists throughout program execution.</p></div>
+</div>
+<div class="note"><strong>Do not confuse the meanings:</strong> A block-scope static variable has static storage duration, but the <code>static</code> keyword at file scope also affects linkage.</div>
+</section>
+
+<section>
+<span class="number">07 / HARDWARE CONNECTION</span>
+<h2>How the Compiler and Runtime Handle Them</h2>
+<p>Many executable formats organise static-storage objects into sections for initialized data and zero-initialized data. The exact names and layout depend on the compiler, linker, operating system, and executable format.</p>
+<p>Automatic objects are commonly associated with function-call storage. A compiler may place their values in registers, use stack storage, or eliminate unnecessary storage during optimisation.</p>
+<p>The important point is that the C compiler must preserve the language-defined lifetime and observable behaviour. The physical implementation can vary.</p>
+<div class="grid">
+<div class="tile"><b>Compiler</b><p>Tracks object lifetimes and generates code that follows C rules.</p></div>
+<div class="tile"><b>Linker</b><p>Combines object files and arranges program sections.</p></div>
+<div class="tile"><b>Program startup</b><p>Static-storage objects are initialized before normal program execution.</p></div>
+<div class="tile"><b>Function execution</b><p>Automatic objects are managed according to their block lifetimes.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">08 / COMMON MISTAKES</span>
+<h2>Errors to Avoid</h2>
+<details><summary>Thinking static means globally accessible</summary><p>A block-scope static variable is still visible only within its block. Its lifetime is long, but its scope is local.</p></details>
+<details><summary>Thinking static variables are reset on every call</summary><p>A static local variable is initialized once and retains changes made during execution.</p></details>
+<details><summary>Confusing static storage duration with internal linkage</summary><p>Static storage duration concerns lifetime. Internal linkage concerns whether an identifier can refer to the same entity across translation units. They are separate language concepts.</p></details>
+<details><summary>Reading an uninitialized automatic variable</summary><p>An uninitialized automatic object has an indeterminate value. Initialize it before reading it.</p></details>
+<details><summary>Using static variables to avoid designing data flow</summary><p>Persistent state can be useful, but excessive hidden state makes functions harder to test, reuse, and reason about. Pass data explicitly when that makes the program clearer.</p></details>
+</section>
+
+<section>
+<span class="number">09 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="1" data-explanation="A block-scope static variable keeps its value between calls because its lifetime spans the program execution.">
+<p class="quiz-question">What happens to a block-scope static variable when its function returns?</p>
+<button class="quiz-option">A. It is immediately destroyed.</button>
+<button class="quiz-option">B. It retains its value for later function calls.</button>
+<button class="quiz-option">C. It becomes an automatic variable.</button>
+<button class="quiz-option">D. It is automatically copied to the heap.</button>
+<p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="2" data-explanation="Objects with static storage duration receive zero initialization when no explicit initializer is provided.">
+<p class="quiz-question">What is the initial value of an uninitialized static int object?</p>
+<button class="quiz-option">A. An unpredictable value</button>
+<button class="quiz-option">B. The last value stored in a CPU register</button>
+<button class="quiz-option">C. Zero</button>
+<button class="quiz-option">D. The address of the object</button>
+<p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing">
+<h2>What You Should Remember</h2>
+<p>Automatic objects have lifetimes associated with block execution. Static-storage objects exist throughout program execution and receive zero initialization when no explicit initializer is supplied. Scope, lifetime, storage duration, and linkage are different concepts that should be understood separately.</p>
+</div>
+
+<div class="next-topic">
+<a href="stack-and-heap.html" target="topicFrame">← Previous: Stack and Heap</a>
+<a href="dynamic-memory-allocation.html" target="topicFrame">Next: Dynamic Memory Allocation →</a>
+</div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");
+function update(){let max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"}
+addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+
+document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}
+catch{b.textContent="Unavailable";setTimeout(()=>b.textContent="Copy code",1300)}
+}));
+
+let call=0;
+const cells=[...document.querySelectorAll("#lifetimeCells .cell")];
+const info=document.getElementById("lifetimeInfo");
+function renderLife(){
+cells.forEach((c,i)=>c.classList.toggle("active",i===call));
+info.textContent=[
+"On the first call, both variables begin at zero and are incremented.",
+"On the second call, the automatic variable is created again. The static variable continues from its previous value.",
+"On the third call, the automatic variable again starts at zero, while the static variable continues counting."
+][call];
+document.getElementById("lifePrev").disabled=call===0;
+document.getElementById("lifeNext").disabled=call===2;
+}
+document.getElementById("lifePrev").onclick=()=>{if(call>0){call--;renderLife()}};
+document.getElementById("lifeNext").onclick=()=>{if(call<2){call++;renderLife()}};
+document.getElementById("lifeReset").onclick=()=>{call=0;renderLife()};
+renderLife();
+
+document.querySelectorAll(".quiz").forEach(q=>{
+let done=false;
+q.querySelectorAll(".quiz-option").forEach((b,i)=>b.onclick=()=>{
+if(done)return;
+done=true;
+const good=i===Number(q.dataset.answer);
+b.classList.add(good?"correct":"wrong");
+if(!good)q.querySelectorAll(".quiz-option")[Number(q.dataset.answer)].classList.add("correct");
+q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation;
+});
+});
+</script>
+</body>
+</html>

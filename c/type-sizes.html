@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Type Sizes | Trombzo C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--light:#83bdff;--border:rgba(145,174,211,.14);--panel:rgba(255,255,255,.025);--code:#080e19;--green:#72d6a0}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#285b91 #080b12}
+html{background:var(--bg);scroll-behavior:smooth}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{background:radial-gradient(circle at 50% 50%,rgba(57,152,255,.13),transparent 60%),repeating-linear-gradient(135deg,rgba(57,152,255,.025) 0 1px,transparent 1px 9px),linear-gradient(180deg,#080b12,#0a101c,#080b12);border-left:1px solid var(--border)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#83bdff,#245b96);border:3px solid #080b12;border-radius:20px}
+body{margin:0;color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 80% 10%,rgba(57,152,255,.11),transparent 32%),radial-gradient(ellipse at 10% 75%,rgba(57,152,255,.06),transparent 35%),repeating-linear-gradient(45deg,rgba(57,152,255,.018) 0 1px,transparent 1px 30px),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12)}
+.page{width:min(790px,calc(100% - 36px));margin:auto;padding:65px 0 85px}
+.eyebrow{color:var(--light);font-size:11px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.15;letter-spacing:-1.5px;background:linear-gradient(100deg,#fff,#83bdff);background-clip:text;color:transparent;margin:12px 0}
+.subtitle{color:var(--muted)}
+h2{font-size:25px;margin:46px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h3{color:var(--light);font-size:18px}
+p,li{color:#c3cedd}
+strong{color:white}
+.panel,.callout,.interactive{padding:21px;margin:20px 0;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.callout{background:rgba(57,152,255,.065);border-color:rgba(57,152,255,.2)}
+.note{border-left:3px solid var(--blue);padding:14px 17px;background:rgba(57,152,255,.07);border-radius:0 9px 9px 0}
+code{color:#91c8ff;font-family:Consolas,monospace}
+pre{overflow-x:auto;padding:18px;background:var(--code);border:1px solid var(--border);border-radius:10px;color:#dceaff;font:13px/1.75 Consolas,monospace}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
+th{color:var(--light);background:rgba(57,152,255,.07)}td{color:#c3cedd}
+input{width:100%;padding:11px;background:#080e19;color:var(--text);border:1px solid var(--border);border-radius:8px;margin:8px 0 14px;font:inherit}
+button{background:linear-gradient(120deg,#287ac7,#3998ff);border:0;border-radius:8px;padding:10px 16px;color:white;font-weight:700;cursor:pointer}
+.result{padding:13px;margin-top:12px;border-radius:8px;background:#080e19;border:1px solid var(--border);color:var(--green)}
+.quiz{padding:17px;margin:17px 0;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+.quiz button{margin:5px}.feedback{margin-top:10px;color:var(--light)}
+.nav{display:flex;justify-content:space-between;gap:15px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+a{color:var(--light);text-decoration:none}a:hover{color:white}
+footer{text-align:center;color:#718198;font-size:12px;margin-top:40px}
+@media(max-width:600px){.page{padding-top:40px}.panel,.callout,.interactive{padding:15px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="page">
+<div class="eyebrow">C Programming · Data Representation · 06</div>
+<h1>Type Sizes</h1>
+<p class="subtitle">Understand how many bytes C data types occupy, how sizes affect memory usage, and how to write programs that adapt to different platforms.</p>
+
+<div class="callout"><strong>Core concept</strong><p>Every C object has a size measured in bytes. The <code>sizeof</code> operator reports the size of a type or object in the current implementation.</p></div>
+
+<h2>01 · What Is a Byte?</h2>
+<p>A byte is the unit used by C to measure object sizes. In C, one byte contains <code>CHAR_BIT</code> bits. On almost all modern systems, a byte contains eight bits, but the C standard does not require that on every possible implementation.</p>
+<p>The size of an object tells us how much storage its representation occupies. It does not directly tell us every detail of the value's internal representation.</p>
+
+<h2>02 · Common C Data Types</h2>
+<table>
+<tr><th>Type</th><th>What it represents</th><th>Size rule</th></tr>
+<tr><td><code>char</code></td><td>Character-sized integer type</td><td>Always 1 byte</td></tr>
+<tr><td><code>short</code></td><td>Short integer</td><td>At least 16 bits</td></tr>
+<tr><td><code>int</code></td><td>General integer</td><td>At least 16 bits</td></tr>
+<tr><td><code>long</code></td><td>Long integer</td><td>At least 32 bits</td></tr>
+<tr><td><code>long long</code></td><td>Extended integer</td><td>At least 64 bits</td></tr>
+<tr><td><code>float</code></td><td>Floating-point value</td><td>Implementation-defined size</td></tr>
+<tr><td><code>double</code></td><td>Higher-precision floating point</td><td>At least as much precision as float</td></tr>
+</table>
+<div class="note">These are minimum requirements and relationships, not a promise that every computer uses the same sizes.</div>
+
+<h2>03 · The sizeof Operator</h2>
+<p>The <code>sizeof</code> operator returns the size of a type or object in bytes. Its result has type <code>size_t</code>.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("char:      %zu bytes\n", sizeof(char));
+    printf("short:     %zu bytes\n", sizeof(short));
+    printf("int:       %zu bytes\n", sizeof(int));
+    printf("long:      %zu bytes\n", sizeof(long));
+    printf("long long: %zu bytes\n", sizeof(long long));
+    printf("float:     %zu bytes\n", sizeof(float));
+    printf("double:    %zu bytes\n", sizeof(double));
+
+    return 0;
+}</code></pre>
+<p>The <code>%zu</code> format specifier is used to print a value of type <code>size_t</code>.</p>
+
+<h2>04 · Why Sizes Differ Between Systems</h2>
+<p>C is designed to work across many architectures. Different processor architectures, operating systems, and application binary interfaces can make different choices about integer widths and object alignment.</p>
+<div class="panel">
+<h3>Two common data models</h3>
+<table>
+<tr><th>Type</th><th>Typical ILP32</th><th>Typical LP64</th></tr>
+<tr><td>int</td><td>4 bytes</td><td>4 bytes</td></tr>
+<tr><td>long</td><td>4 bytes</td><td>8 bytes</td></tr>
+<tr><td>Pointer</td><td>4 bytes</td><td>8 bytes</td></tr>
+</table>
+<p>These are common models, not universal guarantees. Always inspect the target system when exact sizes matter.</p>
+</div>
+
+<h2>05 · Arrays and Memory Size</h2>
+<p>An array contains multiple elements of the same type. Its total size is the number of elements multiplied by the size of one element.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int values[10];
+
+    printf("One element: %zu bytes\n",
+           sizeof values[0]);
+
+    printf("Entire array: %zu bytes\n",
+           sizeof values);
+
+    printf("Element count: %zu\n",
+           sizeof values / sizeof values[0]);
+
+    return 0;
+}</code></pre>
+<p>This method works while <code>values</code> is still an actual array. When an array is passed to a function, its parameter is adjusted to a pointer, so <code>sizeof</code> on that parameter reports the pointer size instead.</p>
+
+<h2>06 · Fixed-Width Integer Types</h2>
+<p>When a program needs an integer with an exact width, C provides optional exact-width types through <code>stdint.h</code>, when the implementation supports them.</p>
+<pre><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int8_t  small = 100;
+    int16_t medium = 30000;
+    int32_t large = 2000000;
+    uint64_t counter = 9000000000ULL;
+
+    printf("%d\n", small);
+    printf("%d\n", medium);
+    printf("%d\n", large);
+    printf("%llu\n",
+           (unsigned long long)counter);
+
+    return 0;
+}</code></pre>
+<p>Exact-width types such as <code>int32_t</code> are useful for file formats, hardware registers, and communication protocols that specify a precise bit width.</p>
+
+<h2>07 · Size and Alignment</h2>
+<p>Processors and compiler-generated code often benefit when objects are stored at suitable memory addresses. This requirement or preference is called alignment.</p>
+<p>A structure may contain padding bytes between members or at the end so that its members satisfy alignment requirements.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Sample
+{
+    char letter;
+    int number;
+    char flag;
+};
+
+int main(void)
+{
+    printf("char: %zu\n", sizeof(char));
+    printf("int: %zu\n", sizeof(int));
+    printf("struct: %zu\n", sizeof(struct Sample));
+
+    return 0;
+}</code></pre>
+<p>The structure's size may be greater than the sum of the sizes of its members because of padding.</p>
+
+<h2>08 · Memory Estimation</h2>
+<p>Suppose a program stores 1,000 integers. If <code>sizeof(int)</code> reports four bytes, the array occupies 4,000 bytes.</p>
+<div class="callout">
+<strong>Calculation</strong>
+<pre><code>Number of elements = 1000
+Size of one int    = 4 bytes
+
+Total size = 1000 × 4
+           = 4000 bytes</code></pre>
+</div>
+
+<h2>09 · Interactive Size Calculator</h2>
+<div class="interactive">
+<label for="count">Number of elements</label>
+<input id="count" type="number" min="1" max="1000000" value="1000">
+<label for="unitSize">Size of each element in bytes</label>
+<input id="unitSize" type="number" min="1" max="1024" value="4">
+<button onclick="calculate()">Calculate memory</button>
+<div class="result" id="memoryResult">4000 bytes · 3.91 KiB</div>
+</div>
+
+<h2>10 · Hardware Connection</h2>
+<ul>
+<li><strong>Registers:</strong> CPU registers have fixed widths determined by the architecture.</li>
+<li><strong>RAM:</strong> Objects occupy bytes in memory according to their size and layout.</li>
+<li><strong>Cache:</strong> Data size and access patterns influence how effectively data fits into cache lines.</li>
+<li><strong>Bus transfers:</strong> Data movement occurs in units determined by the processor and memory system.</li>
+<li><strong>Embedded devices:</strong> Choosing appropriate integer widths can matter when memory is limited.</li>
+</ul>
+
+<h2>11 · Common Mistakes</h2>
+<ul>
+<li>Assuming <code>int</code> is always four bytes.</li>
+<li>Using <code>%d</code> to print a <code>size_t</code> value instead of <code>%zu</code>.</li>
+<li>Assuming a structure's size equals the sum of its members.</li>
+<li>Using <code>sizeof(pointer)</code> as if it were the size of the pointed-to array.</li>
+<li>Assuming floating-point types have identical precision on all systems.</li>
+</ul>
+
+<h2>12 · Knowledge Check</h2>
+<div class="quiz"><p><strong>1. What does sizeof return?</strong></p><button onclick="q(this,true)">Size in bytes</button><button onclick="q(this,false)">Number of bits only</button><div class="feedback"></div></div>
+<div class="quiz"><p><strong>2. Which format specifier prints size_t?</strong></p><button onclick="q(this,false)">%d</button><button onclick="q(this,true)">%zu</button><div class="feedback"></div></div>
+<div class="quiz"><p><strong>3. Can structure padding increase its size?</strong></p><button onclick="q(this,true)">Yes</button><button onclick="q(this,false)">No</button><div class="feedback"></div></div>
+
+<h2>13 · Summary</h2>
+<div class="callout"><ul><li><code>sizeof</code> measures object size in bytes.</li><li>Type sizes can vary between implementations.</li><li><code>size_t</code> is the result type of <code>sizeof</code>.</li><li>Arrays occupy storage for all their elements.</li><li>Alignment and padding affect structure size.</li></ul></div>
+
+<div class="nav"><a href="endianness.html" target="topicFrame">← Previous: Endianness</a><a href="type-conversion.html" target="topicFrame">Next: Type Conversion →</a></div>
+<footer>Trombzo C Notes · Data Representation</footer>
+</main>
+<script>
+function calculate(){
+ const n=Number(document.getElementById("count").value);
+ const s=Number(document.getElementById("unitSize").value);
+ const out=document.getElementById("memoryResult");
+ if(!Number.isSafeInteger(n)||!Number.isSafeInteger(s)||n<1||s<1){out.textContent="Enter valid positive whole numbers.";return;}
+ const bytes=n*s;
+ out.textContent=bytes.toLocaleString()+" bytes · "+(bytes/1024).toFixed(2)+" KiB · "+(bytes/1048576).toFixed(3)+" MiB";
+}
+function q(b,ok){const f=b.parentElement.querySelector(".feedback");f.textContent=ok?"Correct!":"Try again after reviewing the explanation.";f.style.color=ok?"#72d6a0":"#ff8585"}
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Pointer to Array | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 15% 5%,rgba(57,152,255,.10),transparent 34%),radial-gradient(ellipse at 90% 45%,rgba(57,152,255,.055),transparent 35%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#080b12}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}h2{font-size:25px;line-height:1.3;margin:0 0 16px}h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}strong{color:var(--text)}.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}section{margin:42px 0;scroll-margin-top:25px}.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.cell{min-width:60px;padding:12px 8px;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c;text-align:center}.cell.active{background:#3998ff30;border-color:var(--blue-light)}.cell b{display:block;color:var(--text);font:14px Consolas}.cell small{color:var(--muted);font-size:10px}.feedback{min-height:25px;color:var(--muted);font-size:13px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}summary{cursor:pointer;color:#dceaff;font-weight:650}details p{font-size:13px}.quiz-question{font-weight:650;margin-bottom:12px}.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}.closing h2{font-size:20px}.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Pointers</div>
+<h1>Pointer to Array</h1>
+<p class="intro">A pointer to an array stores the address of an entire array object. It is different from a pointer to the first individual element, even though both can be used to access array elements.</p>
+<div class="meta"><span>Array pointers</span><span>Declarator syntax</span><span>Pointer arithmetic</span><span>Multidimensional arrays</span></div><hr>
+
+<section><span class="number">01 / FUNDAMENTALS</span><h2>What Is a Pointer to Array?</h2>
+<p>A pointer to array is declared by placing the pointer name inside parentheses before the array size.</p>
+<div class="code-card"><div class="code-head"><span>Basic declaration</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int numbers[4] = {10, 20, 30, 40};
+
+    int (*ptr)[4] = &numbers;
+
+    printf("%d\n", (*ptr)[0]);
+    printf("%d\n", (*ptr)[2]);
+
+    return 0;
+}</code></pre><div class="output">Output:
+10
+30</div></div>
+<p>The pointer <code>ptr</code> points to the complete array of four integers. Dereferencing it gives the array object, which can then be indexed.</p>
+</section>
+
+<section><span class="number">02 / DECLARATION COMPARISON</span><h2>Pointer to Array vs Array of Pointers</h2>
+<div class="grid">
+<div class="tile"><b><code>int (*p)[4];</code></b><p>p is a pointer to one array containing four integers.</p></div>
+<div class="tile"><b><code>int *p[4];</code></b><p>p is an array containing four pointers to integers.</p></div>
+</div>
+<p>The parentheses determine which operation binds to the variable name first. This is one of the most important parts of understanding C declarations.</p>
+<div class="note"><strong>Reading rule:</strong> In <code>int (*p)[4]</code>, parentheses make <code>*p</code> bind together before the array suffix. Without them, the declaration describes a different object.</div>
+</section>
+
+<section><span class="number">03 / VISUAL MODEL</span><h2>Understanding the Array Relationship</h2>
+<div class="visual"><div class="visual-title">Array with four integer elements</div>
+<div class="visual-row" id="arrayCells"><div class="cell active"><small>Index 0</small><b>10</b></div><div class="cell"><small>Index 1</small><b>20</b></div><div class="cell"><small>Index 2</small><b>30</b></div><div class="cell"><small>Index 3</small><b>40</b></div></div>
+<p class="feedback" id="arrayInfo">The pointer refers to the complete array object. The first element is 10.</p>
+<div class="controls"><button class="control-btn" id="arrayPrev">Previous element</button><button class="control-btn" id="arrayNext">Next element →</button></div></div>
+</section>
+
+<section><span class="number">04 / POINTER ARITHMETIC</span><h2>How Pointer Arithmetic Changes</h2>
+<p>For a pointer to an array of four integers, adding one advances by the size of the entire array, not by the size of a single integer.</p>
+<div class="code-card"><div class="code-head"><span>Array pointer movement</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int data[4] = {1, 2, 3, 4};
+
+    int (*p)[4] = &data;
+
+    printf("%d\n", (*p)[0]);
+
+    p++;
+
+    return 0;
+}</code></pre><div class="output">Output:
+1</div></div>
+<p>The increment is valid only if the resulting pointer remains within the permitted array-object range or reaches its one-past position. This example does not dereference the incremented pointer.</p>
+</section>
+
+<section><span class="number">05 / TWO-DIMENSIONAL ARRAYS</span><h2>Pointer to a Row in a 2D Array</h2>
+<p>Pointer-to-array declarations are especially useful with multidimensional arrays. A two-dimensional array can be traversed one row at a time.</p>
+<div class="code-card"><div class="code-head"><span>Working with rows</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int matrix[2][3] = {
+        {1, 2, 3},
+        {4, 5, 6}
+    };
+
+    int (*row)[3] = matrix;
+
+    printf("%d\n", row[0][1]);
+    printf("%d\n", row[1][2]);
+
+    return 0;
+}</code></pre><div class="output">Output:
+2
+6</div></div>
+<p>Here, <code>row</code> points to a row containing three integers. Adding one to it advances to the next row.</p>
+</section>
+
+<section><span class="number">06 / FUNCTION PARAMETERS</span><h2>Passing a 2D Array to a Function</h2>
+<p>When a function receives a multidimensional array, the size of each inner row must be known to calculate element locations correctly.</p>
+<div class="code-card"><div class="code-head"><span>Function with array pointer syntax</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+void display(int (*matrix)[3], int rows)
+{
+    for (int i = 0; i &lt; rows; i++)
+    {
+        for (int j = 0; j &lt; 3; j++)
+        {
+            printf("%d ", matrix[i][j]);
+        }
+
+        printf("\n");
+    }
+}
+
+int main(void)
+{
+    int values[2][3] = {
+        {1, 2, 3},
+        {4, 5, 6}
+    };
+
+    display(values, 2);
+
+    return 0;
+}</code></pre><div class="output">Output:
+1 2 3
+4 5 6</div></div>
+</section>
+
+<section><span class="number">07 / HARDWARE CONNECTION</span><h2>How the Compiler Uses the Type</h2>
+<p>The pointed-to array type tells the compiler the size of the object reached by the pointer. For <code>int (*p)[4]</code>, the size of one pointed-to array is four times the size of one integer.</p>
+<p>This type information is important when calculating pointer increments and indexing multidimensional arrays. The compiler uses the array dimensions to calculate the appropriate element offset.</p>
+<div class="note"><strong>Remember:</strong> A pointer to array is a type-level relationship. It does not mean the processor has a special kind of physical array pointer register.</div>
+</section>
+
+<section><span class="number">08 / COMMON MISTAKES</span><h2>Errors to Avoid</h2>
+<details><summary>Leaving out the parentheses</summary><p><code>int *p[4]</code> and <code>int (*p)[4]</code> are different declarations.</p></details>
+<details><summary>Using the wrong array dimension</summary><p>The pointed-to array type must match the actual array type.</p></details>
+<details><summary>Assuming p++ advances one integer</summary><p>For a pointer to an array of four integers, p++ advances by one complete four-integer array object.</p></details>
+<details><summary>Dereferencing an invalid pointer</summary><p>Only dereference a pointer while it points to a valid object of the appropriate type.</p></details>
+</section>
+
+<section><span class="number">09 / KNOWLEDGE CHECK</span><h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="0" data-explanation="The parentheses declare p as a pointer to an array of four integers."><p class="quiz-question">Which declaration is a pointer to an array of four integers?</p><button class="quiz-option">A. int (*p)[4];</button><button class="quiz-option">B. int *p[4];</button><button class="quiz-option">C. int **p;</button><button class="quiz-option">D. int p[4];</button><p class="feedback"></p></div>
+<div class="quiz" data-answer="1" data-explanation="Adding one to a pointer to an array advances by the size of the entire array object."><p class="quiz-question">For int (*p)[4], what does p++ advance by?</p><button class="quiz-option">A. One byte</button><button class="quiz-option">B. One complete array of four integers</button><button class="quiz-option">C. Four pointer values</button><button class="quiz-option">D. One character</button><p class="feedback"></p></div>
+</section>
+
+<div class="closing"><h2>What you should remember</h2><p>A pointer to array points to an entire array object. Parentheses are essential to its declaration. This concept is particularly useful when working with multidimensional arrays and functions that receive rows of fixed-width data.</p></div>
+<div class="next-topic"><a href="array-of-pointers.html" target="topicFrame">← Previous: Array of Pointers</a><a href="function-pointers.html" target="topicFrame">Next: Function Pointers →</a></div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");function update(){let m=document.documentElement.scrollHeight-innerHeight;bar.style.width=(m>0?scrollY/m*100:0)+"%"}addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+document.querySelectorAll(".copy-btn").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}catch{b.textContent="Unavailable"}});
+let i=0;const cells=[...document.querySelectorAll("#arrayCells .cell")],info=document.getElementById("arrayInfo");function show(){cells.forEach((c,n)=>c.classList.toggle("active",n===i));info.textContent=`The pointer is accessing index ${i}, whose value is ${(i+1)*10}.`;document.getElementById("arrayPrev").disabled=i===0;document.getElementById("arrayNext").disabled=i===3}document.getElementById("arrayPrev").onclick=()=>{if(i>0){i--;show()}};document.getElementById("arrayNext").onclick=()=>{if(i<3){i++;show()}};show();
+document.querySelectorAll(".quiz").forEach(q=>{let done=false;q.querySelectorAll(".quiz-option").forEach((b,n)=>b.onclick=()=>{if(done)return;done=true;let good=n===+q.dataset.answer;b.classList.add(good?"correct":"wrong");if(!good)q.querySelectorAll(".quiz-option")[+q.dataset.answer].classList.add("correct");q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation})});
+</script>
+</body>
+</html>

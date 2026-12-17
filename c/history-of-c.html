@@ -1,0 +1,1238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Explore the history of C programming, from BCPL and B to Unix, standardisation and modern C versions.">
+<title>History of C | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* PROFESSIONAL DARK SCROLLBAR */
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1423;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #456b99, #294563);
+    border: 1px solid #0b1423;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #6baaff, #477ec0);
+}
+
+::-webkit-scrollbar-corner {
+    background: #0b1423;
+}
+
+/* BACKGROUND */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 80% 5%, rgba(25,105,190,.13), transparent 36%),
+        radial-gradient(ellipse at 10% 75%, rgba(20,75,140,.09), transparent 40%),
+        linear-gradient(135deg, #080b12, #0a101b 55%, #080b12);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .12;
+    background-image:
+        linear-gradient(rgba(140,175,220,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(140,175,220,.07) 1px, transparent 1px);
+    background-size: 58px 58px;
+    mask-image: radial-gradient(ellipse at center, black, transparent 85%);
+}
+
+/* READING PROGRESS */
+
+.progress-track {
+    position: fixed;
+    z-index: 50;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: rgba(255,255,255,.06);
+}
+
+.progress-fill {
+    width: 0;
+    height: 100%;
+    background: var(--blue);
+    box-shadow: 0 0 12px rgba(57,152,255,.65);
+}
+
+/* ARTICLE */
+
+main {
+    width: min(760px, 88%);
+    margin: 0 auto;
+    padding: 75px 0 90px;
+}
+
+.chapter-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 25px;
+    color: var(--blue-light);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+.chapter-label::before {
+    content: "";
+    width: 25px;
+    height: 1px;
+    background: var(--blue);
+}
+
+h1 {
+    max-width: 700px;
+    font-size: clamp(48px, 8vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -3.5px;
+    font-weight: 760;
+}
+
+.gradient {
+    background: linear-gradient(100deg, #fff, #83bdff 65%, #3998ff);
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+}
+
+.intro {
+    margin-top: 28px;
+    max-width: 650px;
+    color: #b0bfd1;
+    font-size: 19px;
+    line-height: 1.85;
+}
+
+.article-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 33px;
+    color: #71839a;
+    font-size: 11px;
+}
+
+.meta-dot {
+    width: 4px;
+    height: 4px;
+    background: var(--blue);
+    border-radius: 50%;
+}
+
+/* DIVIDER */
+
+.divider {
+    height: 1px;
+    width: 100%;
+    margin: 54px 0;
+    background: linear-gradient(
+        90deg,
+        rgba(57,152,255,.5),
+        rgba(145,174,211,.12),
+        transparent
+    );
+}
+
+/* CONTENT */
+
+.content-section {
+    margin-top: 49px;
+}
+
+h2 {
+    margin-bottom: 19px;
+    color: #f0f5fc;
+    font-size: clamp(25px, 4vw, 32px);
+    line-height: 1.3;
+    letter-spacing: -.8px;
+    font-weight: 700;
+}
+
+h3 {
+    margin: 27px 0 12px;
+    color: #dceaff;
+    font-size: 18px;
+    line-height: 1.45;
+}
+
+p {
+    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: 15.5px;
+    line-height: 2;
+}
+
+strong {
+    color: #e6f1ff;
+    font-weight: 650;
+}
+
+.highlight {
+    color: var(--blue-light);
+    font-weight: 650;
+}
+
+/* INTERACTIVE DEFINITIONS */
+
+.interactive-word {
+    display: inline;
+    color: var(--blue-light);
+    border-bottom: 1px dashed rgba(57,152,255,.65);
+    cursor: help;
+    position: relative;
+}
+
+.interactive-word:hover {
+    color: white;
+}
+
+.interactive-word::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 10;
+    left: 50%;
+    bottom: calc(100% + 12px);
+    width: 240px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #121d2b;
+    color: #c9d7e8;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.7;
+    box-shadow: 0 12px 35px rgba(0,0,0,.35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 5px);
+    transition: .2s ease;
+    pointer-events: none;
+}
+
+.interactive-word:hover::after,
+.interactive-word:focus::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.interactive-word:focus {
+    outline: 2px solid rgba(57,152,255,.5);
+    outline-offset: 4px;
+}
+
+/* TIMELINE */
+
+.timeline {
+    position: relative;
+    margin: 32px 0 38px;
+    padding-left: 25px;
+    border-left: 1px solid rgba(91,155,225,.28);
+}
+
+.timeline-item {
+    position: relative;
+    padding: 0 0 29px 13px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: -30px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid #0b1423;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 12px rgba(57,152,255,.4);
+}
+
+.timeline-year {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.timeline-item h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.timeline-item p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+/* INLINE NOTE */
+
+.note {
+    margin: 34px 0;
+    padding: 3px 0 3px 20px;
+    border-left: 2px solid var(--blue);
+}
+
+.note p {
+    margin: 0;
+    color: #b6c6d9;
+    font-size: 14px;
+}
+
+.note strong {
+    color: var(--blue-light);
+}
+
+/* INFORMATION PANEL */
+
+.info-panel {
+    margin: 30px 0;
+    padding: 21px 22px;
+    border: 1px solid rgba(101,165,255,.14);
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg,
+        rgba(35,91,155,.13),
+        rgba(15,27,44,.45)
+    );
+}
+
+.info-panel h3 {
+    margin: 0 0 11px;
+    color: var(--blue-light);
+    font-size: 15px;
+}
+
+.info-panel p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* VERSION LIST */
+
+.version-list {
+    margin: 25px 0 30px;
+    border-top: 1px solid var(--border);
+}
+
+.version {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    gap: 16px;
+    padding: 18px 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.version-name {
+    color: var(--blue-light);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.version p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.8;
+}
+
+/* FACT LIST */
+
+.fact-list {
+    margin: 20px 0 28px;
+    padding-left: 21px;
+}
+
+.fact-list li {
+    padding: 0 0 12px 5px;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.9;
+}
+
+.fact-list li::marker {
+    color: var(--blue);
+}
+
+/* CLOSING */
+
+.closing {
+    margin-top: 60px;
+    padding-bottom: 15px;
+}
+
+.closing h2 {
+    font-size: 29px;
+}
+
+.closing p {
+    color: #b8c8dc;
+}
+
+/* NEXT TOPIC */
+
+.next-topic {
+    margin-top: 65px;
+    padding-top: 25px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.next-topic small {
+    display: block;
+    margin-bottom: 8px;
+    color: #71839a;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.next-topic a {
+    color: var(--blue-light);
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.next-topic a:hover {
+    color: white;
+}
+
+@media(max-width:600px) {
+    main {
+        padding-top: 55px;
+    }
+
+    h1 {
+        letter-spacing: -2px;
+    }
+
+    .intro {
+        font-size: 17px;
+    }
+
+    p {
+        font-size: 14.5px;
+        line-height: 1.9;
+    }
+
+    .version {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .next-topic {
+        align-items: flex-start;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<main>
+<article>
+
+    <div class="chapter-label">01 / INTRODUCTION TO C</div>
+
+    <h1>
+        History<br>
+        <span class="gradient">of C.</span>
+    </h1>
+
+    <p class="intro">
+        C did not appear overnight. It developed from earlier
+        programming languages, grew alongside the Unix operating
+        system, and eventually became one of the most influential
+        languages in computing history.
+    </p>
+
+    <div class="article-meta">
+        <span>PROGRAMMING HISTORY</span>
+        <span class="meta-dot"></span>
+        <span>ORIGINS AND EVOLUTION</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <section class="content-section">
+        <h2>Before C, there was a problem.</h2>
+
+        <p>
+            In the early days of computing, programs were closely
+            connected to the hardware on which they ran. Many programs
+            were written using machine instructions or
+            <span
+                class="interactive-word"
+                tabindex="0"
+                data-tip="Assembly language uses symbolic instructions that correspond closely to a processor's machine instructions."
+            >assembly language</span>.
+            These approaches gave programmers considerable control,
+            but writing and maintaining large programs could be
+            difficult.
+        </p>
+
+        <p>
+            A program written for one computer often needed significant
+            changes before it could run on another computer with a
+            different processor architecture. Programmers needed a
+            more convenient way to describe operations while still
+            retaining access to important hardware capabilities.
+        </p>
+
+        <p>
+            This created an important challenge: could a programming
+            language provide the efficiency of low-level programming
+            while making programs easier to write, understand and move
+            between machines?
+        </p>
+
+        <p>
+            Several languages helped explore this idea. Their
+            development eventually led to C.
+        </p>
+    </section>
+
+    <section class="content-section">
+        <h2>The languages that came before C.</h2>
+
+        <p>
+            C has a family history. It was influenced by earlier
+            languages developed at different times, particularly
+            CPL, BCPL and B. Understanding these predecessors makes
+            the design of C much easier to appreciate.
+        </p>
+
+        <h3>1. CPL — Combined Programming Language</h3>
+
+        <p>
+            During the early 1960s, researchers at the University
+            of Cambridge and the University of London worked on a
+            language called <strong>CPL</strong>, short for
+            Combined Programming Language.
+        </p>
+
+        <p>
+            CPL aimed to support a wide range of programming tasks.
+            It was ambitious and influenced later language designs,
+            but its complexity made implementation difficult,
+            particularly on the computers available at the time.
+        </p>
+
+        <h3>2. BCPL — Basic Combined Programming Language</h3>
+
+        <p>
+            In 1967, <strong>Martin Richards</strong> developed
+            <span class="highlight">BCPL</span>, a simpler language
+            influenced by CPL.
+        </p>
+
+        <p>
+            BCPL was designed to be comparatively small and practical.
+            It was particularly useful for writing system software
+            and developing compilers. Its design also demonstrated
+            that a language could be implemented on different
+            computer architectures.
+        </p>
+
+        <h3>3. B — A direct predecessor of C</h3>
+
+        <p>
+            Around 1969, <strong>Ken Thompson</strong> developed
+            the B programming language at Bell Laboratories.
+            B was influenced by BCPL and was designed for the
+            computing environment available at the time.
+        </p>
+
+        <p>
+            Thompson used B in early Unix development. However,
+            B lacked some features needed to take full advantage
+            of newer computer hardware, particularly the ability
+            to work efficiently with different data sizes and
+            types.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Important connection:</strong>
+                C was not created from nothing. Its development
+                followed a chain of ideas:
+                <strong>CPL → BCPL → B → C.</strong>
+                Each language contributed to the evolution of
+                programming language design.
+            </p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2>The birth of C.</h2>
+
+        <p>
+            C was developed by
+            <span
+                class="interactive-word"
+                tabindex="0"
+                data-tip="Dennis MacAlistair Ritchie was an American computer scientist who created C and contributed significantly to Unix."
+            >Dennis Ritchie</span>
+            at Bell Laboratories in the early 1970s.
+            Its development is generally dated to around
+            <strong>1972</strong>.
+        </p>
+
+        <p>
+            Ritchie was working in an environment where programmers
+            needed a language that could support system software
+            without being tied too closely to a particular
+            computer's instruction set.
+        </p>
+
+        <p>
+            B provided a useful starting point, but it needed
+            improvements. Ritchie extended and changed its ideas,
+            introducing features such as data types and a more
+            capable type system.
+        </p>
+
+        <p>
+            The resulting language became C. It offered a practical
+            combination of structured programming, efficient
+            execution and direct access to memory-related operations.
+        </p>
+
+        <div class="info-panel">
+            <h3>Who created C?</h3>
+            <p>
+                Dennis Ritchie is recognised as the creator of C.
+                Ken Thompson developed B, one of its direct
+                predecessors. Martin Richards developed BCPL,
+                an earlier influence in the language's history.
+            </p>
+        </div>
+
+        <p>
+            The name C followed the name B. It is commonly understood
+            as the next letter in that sequence, although the important
+            historical point is the relationship between the two
+            languages.
+        </p>
+    </section>
+
+    <section class="content-section">
+        <h2>C and the development of Unix.</h2>
+
+        <p>
+            One of the most important events in C's history was its
+            close relationship with the
+            <span
+                class="interactive-word"
+                tabindex="0"
+                data-tip="Unix is a family of operating systems that began at Bell Laboratories and influenced many later operating systems."
+            >Unix operating system</span>.
+        </p>
+
+        <p>
+            Unix was originally developed in an environment where
+            much of the system software was closely tied to the
+            underlying hardware. As C became more capable, it
+            provided a way to write significant parts of an
+            operating system in a higher-level language.
+        </p>
+
+        <p>
+            Around 1973, Unix was largely rewritten in C for the
+            PDP-11 computer. This was a major milestone because
+            it demonstrated that a substantial operating system
+            could be implemented using a language other than
+            assembly language.
+        </p>
+
+        <h3>Why was this so important?</h3>
+
+        <p>
+            Traditionally, moving an operating system to another
+            computer architecture could require extensive
+            rewriting. With much of Unix written in C, adapting
+            the system to another machine became more practical.
+        </p>
+
+        <p>
+            C did not make software automatically portable.
+            Hardware differences, compiler availability and
+            system-specific code still mattered. However, it
+            significantly improved the possibility of moving
+            software between different computer systems.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>A major historical milestone:</strong>
+                The relationship between C and Unix helped establish
+                C as a practical language for operating systems,
+                compilers and other system-level software.
+            </p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2>The first major book about C.</h2>
+
+        <p>
+            In 1978, Brian Kernighan and Dennis Ritchie published
+            <strong>The C Programming Language</strong>.
+            The book became one of the most influential programming
+            language textbooks.
+        </p>
+
+        <p>
+            It explained the language through carefully chosen
+            examples and practical programming techniques.
+            It also helped programmers develop a shared
+            understanding of C.
+        </p>
+
+        <p>
+            The book is commonly associated with the name
+            <span
+                class="interactive-word"
+                tabindex="0"
+                data-tip="K&R refers to Brian Kernighan and Dennis Ritchie, the authors of the influential book The C Programming Language."
+            >K&R</span>,
+            based on the authors' surnames.
+        </p>
+
+        <p>
+            The first edition described the C language as it
+            existed before formal ANSI standardisation. This
+            version is often called K&R C.
+        </p>
+
+        <div class="info-panel">
+            <h3>K&R C is a historical term.</h3>
+            <p>
+                K&R C refers to the language described in the
+                original 1978 book and the practices associated
+                with early C implementations. It is not a modern
+                ISO C standard.
+            </p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2>Why did C need standardisation?</h2>
+
+        <p>
+            As C became popular, different compiler developers
+            introduced variations in how the language behaved.
+            Programs that worked with one compiler could sometimes
+            behave differently or fail to compile with another.
+        </p>
+
+        <p>
+            This made it difficult for programmers to write
+            software that behaved consistently across different
+            systems.
+        </p>
+
+        <p>
+            A common specification was needed to define the
+            language's syntax, types, operations and required
+            behaviour. This process became known as
+            <span
+                class="interactive-word"
+                tabindex="0"
+                data-tip="Standardisation creates an agreed specification so different implementations can follow common language rules."
+            >standardisation</span>.
+        </p>
+
+        <p>
+            In 1983, the American National Standards Institute
+            (ANSI) formed a committee to standardise C.
+            The work resulted in the first major official
+            C language standard.
+        </p>
+    </section>
+
+    <section class="content-section">
+        <h2>The evolution of C standards.</h2>
+
+        <p>
+            C continued to develop after its early years.
+            Different standards introduced improvements,
+            clarified existing behaviour and added language
+            features while maintaining C's central role
+            in systems programming.
+        </p>
+
+        <div class="timeline">
+
+            <div class="timeline-item">
+                <span class="timeline-year">1972</span>
+                <h3>Early development of C</h3>
+                <p>
+                    C emerged at Bell Laboratories through
+                    Dennis Ritchie's work, building on ideas
+                    from B and earlier languages.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1973</span>
+                <h3>Unix rewritten in C</h3>
+                <p>
+                    Much of Unix was rewritten in C for the
+                    PDP-11, demonstrating the language's
+                    usefulness for system software.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1978</span>
+                <h3>The K&R book</h3>
+                <p>
+                    Brian Kernighan and Dennis Ritchie published
+                    The C Programming Language, helping spread
+                    a common understanding of C.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1989</span>
+                <h3>ANSI C — C89</h3>
+                <p>
+                    The first ANSI C standard was approved
+                    as ANSI X3.159-1989. It established a
+                    formal specification for the language.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1990</span>
+                <h3>ISO C — C90</h3>
+                <p>
+                    The International Organization for
+                    Standardization published ISO/IEC 9899:1990.
+                    It was closely aligned with ANSI C89.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1995</span>
+                <h3>C95 amendment</h3>
+                <p>
+                    A technical amendment updated parts of
+                    the C90 standard, including additions
+                    related to international character support.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1999</span>
+                <h3>C99</h3>
+                <p>
+                    C99 introduced features including
+                    <code>long long</code>, variable-length
+                    arrays, designated initialisers,
+                    inline functions and improved floating-point
+                    support.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">2011</span>
+                <h3>C11</h3>
+                <p>
+                    C11 introduced features such as
+                    <code>_Static_assert</code>, improved
+                    Unicode support and optional facilities
+                    for multithreading and atomic operations.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">2018</span>
+                <h3>C17 / C18</h3>
+                <p>
+                    This revision primarily corrected defects
+                    and clarified the C11 specification
+                    rather than introducing major new features.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">2024</span>
+                <h3>C23</h3>
+                <p>
+                    The latest published major ISO C language
+                    revision is C23, formally published as
+                    ISO/IEC 9899:2024. It includes language
+                    improvements and several new features.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="note">
+            <p>
+                <strong>Remember:</strong>
+                C89, C90, C99, C11, C17 and C23 are names
+                commonly used to identify different generations
+                of the C language standard. They describe
+                standardised versions of the language, not
+                separate programming languages.
+            </p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2>Important changes across C versions.</h2>
+
+        <p>
+            The following overview highlights some particularly
+            important developments. It is not a complete list
+            of every change in each standard.
+        </p>
+
+        <div class="version-list">
+
+            <div class="version">
+                <div class="version-name">C89 / C90</div>
+                <p>
+                    Established a formal, widely recognised
+                    specification for C and helped improve
+                    compatibility between implementations.
+                </p>
+            </div>
+
+            <div class="version">
+                <div class="version-name">C99</div>
+                <p>
+                    Added several useful language features,
+                    including <code>long long</code>,
+                    variable-length arrays, designated
+                    initialisers, inline functions and
+                    new integer types.
+                </p>
+            </div>
+
+            <div class="version">
+                <div class="version-name">C11</div>
+                <p>
+                    Added language and library support for
+                    features such as atomics, optional
+                    threads, static assertions and
+                    improved Unicode handling.
+                </p>
+            </div>
+
+            <div class="version">
+                <div class="version-name">C17</div>
+                <p>
+                    Focused mainly on correcting defects
+                    and improving the clarity of the
+                    previous standard.
+                </p>
+            </div>
+
+            <div class="version">
+                <div class="version-name">C23</div>
+                <p>
+                    Modernised parts of the language with
+                    changes to syntax, standard types,
+                    attributes, constants and other
+                    language facilities.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2>How C influenced modern computing.</h2>
+
+        <p>
+            C's influence extends far beyond the computers
+            on which it was first developed. Its design
+            influenced many programming languages and
+            software development practices.
+        </p>
+
+        <h3>Operating systems</h3>
+
+        <p>
+            C became an important language for operating
+            system development. Unix and many systems
+            influenced by it helped establish C's place
+            in operating system architecture.
+        </p>
+
+        <h3>Programming language design</h3>
+
+        <p>
+            C influenced the design of languages such as
+            C++, Java, C# and Objective-C. These languages
+            have their own designs and features, but
+            several inherited familiar syntax and
+            programming concepts from C.
+        </p>
+
+        <h3>Embedded systems</h3>
+
+        <p>
+            C became widely used in embedded software,
+            where programs interact with processors,
+            memory and hardware devices. Its efficiency
+            and low-level capabilities make it useful
+            in resource-constrained environments.
+        </p>
+
+        <h3>Compilers and system tools</h3>
+
+        <p>
+            C is also used to build compilers, interpreters,
+            databases, networking software and many
+            development tools. It remains an important
+            language for software that needs direct
+            control over system resources.
+        </p>
+    </section>
+
+    <section class="content-section">
+        <h2>Important historical facts to remember.</h2>
+
+        <ul class="fact-list">
+            <li>
+                C developed at Bell Laboratories in the
+                early 1970s.
+            </li>
+            <li>
+                Dennis Ritchie is recognised as the creator
+                of the C programming language.
+            </li>
+            <li>
+                BCPL was developed by Martin Richards in 1967.
+            </li>
+            <li>
+                Ken Thompson developed B around 1969.
+            </li>
+            <li>
+                C was strongly influenced by B and BCPL.
+            </li>
+            <li>
+                Unix played a major role in the development
+                and adoption of C.
+            </li>
+            <li>
+                Unix was largely rewritten in C around 1973
+                for the PDP-11.
+            </li>
+            <li>
+                The first edition of The C Programming
+                Language was published in 1978 by
+                Brian Kernighan and Dennis Ritchie.
+            </li>
+            <li>
+                ANSI standardised C in 1989, followed by
+                the closely aligned ISO C90 standard in 1990.
+            </li>
+            <li>
+                C23 is the latest published major ISO C
+                language revision, published in 2024.
+            </li>
+        </ul>
+    </section>
+
+    <section class="content-section">
+        <h2>Common misconceptions about C's history.</h2>
+
+        <h3>Was C the first programming language?</h3>
+
+        <p>
+            No. Many programming languages existed before C.
+            C developed from earlier language design ideas
+            and became influential because of its practical
+            combination of efficiency and portability.
+        </p>
+
+        <h3>Did Dennis Ritchie create Unix alone?</h3>
+
+        <p>
+            No. Unix was developed through the contributions
+            of multiple Bell Laboratories researchers.
+            Dennis Ritchie and Ken Thompson were particularly
+            important figures in its early development.
+        </p>
+
+        <h3>Is C simply an improved version of assembly?</h3>
+
+        <p>
+            No. C is a general-purpose programming language
+            with its own syntax, type system, expressions,
+            functions and rules. It provides low-level
+            capabilities, but it is not assembly language.
+        </p>
+
+        <h3>Does C guarantee that a program runs on every computer?</h3>
+
+        <p>
+            No. C supports portability through standardised
+            language rules, but programs may still depend
+            on operating systems, hardware, compiler
+            behaviour or implementation-specific features.
+        </p>
+    </section>
+
+    <section class="closing">
+        <h2>A language that shaped computing.</h2>
+
+        <p>
+            C began as an effort to make system software
+            development more practical. Its development
+            alongside Unix, its standardisation and its
+            influence on later languages helped it become
+            one of the most important programming languages
+            in computing history.
+        </p>
+
+        <p>
+            Understanding where C came from gives us a
+            better appreciation of the design decisions
+            behind the language. Next, let's examine the
+            characteristics that made C so widely used.
+        </p>
+    </section>
+
+    <div class="next-topic">
+        <div>
+            <small>PREVIOUS</small>
+            <a href="getting-started.html" target="topicFrame">
+                ← Getting Started
+            </a>
+        </div>
+
+        <div style="text-align:right">
+            <small>UP NEXT</small>
+            <a href="features-of-c.html" target="topicFrame">
+                Features of C →
+            </a>
+        </div>
+    </div>
+
+</article>
+</main>
+
+<script>
+
+/* READING PROGRESS */
+
+const progressFill = document.getElementById("progressFill");
+
+function updateProgress() {
+
+    const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = scrollable > 0
+        ? (window.scrollY / scrollable) * 100
+        : 0;
+
+    progressFill.style.width = progress + "%";
+
+}
+
+window.addEventListener("scroll", updateProgress, { passive: true });
+window.addEventListener("resize", updateProgress);
+
+updateProgress();
+
+</script>
+
+</body>
+</html>

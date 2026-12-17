@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pointers and Arrays | C Notes</title>
+<style>
+:root{--bg:#090b16;--text:#e9edff;--muted:#a4acc7;--blue:#788bff;--purple:#bd83ff;--border:#33345c}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#788bff #101124}
+body{background:var(--bg);color:var(--text);font:16px/1.75 Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#788bff #101124}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#101124}::-webkit-scrollbar-thumb{background:linear-gradient(#788bff,#bd83ff);border:2px solid #101124;border-radius:20px}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#788bff,#bd83ff);z-index:5}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 80% 10%,#5a3a9c55,transparent 42%),radial-gradient(ellipse at 10% 85%,#234b9a40,transparent 40%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 42px,#a28cff09 43px 44px)}
+main{position:relative;max-width:790px;margin:auto;padding:65px 24px 90px}
+.tag{color:#bd9aff;font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.12;margin:12px 0 18px}h1 span{color:#a991ff}
+.lead{color:var(--muted);font-size:1.08rem}
+.meta{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 35px}.meta span{background:#1a1a38;border:1px solid var(--border);padding:4px 11px;border-radius:30px;font-size:.78rem;color:#c9c5ff}
+section{margin:34px 0}h2{font-size:1.45rem;margin-bottom:12px}h3{color:#c5adff;margin:19px 0 8px}
+p{color:#c5c9da;margin:10px 0}ul{padding-left:23px;color:#c5c9da}li{margin:7px 0}
+.code{white-space:pre;overflow-x:auto;background:#0c1020;border:1px solid #34365e;border-radius:12px;padding:17px;margin:15px 0;font: .88rem/1.7 Consolas,monospace;color:#c9d6ff}
+.note,.warn{padding:14px 17px;border-radius:0 10px 10px 0;margin:17px 0}.note{background:#191d3a;border-left:3px solid #788bff}.warn{background:#30251c;border-left:3px solid #ffbd62}
+.panel{background:#11152a;border:1px solid var(--border);padding:19px;border-radius:14px;margin:17px 0}
+button{border:0;border-radius:8px;padding:10px 15px;background:linear-gradient(110deg,#596fe0,#9869dc);color:white;font-weight:700;cursor:pointer;margin:5px}
+.output{background:#080b16;border:1px solid var(--border);padding:12px;border-radius:8px;color:#a6f0d0;margin-top:10px;font-family:monospace}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}.slot{background:#202044;border:1px solid #625fa3;border-radius:8px;text-align:center;padding:13px 5px}.slot small{display:block;color:#aaa9d4}
+footer{margin-top:55px;border-top:1px solid var(--border);padding-top:20px}a{color:#b9a5ff;text-decoration:none}
+@media(max-width:600px){main{padding:43px 17px 65px}.grid{grid-template-columns:repeat(2,1fr)}.code{font-size:.8rem}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<main>
+<div class="tag">Pointers · Array relationship</div>
+<h1>Pointers and <span>Arrays.</span></h1>
+<p class="lead">Arrays and pointers are closely connected in C, but they are not the same thing. Understanding their differences is essential for writing correct programs that process collections of data.</p>
+<div class="meta"><span>Array expressions</span><span>Pointer traversal</span><span>Function parameters</span></div>
+
+<section>
+<h2>1. An array is not a pointer</h2>
+<p>An array is an object containing a fixed sequence of elements. A pointer is a separate object that stores a pointer value. In many expressions, an array expression is automatically converted to a pointer to its first element.</p>
+<div class="code">int marks[4] = {70, 80, 90, 100};
+int *p = marks;</div>
+<p><strong><code>marks</code>:</strong> Names the array object. In the initializer for <code>p</code>, it converts to a pointer to <code>marks[0]</code>.</p>
+<p><strong><code>int *p</code>:</strong> Declares a separate pointer variable. It can later be changed to point somewhere else.</p>
+<div class="note">Array-to-pointer conversion does not happen in every context. Important exceptions include using an array with <code>sizeof</code> or unary <code>&amp;</code>.</div>
+</section>
+
+<section>
+<h2>2. Indexing and pointer notation</h2>
+<p>For an array expression, the subscript operation is defined in terms of pointer arithmetic and indirection. These expressions access the same element:</p>
+<div class="code">marks[2]
+*(marks + 2)
+p[2]
+*(p + 2)</div>
+<p>Each expression accesses the third element, whose value is <code>90</code>. Array indexing begins at zero.</p>
+<div class="panel">
+<strong>Explore the array positions</strong>
+<div class="grid" id="arrayGrid">
+<div class="slot"><small>index 0</small>70</div><div class="slot"><small>index 1</small>80</div><div class="slot"><small>index 2</small>90</div><div class="slot"><small>index 3</small>100</div>
+</div>
+<button onclick="selectCell(0)">marks[0]</button><button onclick="selectCell(1)">marks[1]</button><button onclick="selectCell(2)">marks[2]</button><button onclick="selectCell(3)">marks[3]</button>
+<div class="output" id="arrayResult">Select an element to see its index and value.</div>
+</div>
+</section>
+
+<section>
+<h2>3. The sizeof difference</h2>
+<div class="code">int values[5] = {1, 2, 3, 4, 5};
+int *p = values;
+
+printf("%zu\n", sizeof values);
+printf("%zu\n", sizeof p);</div>
+<p><strong><code>sizeof values</code>:</strong> Gives the total size in bytes of the entire array object.</p>
+<p><strong><code>sizeof p</code>:</strong> Gives the size of the pointer object itself. Its size is implementation-dependent.</p>
+<p>For an array of five integers, the array size is five times <code>sizeof(int)</code>. The pointer size is not calculated from the array length.</p>
+<div class="warn">Do not assume that a pointer and an array have the same size. They are different kinds of objects.</div>
+</section>
+
+<section>
+<h2>4. Passing arrays to functions</h2>
+<p>When an array parameter is written in a function declaration, it is adjusted to a pointer parameter. The function does not receive a complete copy of the array.</p>
+<div class="code">#include &lt;stdio.h&gt;
+
+void display(int data[], int count)
+{
+    for (int i = 0; i &lt; count; i++)
+    {
+        printf("%d\n", data[i]);
+    }
+}
+
+int main(void)
+{
+    int values[] = {12, 24, 36};
+    display(values, 3);
+    return 0;
+}</div>
+<p><strong><code>int data[]</code>:</strong> In this parameter declaration, it is adjusted to <code>int *data</code>.</p>
+<p><strong><code>count</code>:</strong> The function needs the number of elements because the pointer does not carry the array length.</p>
+<p><strong><code>display(values, 3)</code>:</strong> The array expression converts to a pointer to its first element, and the length is passed separately.</p>
+<p><strong>Hardware perspective:</strong> A typical implementation passes a pointer value and an integer count using registers or the stack, depending on its calling convention. The function reads array elements through the received address. The exact mechanism is platform-dependent.</p>
+</section>
+
+<section>
+<h2>5. Common mistakes</h2>
+<ul>
+<li>Assuming an array name is a modifiable pointer variable. You cannot assign a new address to an array name.</li>
+<li>Using <code>sizeof(data)</code> inside the function above to find the original array length. There, <code>data</code> is a pointer parameter.</li>
+<li>Accessing an index outside the array bounds.</li>
+<li>Forgetting to pass the array length to a function that needs it.</li>
+<li>Confusing <code>int *p[4]</code> with <code>int (*p)[4]</code>. The first is an array of pointers; the second is a pointer to an array.</li>
+</ul>
+</section>
+
+<section>
+<h2>6. Check your understanding</h2>
+<div class="panel">
+<p>What does <code>*(values + 1)</code> access?</p>
+<button onclick="answer(1)">The second element</button><button onclick="answer(0)">The address of the array</button>
+<div class="output" id="quiz">Choose an answer.</div>
+</div>
+</section>
+
+<section><h2>7. Key idea</h2><p>Arrays provide storage for multiple elements. Pointers provide a way to refer to those elements. Array-to-pointer conversion connects the two, but it does not make them identical.</p></section>
+<footer><a href="pointers-and-strings.html" target="topicFrame">Next: Pointers and Strings →</a></footer>
+</main>
+<script>
+addEventListener("scroll",()=>{let m=document.documentElement.scrollHeight-innerHeight;document.getElementById("progress").style.width=(m?scrollY/m*100:0)+"%"});
+function selectCell(i){document.querySelectorAll(".slot").forEach((e,n)=>e.style.outline=n===i?"2px solid #bd83ff":"none");document.getElementById("arrayResult").textContent="values["+i+"] = "+[70,80,90,100][i]+" | *(values + "+i+") accesses the same element."}
+function answer(v){document.getElementById("quiz").textContent=v?"Correct. Index 1 is the second element.":"Try again. Pointer arithmetic advances by elements, then * accesses the selected value."}
+</script>
+</body>
+</html>

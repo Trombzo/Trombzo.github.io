@@ -1,0 +1,1634 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Understand pointers and strings in C, including memory representation, character arrays, string literals, pointer traversal, and string functions.">
+<title>Pointers and Strings | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #3998ff #080b12;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 15% 5%, rgba(57,152,255,.10), transparent 34%),
+        radial-gradient(ellipse at 90% 45%, rgba(57,152,255,.055), transparent 35%),
+        linear-gradient(145deg, #080b12, #0a101c 55%, #080b12);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.8;
+    scrollbar-width: thin;
+    scrollbar-color: #3998ff #080b12;
+}
+
+/* Scrollbar styling for the iframe page */
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: #080b12;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #3998ff, #2366b5);
+    border: 2px solid #080b12;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #83bdff;
+}
+
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(255,255,255,.04);
+    z-index: 100;
+}
+
+.progress-bar {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #3998ff, #83bdff);
+    box-shadow: 0 0 12px rgba(57,152,255,.55);
+}
+
+main {
+    width: min(790px, calc(100% - 40px));
+    margin: auto;
+    padding: 65px 0 85px;
+}
+
+.eyebrow {
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 12px 0 16px;
+    font-size: clamp(36px, 7vw, 57px);
+    line-height: 1.12;
+    letter-spacing: -2px;
+    background: linear-gradient(100deg, #ffffff, #83bdff 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+h2 {
+    margin: 0 0 16px;
+    font-size: 25px;
+    line-height: 1.3;
+    letter-spacing: -.5px;
+}
+
+h3 {
+    margin: 24px 0 8px;
+    font-size: 17px;
+    color: #dceaff;
+}
+
+p {
+    margin: 12px 0;
+    color: var(--muted);
+}
+
+strong {
+    color: #e8eef7;
+    font-weight: 650;
+}
+
+.intro {
+    max-width: 680px;
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 22px 0 30px;
+}
+
+.meta span {
+    padding: 5px 11px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: rgba(255,255,255,.025);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 35px 0;
+}
+
+section {
+    margin: 42px 0;
+    scroll-margin-top: 25px;
+}
+
+.section-number {
+    display: block;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    margin-bottom: 8px;
+}
+
+.note {
+    margin: 20px 0;
+    padding: 16px 18px;
+    border: 1px solid rgba(57,152,255,.18);
+    border-left: 3px solid var(--blue);
+    border-radius: 9px;
+    background: rgba(57,152,255,.055);
+    color: var(--muted);
+}
+
+.note strong {
+    color: var(--blue-light);
+}
+
+.code-card {
+    overflow: hidden;
+    margin: 19px 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(4,8,15,.76);
+}
+
+.code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,.025);
+}
+
+.code-head span {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.copy-btn {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    background: rgba(57,152,255,.08);
+    color: var(--blue-light);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.copy-btn:hover {
+    background: rgba(57,152,255,.18);
+}
+
+pre {
+    margin: 0;
+    padding: 19px;
+    overflow-x: auto;
+    color: #d9e8ff;
+    font: 13px/1.8 Consolas, "Courier New", monospace;
+    tab-size: 4;
+}
+
+.output {
+    padding: 12px 17px;
+    border-top: 1px solid var(--border);
+    color: #9dc9ff;
+    font: 12px/1.7 Consolas, monospace;
+    white-space: pre-wrap;
+}
+
+.concept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.concept {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: rgba(255,255,255,.025);
+    transition: .2s ease;
+}
+
+.concept:hover {
+    border-color: rgba(57,152,255,.45);
+    transform: translateY(-2px);
+    background: rgba(57,152,255,.045);
+}
+
+.concept b {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--blue-light);
+    font-size: 14px;
+}
+
+.concept p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.interactive-word {
+    position: relative;
+    color: var(--blue-light);
+    border-bottom: 1px dashed var(--blue);
+    cursor: help;
+}
+
+.interactive-word:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    z-index: 5;
+    width: 220px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #101a2a;
+    color: var(--text);
+    font-size: 11px;
+    line-height: 1.5;
+    box-shadow: 0 8px 25px rgba(0,0,0,.3);
+}
+
+.memory-panel {
+    margin: 22px 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: rgba(255,255,255,.025);
+}
+
+.panel-title {
+    color: var(--blue-light);
+    font-size: 13px;
+    font-weight: 750;
+    margin-bottom: 12px;
+}
+
+.memory-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.memory-cell {
+    min-width: 57px;
+    padding: 10px 6px;
+    border: 1px solid rgba(57,152,255,.25);
+    border-radius: 7px;
+    background: rgba(57,152,255,.07);
+    text-align: center;
+    transition: .2s ease;
+}
+
+.memory-cell.active {
+    border-color: var(--blue-light);
+    background: rgba(57,152,255,.24);
+    box-shadow: 0 0 16px rgba(57,152,255,.15);
+    transform: translateY(-3px);
+}
+
+.memory-cell .char {
+    display: block;
+    color: #e8eef7;
+    font: 17px Consolas, monospace;
+}
+
+.memory-cell .index {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.memory-info {
+    min-height: 45px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.control-btn {
+    border: 1px solid rgba(57,152,255,.3);
+    border-radius: 7px;
+    padding: 8px 13px;
+    background: rgba(57,152,255,.08);
+    color: var(--blue-light);
+    cursor: pointer;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.control-btn:hover {
+    background: rgba(57,152,255,.2);
+}
+
+.control-btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.compare > div {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255,255,255,.025);
+}
+
+.compare h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+.compare p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.quiz {
+    padding: 19px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(255,255,255,.025);
+    margin: 18px 0;
+}
+
+.quiz-question {
+    color: var(--text);
+    font-weight: 650;
+    margin-bottom: 13px;
+}
+
+.quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    margin: 7px 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: rgba(255,255,255,.02);
+    color: var(--muted);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+
+.quiz-option:hover {
+    border-color: rgba(57,152,255,.5);
+    color: var(--text);
+}
+
+.quiz-option.correct {
+    border-color: #3998ff;
+    background: rgba(57,152,255,.12);
+    color: #b9dcff;
+}
+
+.quiz-option.wrong {
+    border-color: #bd7777;
+    background: rgba(189,119,119,.08);
+    color: #e8baba;
+}
+
+.quiz-feedback {
+    min-height: 24px;
+    margin-top: 10px;
+    color: var(--blue-light);
+    font-size: 12px;
+}
+
+details {
+    margin: 12px 0;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255,255,255,.02);
+}
+
+summary {
+    color: #dceaff;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+details p {
+    font-size: 13px;
+}
+
+.topic-list {
+    display: grid;
+    gap: 9px;
+    margin: 18px 0;
+}
+
+.topic-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255,255,255,.02);
+}
+
+.topic-item .dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    margin-top: 9px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 9px rgba(57,152,255,.5);
+}
+
+.topic-item p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.closing {
+    margin-top: 48px;
+    padding: 22px;
+    border: 1px solid rgba(57,152,255,.2);
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgba(57,152,255,.09), rgba(57,152,255,.015));
+}
+
+.closing h2 {
+    font-size: 20px;
+}
+
+.next-topic {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.next-topic a {
+    color: var(--blue-light);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.next-topic a:hover {
+    text-decoration: underline;
+}
+
+@media(max-width:600px) {
+    main {
+        width: min(100% - 30px, 790px);
+        padding-top: 45px;
+    }
+
+    .concept-grid,
+    .compare {
+        grid-template-columns: 1fr;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    pre {
+        font-size: 12px;
+        padding: 14px;
+    }
+
+    .memory-cell {
+        min-width: 46px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main>
+<article>
+
+<div class="eyebrow">C Programming · Pointers</div>
+
+<h1>Pointers and Strings</h1>
+
+<p class="intro">
+    Strings in C are closely connected to pointers. A string is stored as a sequence of characters ending with a special null character. By using pointers, a program can access, traverse, pass, and process these characters through their memory locations.
+</p>
+
+<div class="meta">
+    <span>Character arrays</span>
+    <span>Memory representation</span>
+    <span>Pointer traversal</span>
+    <span>String operations</span>
+</div>
+
+<hr>
+
+<section id="foundation">
+<span class="section-number">01 / FOUNDATION</span>
+<h2>How C Represents a String</h2>
+
+<p>
+    C does not have a separate built-in string data type. Instead, a string is represented using a sequence of characters stored in a character array, with a special character called the <strong>null terminator</strong> marking its end.
+</p>
+
+<p>
+    The null terminator is written as <code>'\0'</code>. It has the numeric value zero and tells string-processing operations where the character sequence ends.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Basic string declaration</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char name[] = "Trombzo";
+
+    printf("%s\n", name);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Trombzo</div>
+</div>
+
+<p>
+    The compiler stores the characters and adds the null terminator automatically when a string literal initializes a character array.
+</p>
+
+<div class="memory-panel">
+    <div class="panel-title">Interactive memory view · "CODE"</div>
+    <p>Each character occupies one array element. The final element contains the null terminator.</p>
+
+    <div class="memory-row" id="stringMemory">
+        <div class="memory-cell active"><span class="char">C</span><span class="index">index 0</span></div>
+        <div class="memory-cell"><span class="char">O</span><span class="index">index 1</span></div>
+        <div class="memory-cell"><span class="char">D</span><span class="index">index 2</span></div>
+        <div class="memory-cell"><span class="char">E</span><span class="index">index 3</span></div>
+        <div class="memory-cell"><span class="char">\0</span><span class="index">index 4</span></div>
+    </div>
+
+    <div class="memory-info" id="memoryInfo">Index 0 contains 'C'. This is the first character of the string.</div>
+
+    <div class="controls">
+        <button class="control-btn" id="memoryPrev">Previous</button>
+        <button class="control-btn" id="memoryNext">Next character</button>
+        <button class="control-btn" id="memoryReset">Reset</button>
+    </div>
+</div>
+
+<div class="note">
+    <strong>Important:</strong> The string "CODE" contains four visible characters, but the array needs five elements to also store <code>'\0'</code>.
+</div>
+</section>
+
+<section id="array-vs-pointer">
+<span class="section-number">02 / TWO REPRESENTATIONS</span>
+<h2>Character Array vs Character Pointer</h2>
+
+<p>
+    A character array and a character pointer can both be used to access strings, but they are not the same thing. Their storage and modification rules are different.
+</p>
+
+<div class="compare">
+    <div>
+        <h3>Character array</h3>
+        <div class="code-card">
+            <pre><code>char text[] = "Hello";</code></pre>
+        </div>
+        <p>The array stores its own character elements. Its contents can be modified.</p>
+    </div>
+
+    <div>
+        <h3>Character pointer</h3>
+        <div class="code-card">
+            <pre><code>const char *text = "Hello";</code></pre>
+        </div>
+        <p>The pointer stores a reference to the first character of a string literal. Do not attempt to modify the literal.</p>
+    </div>
+</div>
+
+<div class="code-card">
+<div class="code-head">
+<span>Comparing the two</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char first[] = "Hello";
+    const char *second = "World";
+
+    first[0] = 'Y';
+
+    printf("%s\n", first);
+    printf("%s\n", second);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Yello
+World</div>
+</div>
+
+<p>
+    The array <code>first</code> contains modifiable elements. The pointer <code>second</code> points to a string literal, so it is declared with <code>const</code> to prevent accidental modification through that pointer.
+</p>
+
+<div class="note">
+    <strong>Never do this:</strong> <code>char *text = "Hello"; text[0] = 'Y';</code>. Modifying a string literal has undefined behavior in C.
+</div>
+
+</section>
+
+<section id="address">
+<span class="section-number">03 / MEMORY AND ADDRESSES</span>
+<h2>How Pointers Access String Characters</h2>
+
+<p>
+    A pointer can store the address of a character. When it points to the first element of a character array, it can be used to access the remaining elements through pointer arithmetic.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Pointer to the first character</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char word[] = "BYTE";
+
+    char *ptr = word;
+
+    printf("%c\n", *ptr);
+    printf("%c\n", *(ptr + 1));
+    printf("%c\n", *(ptr + 2));
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+B
+Y
+T</div>
+</div>
+
+<p>
+    In this example, <code>word</code> is converted to a pointer to its first element when used in the assignment. The pointer <code>ptr</code> can then access the characters.
+</p>
+
+<div class="concept-grid">
+    <div class="concept">
+        <b><code>ptr</code></b>
+        <p>Represents the address currently stored in the pointer.</p>
+    </div>
+    <div class="concept">
+        <b><code>*ptr</code></b>
+        <p>Reads the character at the pointed-to location.</p>
+    </div>
+    <div class="concept">
+        <b><code>ptr + 1</code></b>
+        <p>Points to the next character element in the array.</p>
+    </div>
+    <div class="concept">
+        <b><code>*(ptr + 1)</code></b>
+        <p>Reads the next character without changing the original pointer.</p>
+    </div>
+</div>
+
+<h3>What happens at hardware level?</h3>
+
+<p>
+    In a typical computer, the compiler translates pointer-based access into operations that use memory addresses. The CPU may load a character from memory into a register, process it, and continue to the next location.
+</p>
+
+<p>
+    Since a character occupies one byte in C, moving to the next character in a character array advances by one character element. The exact machine instructions and physical memory arrangement depend on the processor, compiler, and system.
+</p>
+
+<div class="note">
+    <strong>Remember:</strong> C pointer values are not guaranteed to be simple physical RAM addresses. They are addresses within the C program's memory model.
+</div>
+</section>
+
+<section id="traversal">
+<span class="section-number">04 / TRAVERSAL</span>
+<h2>Traversing a String Using a Pointer</h2>
+
+<p>
+    Traversal means visiting the characters of a string one by one. A pointer can move through a string until it reaches the null terminator.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Pointer traversal with while</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char text[] = "POINTER";
+    char *ptr = text;
+
+    while (*ptr != '\0')
+    {
+        printf("%c ", *ptr);
+        ptr++;
+    }
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+P O I N T E R</div>
+</div>
+
+<p>
+    The loop checks the character at the current pointer location. If it is not the null terminator, the character is printed and the pointer advances to the next element.
+</p>
+
+<h3>Step-by-step traversal simulator</h3>
+
+<div class="memory-panel">
+    <div class="panel-title">Pointer movement through "CAT"</div>
+    <div class="memory-row" id="traverseMemory">
+        <div class="memory-cell active"><span class="char">C</span><span class="index">0</span></div>
+        <div class="memory-cell"><span class="char">A</span><span class="index">1</span></div>
+        <div class="memory-cell"><span class="char">T</span><span class="index">2</span></div>
+        <div class="memory-cell"><span class="char">\0</span><span class="index">3</span></div>
+    </div>
+    <div class="memory-info" id="traverseInfo">Pointer is at index 0. The current character is C.</div>
+    <div class="controls">
+        <button class="control-btn" id="traverseNext">Move pointer →</button>
+        <button class="control-btn" id="traverseReset">Restart</button>
+    </div>
+</div>
+
+<h3>Using a for loop</h3>
+
+<div class="code-card">
+<div class="code-head">
+<span>Another traversal method</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char text[] = "C NOTES";
+
+    for (char *p = text; *p != '\0'; p++)
+    {
+        putchar(*p);
+    }
+
+    putchar('\n');
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+C NOTES</div>
+</div>
+
+<p>
+    The initialization sets the pointer to the first character. The condition checks for the end of the string, and the update expression moves the pointer forward.
+</p>
+</section>
+
+<section id="arithmetic">
+<span class="section-number">05 / POINTER ARITHMETIC</span>
+<h2>Pointer Arithmetic with Strings</h2>
+
+<p>
+    Pointer arithmetic allows a pointer to move between elements of an array. Since a string is stored in a character array, pointer arithmetic can be used to access individual characters.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Accessing characters by offset</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char text[] = "MEMORY";
+    char *p = text;
+
+    printf("%c\n", *p);
+    printf("%c\n", *(p + 2));
+    printf("%c\n", *(p + 4));
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+M
+M
+R</div>
+</div>
+
+<p>
+    The expression <code>*(p + 2)</code> accesses the character two elements after the one currently pointed to by <code>p</code>. It does not change the value stored in <code>p</code>.
+</p>
+
+<h3>Pointer movement and indexing</h3>
+
+<div class="compare">
+    <div>
+        <h3>Array indexing</h3>
+        <pre><code>text[2]</code></pre>
+        <p>Accesses the element at index 2.</p>
+    </div>
+    <div>
+        <h3>Pointer notation</h3>
+        <pre><code>*(text + 2)</code></pre>
+        <p>Accesses the same element through pointer notation.</p>
+    </div>
+</div>
+
+<div class="note">
+    <strong>Important rule:</strong> Pointer arithmetic must stay within the same array object or reach its one-past-the-end position. A one-past pointer must not be dereferenced.
+</div>
+
+</section>
+
+<section id="functions">
+<span class="section-number">06 / FUNCTION PARAMETERS</span>
+<h2>Passing Strings to Functions</h2>
+
+<p>
+    Strings are commonly passed to functions using pointers. A function can receive the address of the first character and process the sequence until it reaches <code>'\0'</code>.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>String parameter using char pointer</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+void display(const char *text)
+{
+    while (*text != '\0')
+    {
+        putchar(*text);
+        text++;
+    }
+
+    putchar('\n');
+}
+
+int main(void)
+{
+    char message[] = "Hello C";
+
+    display(message);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Hello C</div>
+</div>
+
+<p>
+    The parameter <code>const char *text</code> means that the function can read the characters through this pointer but should not modify them through it.
+</p>
+
+<h3>Finding the length without strlen()</h3>
+
+<div class="code-card">
+<div class="code-head">
+<span>Manual string length</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int stringLength(const char *text)
+{
+    int length = 0;
+
+    while (*text != '\0')
+    {
+        length++;
+        text++;
+    }
+
+    return length;
+}
+
+int main(void)
+{
+    char word[] = "POINTER";
+
+    printf("Length = %d\n", stringLength(word));
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Length = 7</div>
+</div>
+
+<p>
+    This function counts characters until the null terminator. The terminator itself is not included in the string length.
+</p>
+
+<div class="note">
+    <strong>Hardware connection:</strong> The function receives a pointer value as an argument. A typical calling convention passes that value through a register or stack location. The function then reads characters using the received address.
+</div>
+</section>
+
+<section id="modification">
+<span class="section-number">07 / MODIFYING STRINGS</span>
+<h2>Modifying Characters Through Pointers</h2>
+
+<p>
+    If a pointer points to a modifiable character array, the characters can be changed through pointer dereferencing.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Changing a character</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char word[] = "hello";
+    char *p = word;
+
+    *p = 'H';
+
+    printf("%s\n", word);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Hello</div>
+</div>
+
+<p>
+    Here, <code>p</code> points to the first character of the array. The statement <code>*p = 'H';</code> writes a new character into that array element.
+</p>
+
+<h3>Reversing a string using two pointers</h3>
+
+<p>
+    Two pointers can be used to work from opposite ends of a character array. One starts at the first character, and the other starts at the last character before the null terminator.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Reverse a string in place</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char text[] = "POINTER";
+
+    char *left = text;
+    char *right = text;
+
+    while (*right != '\0')
+    {
+        right++;
+    }
+
+    right--;
+
+    while (left &lt; right)
+    {
+        char temp = *left;
+        *left = *right;
+        *right = temp;
+
+        left++;
+        right--;
+    }
+
+    printf("%s\n", text);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+RETNIOP</div>
+</div>
+
+<p>
+    The temporary variable stores one character while the two pointed-to elements are exchanged. The pointers then move inward until they meet or cross.
+</p>
+
+<div class="note">
+    <strong>Boundary condition:</strong> This example assumes the string is non-empty. For an empty string, moving <code>right</code> backward from the terminator would not be valid. Always handle empty strings before using this pattern in reusable code.
+</div>
+</section>
+
+<section id="array-strings">
+<span class="section-number">08 / COLLECTIONS</span>
+<h2>Array of Strings</h2>
+
+<p>
+    Multiple strings can be stored using a two-dimensional character array. Each row stores one character sequence, including its null terminator.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Two-dimensional character array</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char names[3][10] = {
+        "RAM",
+        "ROM",
+        "CACHE"
+    };
+
+    for (int i = 0; i &lt; 3; i++)
+    {
+        printf("%s\n", names[i]);
+    }
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+RAM
+ROM
+CACHE</div>
+</div>
+
+<p>
+    Each row has space for up to nine visible characters and one null terminator. All rows have the same declared capacity.
+</p>
+
+<h3>Array of character pointers</h3>
+
+<p>
+    Another approach is an array in which each element is a pointer to a character. Each pointer can refer to a different string.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Array of pointers to strings</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    const char *names[] = {
+        "RAM",
+        "ROM",
+        "CACHE"
+    };
+
+    for (int i = 0; i &lt; 3; i++)
+    {
+        printf("%s\n", names[i]);
+    }
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+RAM
+ROM
+CACHE</div>
+</div>
+
+<div class="compare">
+    <div>
+        <h3>2D character array</h3>
+        <p>Stores character elements in fixed-size rows. Each row has its own capacity.</p>
+    </div>
+    <div>
+        <h3>Array of pointers</h3>
+        <p>Stores pointer elements. Each pointer refers to a character sequence.</p>
+    </div>
+</div>
+
+<p>
+    The array-of-pointers example uses string literals, which should be treated as read-only. The <code>const</code> qualifier communicates that rule.
+</p>
+</section>
+
+<section id="double-pointer">
+<span class="section-number">09 / INDIRECT ACCESS</span>
+<h2>Pointer to Pointer with Strings</h2>
+
+<p>
+    A pointer to pointer stores the address of another pointer. In string-related programs, this can be useful when working with arrays of string pointers or when a function needs to change a pointer variable supplied by its caller.
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>Using char **</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    const char *word = "POINTER";
+
+    const char **ptr = &word;
+
+    printf("%s\n", word);
+    printf("%s\n", *ptr);
+    printf("%c\n", **ptr);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+POINTER
+POINTER
+P</div>
+</div>
+
+<p>
+    The levels of indirection are important:
+</p>
+
+<div class="concept-grid">
+    <div class="concept">
+        <b><code>word</code></b>
+        <p>A pointer to the first character of the string literal.</p>
+    </div>
+    <div class="concept">
+        <b><code>&amp;word</code></b>
+        <p>The address of the pointer variable itself.</p>
+    </div>
+    <div class="concept">
+        <b><code>*ptr</code></b>
+        <p>The pointer value stored in word.</p>
+    </div>
+    <div class="concept">
+        <b><code>**ptr</code></b>
+        <p>The character reached by following both pointer levels.</p>
+    </div>
+</div>
+
+<div class="note">
+    <strong>Do not confuse:</strong> <code>char *p</code> points to a character, while <code>char **p</code> points to a character pointer. Each <code>*</code> represents another level of indirection in the declaration.
+</div>
+</section>
+
+<section id="string-functions">
+<span class="section-number">10 / STANDARD LIBRARY</span>
+<h2>Standard String Functions</h2>
+
+<p>
+    C provides commonly used string functions through the <code>&lt;string.h&gt;</code> header. These functions operate on null-terminated character sequences.
+</p>
+
+<div class="topic-list">
+    <div class="topic-item">
+        <span class="dot"></span>
+        <p><strong><code>strlen()</code></strong> — returns the number of characters before the null terminator.</p>
+    </div>
+    <div class="topic-item">
+        <span class="dot"></span>
+        <p><strong><code>strcpy()</code></strong> — copies a source string, including its terminator, into a destination array.</p>
+    </div>
+    <div class="topic-item">
+        <span class="dot"></span>
+        <p><strong><code>strcat()</code></strong> — appends one string to another destination string.</p>
+    </div>
+    <div class="topic-item">
+        <span class="dot"></span>
+        <p><strong><code>strcmp()</code></strong> — compares two strings lexicographically.</p>
+    </div>
+</div>
+
+<div class="code-card">
+<div class="code-head">
+<span>Using string.h</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void)
+{
+    char first[20] = "Hello";
+    char second[] = " C";
+
+    printf("Length: %zu\n", strlen(first));
+
+    strcat(first, second);
+
+    printf("Combined: %s\n", first);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Length: 5
+Combined: Hello C</div>
+</div>
+
+<div class="note">
+    <strong>Memory safety:</strong> The destination array must have enough space for the final string and its null terminator. Functions such as <code>strcpy()</code> and <code>strcat()</code> do not automatically expand the destination array.
+</div>
+
+<h3>How does strlen() work conceptually?</h3>
+
+<p>
+    A typical implementation examines successive characters until it encounters <code>'\0'</code>, counting the characters it passes. The C standard specifies the result, not the exact internal implementation used by every compiler or library.
+</p>
+
+</section>
+
+<section id="command-line">
+<span class="section-number">11 / PROGRAM INPUT</span>
+<h2>Strings in Command-Line Arguments</h2>
+
+<p>
+    A C program can receive text from the environment that starts it. The standard <code>main</code> form with arguments is:
+</p>
+
+<div class="code-card">
+<div class="code-head">
+<span>argc and argv</span>
+<button class="copy-btn">Copy code</button>
+</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(int argc, char *argv[])
+{
+    printf("Argument count: %d\n", argc);
+
+    for (int i = 0; i &lt; argc; i++)
+    {
+        printf("%s\n", argv[i]);
+    }
+
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+    <code>argc</code> contains the number of command-line arguments. <code>argv</code> provides access to the argument strings through an array of character pointers. The first entry conventionally represents the program name.
+</p>
+
+<div class="note">
+    <strong>Declaration detail:</strong> In a function parameter, <code>char *argv[]</code> is adjusted to a pointer type. It is commonly treated as <code>char **argv</code> when discussing the parameter.
+</div>
+</section>
+
+<section id="hardware">
+<span class="section-number">12 / UNDER THE HOOD</span>
+<h2>How Pointers and Strings Work in Hardware</h2>
+
+<p>
+    C provides an abstract model of objects, arrays, and pointers. A compiler translates that model into machine instructions for the target architecture. Understanding the typical hardware connection makes pointer operations easier to reason about.
+</p>
+
+<h3>1. Character storage</h3>
+<p>
+    A character array contains consecutive elements. On common systems, each C <code>char</code> occupies one byte. A string such as <code>"CAT"</code> therefore requires four array elements, including the null terminator.
+</p>
+
+<h3>2. Pointer storage</h3>
+<p>
+    A pointer is an object that holds a pointer value. Its size and representation depend on the implementation. It is not necessarily the same size as an integer or character.
+</p>
+
+<h3>3. Dereferencing</h3>
+<p>
+    When a program evaluates <code>*p</code>, it accesses the object pointed to by <code>p</code>. A typical processor performs a memory read for an expression that reads the character, or a memory write when the expression assigns a new character.
+</p>
+
+<h3>4. Pointer increment</h3>
+<p>
+    When a pointer to a character is incremented, it advances to the next character element. The compiler translates this into suitable address calculation and pointer operations for the target machine.
+</p>
+
+<h3>5. Null termination</h3>
+<p>
+    The null terminator is a character value used by string-processing code to detect the end of a sequence. It is not a special hardware boundary or a separate memory device.
+</p>
+
+<div class="note">
+    <strong>Key distinction:</strong> The C language defines how pointers and strings behave. The compiler and processor determine how those operations are implemented. Do not assume that every C pointer maps directly to a physical RAM address.
+</div>
+</section>
+
+<section id="mistakes">
+<span class="section-number">13 / DEBUGGING</span>
+<h2>Common Mistakes to Avoid</h2>
+
+<details>
+<summary>1. Forgetting the null terminator</summary>
+<p>A character array used as a string must contain a terminating <code>'\0'</code>. Without it, string functions may continue reading beyond the array.</p>
+</details>
+
+<details>
+<summary>2. Modifying a string literal</summary>
+<p>String literals must not be modified. Use a writable character array when the program needs to change characters.</p>
+</details>
+
+<details>
+<summary>3. Accessing beyond the array</summary>
+<p>Pointer arithmetic is only valid within an array object and its one-past position. Dereferencing outside the valid elements causes undefined behavior.</p>
+</details>
+
+<details>
+<summary>4. Confusing a character with a string</summary>
+<p><code>'A'</code> is a character constant. <code>"A"</code> is a string literal containing the character A and a terminating null character.</p>
+</details>
+
+<details>
+<summary>5. Using an undersized destination array</summary>
+<p>Copying or appending text beyond the capacity of a destination array can cause undefined behavior. Check the available capacity before writing.</p>
+</details>
+
+<details>
+<summary>6. Confusing pointer and array declarations</summary>
+<p>An array owns its elements, while a pointer is a separate object that stores a pointer value. They may be used similarly in expressions, but they are not interchangeable objects.</p>
+</details>
+</section>
+
+<section id="quiz">
+<span class="section-number">14 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+
+<div class="quiz" data-answer="1" data-explanation="The null terminator marks the end of a C string. It is included in the storage but not counted as a visible string character.">
+    <div class="quiz-question">1. What marks the end of a C string?</div>
+    <button class="quiz-option">A. A space character</button>
+    <button class="quiz-option">B. The null character '\0'</button>
+    <button class="quiz-option">C. A newline character</button>
+    <button class="quiz-option">D. The last alphabet character</button>
+    <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz" data-answer="2" data-explanation="For a pointer to a character array, *(p + 2) accesses the character two elements after p points.">
+    <div class="quiz-question">2. If p points to the first character, which expression accesses the third character?</div>
+    <button class="quiz-option">A. *p</button>
+    <button class="quiz-option">B. *(p + 1)</button>
+    <button class="quiz-option">C. *(p + 2)</button>
+    <button class="quiz-option">D. p[0]</button>
+    <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz" data-answer="0" data-explanation="A character array contains its own modifiable elements. A pointer initialized with a string literal must not be used to modify that literal.">
+    <div class="quiz-question">3. Which declaration creates a modifiable character array initialized with "Hello"?</div>
+    <button class="quiz-option">A. char text[] = "Hello";</button>
+    <button class="quiz-option">B. const char *text = "Hello";</button>
+    <button class="quiz-option">C. char *text = "Hello";</button>
+    <button class="quiz-option">D. const char text = "Hello";</button>
+    <div class="quiz-feedback"></div>
+</div>
+
+<div class="quiz" data-answer="1" data-explanation="A char ** parameter is a pointer to a character pointer. It provides another level of indirection.">
+    <div class="quiz-question">4. What does char ** represent?</div>
+    <button class="quiz-option">A. A character array</button>
+    <button class="quiz-option">B. A pointer to a character pointer</button>
+    <button class="quiz-option">C. A single character</button>
+    <button class="quiz-option">D. A string literal</button>
+    <div class="quiz-feedback"></div>
+</div>
+
+</section>
+
+<div class="closing">
+    <h2>What you should remember</h2>
+    <p>
+        Strings in C are null-terminated character sequences. Pointers provide a way to access and traverse those sequences, while character arrays provide storage for modifiable strings. Understanding the difference between arrays, pointers, and string literals is essential for writing correct C programs.
+    </p>
+</div>
+
+<div class="next-topic">
+    <a href="pointers-and-arrays.html" target="topicFrame">← Previous: Pointers and Arrays</a>
+    <a href="pointer-to-pointer.html" target="topicFrame">Next: Pointer to Pointer →</a>
+</div>
+
+</article>
+</main>
+
+<script>
+/* Reading progress */
+const progressBar = document.getElementById("progressBar");
+
+function updateProgress() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollable > 0
+        ? (window.scrollY / scrollable) * 100
+        : 0;
+
+    progressBar.style.width = progress + "%";
+}
+
+window.addEventListener("scroll", updateProgress, { passive: true });
+window.addEventListener("resize", updateProgress);
+updateProgress();
+
+/* Copy code buttons */
+document.querySelectorAll(".copy-btn").forEach(button => {
+    button.addEventListener("click", async () => {
+        const code = button.closest(".code-card").querySelector("code").innerText;
+
+        try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = "Copied!";
+            setTimeout(() => button.textContent = "Copy code", 1400);
+        } catch {
+            button.textContent = "Copy unavailable";
+            setTimeout(() => button.textContent = "Copy code", 1400);
+        }
+    });
+});
+
+/* String memory explorer */
+const memoryCells = [...document.querySelectorAll("#stringMemory .memory-cell")];
+const memoryInfo = document.getElementById("memoryInfo");
+let memoryIndex = 0;
+
+function updateMemory() {
+    memoryCells.forEach((cell, index) => {
+        cell.classList.toggle("active", index === memoryIndex);
+    });
+
+    if (memoryIndex === 4) {
+        memoryInfo.textContent =
+            "Index 4 contains '\\0'. This null character marks the end of the string.";
+    } else {
+        const char = ["C", "O", "D", "E"][memoryIndex];
+        memoryInfo.textContent =
+            `Index ${memoryIndex} contains '${char}'. This is character ${memoryIndex + 1} of the string.`;
+    }
+
+    document.getElementById("memoryPrev").disabled = memoryIndex === 0;
+    document.getElementById("memoryNext").disabled = memoryIndex === 4;
+}
+
+document.getElementById("memoryNext").addEventListener("click", () => {
+    if (memoryIndex < 4) {
+        memoryIndex++;
+        updateMemory();
+    }
+});
+
+document.getElementById("memoryPrev").addEventListener("click", () => {
+    if (memoryIndex > 0) {
+        memoryIndex--;
+        updateMemory();
+    }
+});
+
+document.getElementById("memoryReset").addEventListener("click", () => {
+    memoryIndex = 0;
+    updateMemory();
+});
+
+updateMemory();
+
+/* Pointer traversal simulator */
+const traverseCells = [...document.querySelectorAll("#traverseMemory .memory-cell")];
+const traverseInfo = document.getElementById("traverseInfo");
+let traverseIndex = 0;
+
+function updateTraversal() {
+    traverseCells.forEach((cell, index) => {
+        cell.classList.toggle("active", index === traverseIndex);
+    });
+
+    if (traverseIndex < 3) {
+        const chars = ["C", "A", "T"];
+        traverseInfo.textContent =
+            `Pointer is at index ${traverseIndex}. The current character is ${chars[traverseIndex]}.`;
+    } else {
+        traverseInfo.textContent =
+            "Pointer reached index 3: '\\0'. The string traversal is complete.";
+    }
+
+    document.getElementById("traverseNext").disabled = traverseIndex === 3;
+}
+
+document.getElementById("traverseNext").addEventListener("click", () => {
+    if (traverseIndex < 3) {
+        traverseIndex++;
+        updateTraversal();
+    }
+});
+
+document.getElementById("traverseReset").addEventListener("click", () => {
+    traverseIndex = 0;
+    updateTraversal();
+});
+
+updateTraversal();
+
+/* Interactive quizzes */
+document.querySelectorAll(".quiz").forEach(quiz => {
+    const correctIndex = Number(quiz.dataset.answer);
+    const explanation = quiz.dataset.explanation;
+    const options = [...quiz.querySelectorAll(".quiz-option")];
+    const feedback = quiz.querySelector(".quiz-feedback");
+    let answered = false;
+
+    options.forEach((option, index) => {
+        option.addEventListener("click", () => {
+            if (answered) return;
+
+            answered = true;
+
+            if (index === correctIndex) {
+                option.classList.add("correct");
+                feedback.textContent = "Correct! " + explanation;
+            } else {
+                option.classList.add("wrong");
+                options[correctIndex].classList.add("correct");
+                feedback.textContent = "Not quite. " + explanation;
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>

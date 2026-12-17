@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Memory Layout | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,rgba(57,152,255,.11),transparent 34%),radial-gradient(ellipse at 5% 85%,rgba(57,152,255,.06),transparent 32%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,rgba(57,152,255,.025) 50%,transparent 50.2%),linear-gradient(transparent 49.8%,rgba(57,152,255,.025) 50%,transparent 50.2%);background-size:72px 72px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080b12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff);box-shadow:0 0 12px rgba(57,152,255,.5)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}
+h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}
+strong{color:var(--text)}
+.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}
+.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}
+section{margin:42px 0;scroll-margin-top:25px}
+.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}
+.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}
+.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}
+.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}
+.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}
+.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}
+.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.cell{flex:1;min-width:120px;padding:12px 8px;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c;text-align:center}
+.cell.active{background:#3998ff30;border-color:var(--blue-light)}
+.cell b{display:block;color:var(--text);font:14px Consolas}
+.cell small{color:var(--muted);font-size:10px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}
+summary{cursor:pointer;color:#dceaff;font-weight:650}
+details p{font-size:13px}
+.quiz-question{font-weight:650;margin-bottom:12px}
+.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}
+.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}
+.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}
+.closing h2{font-size:20px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Memory Management</div>
+<h1>Memory Layout</h1>
+<p class="intro">A running C program uses memory for instructions, global data, local objects, dynamically allocated storage, and other runtime information. Understanding common memory-layout regions helps explain pointers, object lifetime, function calls, and program execution.</p>
+<div class="meta"><span>Program memory</span><span>Data sections</span><span>Code region</span><span>Virtual memory</span></div>
+<hr>
+
+<section>
+<span class="number">01 / OVERVIEW</span>
+<h2>What Is Program Memory Layout?</h2>
+<p>Memory layout describes how a program's address space is organised by its operating system, executable format, compiler, runtime, and memory allocator.</p>
+<p>Many traditional diagrams divide a process into regions commonly called text, data, BSS, heap, and stack. These names are useful for learning, but they are not a fixed layout guaranteed by the C language.</p>
+<div class="grid">
+<div class="tile"><b>Code / text</b><p>Commonly contains executable machine instructions.</p></div>
+<div class="tile"><b>Initialized data</b><p>Commonly stores global and static objects with explicit nonzero initializers.</p></div>
+<div class="tile"><b>BSS</b><p>Commonly represents zero-initialized or uninitialized static-storage data.</p></div>
+<div class="tile"><b>Heap and stack</b><p>Commonly associated with dynamic allocation and function-call storage.</p></div>
+</div>
+<div class="note"><strong>Important:</strong> These regions are implementation and operating-system concepts. C defines object lifetime and storage duration, not a universal process-memory diagram.</div>
+</section>
+
+<section>
+<span class="number">02 / CODE REGION</span>
+<h2>Text or Code Segment</h2>
+<p>The text segment commonly contains the machine instructions generated from a program's functions. The processor fetches and executes these instructions when the program runs.</p>
+<p>For example, a function such as <code>main()</code> is translated into machine instructions by the compiler. The executable format and operating system determine how those instructions are mapped into the process address space.</p>
+<div class="code-card">
+<div class="code-head"><span>code_region.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+void greet(void)
+{
+    puts("Hello from a function.");
+}
+
+int main(void)
+{
+    greet();
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Hello from a function.</div>
+</div>
+<p>The function definitions describe executable behaviour. Their machine instructions are commonly placed in executable sections of the program image.</p>
+</section>
+
+<section>
+<span class="number">03 / DATA AND BSS</span>
+<h2>Initialized and Zero-Initialized Data</h2>
+<p>Objects with static storage duration exist throughout program execution. Toolchains commonly organise these objects into different executable sections depending on their initialization.</p>
+<p>A file-scope variable initialized with a nonzero value may be placed in an initialized-data section. A static-storage object without an explicit initializer is guaranteed to be zero-initialized and may be represented in a BSS-like section.</p>
+<div class="code-card">
+<div class="code-head"><span>static_data.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int total = 100;
+int counter;
+
+static int saved_value = 25;
+static int empty_value;
+
+int main(void)
+{
+    printf("%d\n", total);
+    printf("%d\n", counter);
+    printf("%d\n", saved_value);
+    printf("%d\n", empty_value);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+100
+0
+25
+0</div>
+</div>
+<p>The C language guarantees the initial values shown. The exact section names used by the compiler and linker are platform-dependent.</p>
+</section>
+
+<section>
+<span class="number">04 / HEAP</span>
+<h2>Dynamic Allocation Region</h2>
+<p>The heap is a common name for memory managed by a dynamic allocator. A program can request storage at runtime using <code>malloc()</code>, <code>calloc()</code>, or <code>realloc()</code>.</p>
+<p>The allocator may maintain free lists, size classes, metadata, or other internal structures. It may reuse released blocks or request more memory from the operating system. These implementation details vary.</p>
+<div class="code-card">
+<div class="code-head"><span>heap_region.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    int *value = malloc(sizeof *value);
+
+    if (value == NULL) {
+        return 1;
+    }
+
+    *value = 75;
+    printf("Allocated value: %d\n", *value);
+
+    free(value);
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Allocated value: 75</div>
+</div>
+<p>The allocated object remains alive until the program releases its storage. Its lifetime is not automatically tied to the function that requested it.</p>
+</section>
+
+<section>
+<span class="number">05 / STACK</span>
+<h2>Function-Call Storage</h2>
+<p>Many implementations use a stack to manage function-call information. A function call may involve parameters, return information, saved registers, and local data.</p>
+<p>The compiler and calling convention determine how these values are handled. Some local variables may be stored in registers or removed during optimisation if their storage is not needed.</p>
+<div class="code-card">
+<div class="code-head"><span>stack_example.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int calculate(int number)
+{
+    int result = number * 2;
+    return result;
+}
+
+int main(void)
+{
+    int answer = calculate(15);
+    printf("%d\n", answer);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+30</div>
+</div>
+<p>The parameter and local object have automatic storage duration. Their lifetimes are associated with execution of the function block.</p>
+</section>
+
+<section>
+<span class="number">06 / VISUAL MODEL</span>
+<h2>Explore a Traditional Memory Diagram</h2>
+<p>This diagram illustrates common conceptual regions. It is not a promise about the exact addresses or direction of growth on a particular machine.</p>
+<div class="visual">
+<div class="visual-title">Simplified process address-space model</div>
+<div id="regions">
+<div class="cell" data-region="code"><small>Executable region</small><b>Code / Text</b></div>
+<div class="cell" data-region="data"><small>Static storage</small><b>Data / BSS</b></div>
+<div class="cell active" data-region="heap"><small>Dynamic allocation</small><b>Heap</b></div>
+<div class="cell" data-region="stack"><small>Function calls</small><b>Stack</b></div>
+</div>
+<p class="feedback" id="regionInfo">The heap is commonly associated with dynamic allocation functions such as malloc().</p>
+<div class="controls">
+<button class="control-btn" data-show="code">Code</button>
+<button class="control-btn" data-show="data">Data</button>
+<button class="control-btn" data-show="heap">Heap</button>
+<button class="control-btn" data-show="stack">Stack</button>
+</div>
+</div>
+</section>
+
+<section>
+<span class="number">07 / VIRTUAL MEMORY</span>
+<h2>Virtual Addresses and Physical RAM</h2>
+<p>Modern operating systems commonly give each process its own virtual address space. A program uses virtual addresses, while hardware and the operating system coordinate their mapping to physical memory.</p>
+<p>This arrangement supports memory protection and allows processes to operate without directly managing the physical RAM layout. A virtual address is therefore not necessarily a direct physical RAM address.</p>
+<div class="grid">
+<div class="tile"><b>Virtual address</b><p>An address used by the running process.</p></div>
+<div class="tile"><b>Physical address</b><p>An address identifying a location in physical memory.</p></div>
+<div class="tile"><b>MMU</b><p>Memory-management hardware commonly translates virtual addresses.</p></div>
+<div class="tile"><b>Page tables</b><p>Operating-system-managed structures help define address mappings and permissions.</p></div>
+</div>
+<div class="note"><strong>Hardware connection:</strong> The CPU executes instructions using addresses generated by the program. Memory-management hardware participates in translating those addresses and enforcing access permissions.</div>
+</section>
+
+<section>
+<span class="number">08 / COMMON MISTAKES</span>
+<h2>Errors to Avoid</h2>
+<details><summary>Assuming every system has the same memory layout</summary><p>Executable formats, operating systems, processor architectures, and runtime environments differ. A traditional diagram is a learning model, not a universal map.</p></details>
+<details><summary>Thinking the heap and stack are C language keywords</summary><p>They are common implementation terms. C defines storage durations and allocation functions rather than requiring physical regions with those names.</p></details>
+<details><summary>Assuming virtual addresses are physical addresses</summary><p>Modern systems commonly use virtual memory. Address translation and protection are managed by the operating system and hardware.</p></details>
+<details><summary>Thinking all global variables have the same executable representation</summary><p>Static-storage objects can have different initializers. Toolchains may organise initialized and zero-initialized objects into different sections.</p></details>
+</section>
+
+<section>
+<span class="number">09 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="2" data-explanation="The text or code region commonly contains executable machine instructions.">
+<p class="quiz-question">Which region commonly contains the program's machine instructions?</p>
+<button class="quiz-option">A. Heap</button>
+<button class="quiz-option">B. BSS</button>
+<button class="quiz-option">C. Text segment</button>
+<button class="quiz-option">D. Dynamic allocation table</button>
+<p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="1" data-explanation="Virtual memory gives a process its own address space and allows addresses to be translated to physical memory.">
+<p class="quiz-question">What is the purpose of virtual memory?</p>
+<button class="quiz-option">A. To make every pointer a physical RAM address</button>
+<button class="quiz-option">B. To provide a process address space with address translation and protection</button>
+<button class="quiz-option">C. To eliminate the need for RAM</button>
+<button class="quiz-option">D. To automatically free every allocated object</button>
+<p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing">
+<h2>What You Should Remember</h2>
+<p>A traditional program-memory diagram includes code, initialized data, zero-initialized data, heap, and stack regions. These are common implementation concepts. The C language itself defines object lifetime and storage duration, while the operating system, compiler, runtime, and hardware determine the actual memory organisation.</p>
+</div>
+
+<div class="next-topic">
+<a href="dynamic-memory-allocation.html" target="topicFrame">← Previous: Dynamic Memory Allocation</a>
+<a href="memory-alignment.html" target="topicFrame">Next: Memory Alignment →</a>
+</div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");
+function update(){let max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"}
+addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+
+document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}
+catch{b.textContent="Unavailable";setTimeout(()=>b.textContent="Copy code",1300)}
+}));
+
+const descriptions={
+code:"The code or text region commonly contains executable machine instructions generated by the compiler.",
+data:"Initialized data and BSS-like regions commonly contain objects with static storage duration.",
+heap:"The heap is commonly associated with dynamically allocated storage managed through allocation functions.",
+stack:"The stack is commonly used by implementations to manage function calls and associated automatic data."
+};
+document.querySelectorAll("[data-show]").forEach(button=>button.onclick=()=>{
+document.querySelectorAll("#regions .cell").forEach(cell=>cell.classList.toggle("active",cell.dataset.region===button.dataset.show));
+document.getElementById("regionInfo").textContent=descriptions[button.dataset.show];
+});
+
+document.querySelectorAll(".quiz").forEach(q=>{
+let done=false;
+q.querySelectorAll(".quiz-option").forEach((b,i)=>b.onclick=()=>{
+if(done)return;
+done=true;
+const good=i===Number(q.dataset.answer);
+b.classList.add(good?"correct":"wrong");
+if(!good)q.querySelectorAll(".quiz-option")[Number(q.dataset.answer)].classList.add("correct");
+q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation;
+});
+});
+</script>
+</body>
+</html>

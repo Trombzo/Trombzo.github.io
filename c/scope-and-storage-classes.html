@@ -1,0 +1,1196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Learn C variable scope, lifetime, linkage and storage classes including auto, register, static and extern.">
+<title>Scope and Storage Classes | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --panel: #0d1625;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+    --green: #62d6a0;
+    --orange: #ffbd72;
+    --red: #ff8585;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #0b1423; }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(#3998ff, #385879);
+    border-radius: 10px;
+}
+
+/* Layered memory-map background */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 20% 20%, rgba(57,152,255,.14), transparent 28%),
+        radial-gradient(ellipse at 85% 75%, rgba(45,105,180,.12), transparent 32%),
+        linear-gradient(145deg, #080b12, #0b1422 50%, #080b12);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .25;
+    background:
+        linear-gradient(90deg, transparent 49.8%, rgba(90,160,255,.12) 50%, transparent 50.2%),
+        linear-gradient(0deg, transparent 49.8%, rgba(90,160,255,.12) 50%, transparent 50.2%);
+    background-size: 54px 54px;
+    mask-image: radial-gradient(ellipse at center, black, transparent 80%);
+}
+
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 100;
+    background: rgba(255,255,255,.04);
+}
+
+#readingProgress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+}
+
+main { width: 100%; padding: 1px 22px; }
+
+article {
+    width: 100%;
+    max-width: 800px;
+    margin: auto;
+    padding: 76px 0 90px;
+}
+
+.chapter-label {
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+}
+
+h1 {
+    font-size: clamp(36px, 7vw, 58px);
+    letter-spacing: -2.5px;
+    line-height: 1.1;
+    margin-bottom: 19px;
+    background: linear-gradient(110deg, #fff 15%, #8fc5ff 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.intro {
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.85;
+    max-width: 700px;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.meta span {
+    color: #a9cfff;
+    background: rgba(57,152,255,.09);
+    border: 1px solid rgba(57,152,255,.18);
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 35px 0;
+}
+
+section {
+    margin: 39px 0;
+    scroll-margin-top: 30px;
+}
+
+h2 {
+    font-size: 25px;
+    letter-spacing: -.6px;
+    margin-bottom: 16px;
+}
+
+h3 {
+    font-size: 17px;
+    margin: 23px 0 10px;
+    color: #c9e2ff;
+}
+
+p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 12px 0;
+}
+
+strong { color: var(--text); }
+
+ul, ol {
+    margin: 14px 0 14px 22px;
+    color: var(--muted);
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+li { padding-left: 4px; margin: 5px 0; }
+
+.code-box {
+    margin: 17px 0;
+    border: 1px solid var(--border);
+    background: #070d17;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.code-title {
+    padding: 11px 15px;
+    color: #9fcaff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: rgba(57,152,255,.07);
+    border-bottom: 1px solid var(--border);
+}
+
+pre {
+    padding: 19px;
+    overflow-x: auto;
+    color: #d6e7fa;
+    font: 13px/1.9 "SFMono-Regular", Consolas, monospace;
+    white-space: pre;
+}
+
+.note {
+    border-left: 3px solid var(--blue);
+    padding: 15px 17px;
+    margin: 19px 0;
+    background: rgba(57,152,255,.065);
+    border-radius: 0 9px 9px 0;
+}
+
+.note p { margin: 0; font-size: 14px; }
+
+.warning {
+    border-left-color: var(--orange);
+    background: rgba(255,189,114,.06);
+}
+
+.hardware {
+    border: 1px solid rgba(57,152,255,.2);
+    background: linear-gradient(135deg, rgba(18,43,72,.7), rgba(10,18,30,.8));
+    padding: 19px;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+.hardware h3 {
+    margin-top: 0;
+    color: var(--blue-light);
+}
+
+.hardware p { font-size: 14px; }
+
+.flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 20px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(7,13,23,.75);
+    margin: 18px 0;
+}
+
+.flow-node {
+    padding: 12px 14px;
+    text-align: center;
+    border: 1px solid rgba(57,152,255,.3);
+    background: rgba(57,152,255,.1);
+    color: #c5e1ff;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.flow-arrow { color: var(--blue-light); font-size: 19px; }
+
+.interactive {
+    border: 1px solid var(--border);
+    background: rgba(13,22,37,.85);
+    border-radius: 13px;
+    padding: 19px;
+    margin: 22px 0;
+}
+
+.interactive h3 { margin-top: 0; }
+
+button {
+    background: linear-gradient(120deg, #287fdc, #3998ff);
+    border: 0;
+    color: white;
+    border-radius: 7px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 750;
+    margin: 5px 5px 5px 0;
+}
+
+button.secondary {
+    background: #17263a;
+    border: 1px solid var(--border);
+    color: #c8ddf5;
+}
+
+button:hover { filter: brightness(1.15); }
+
+.output {
+    background: #070d17;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-height: 55px;
+    padding: 13px;
+    color: var(--green);
+    font: 13px/1.8 Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-top: 12px;
+}
+
+.memory-map {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.memory-cell {
+    padding: 15px;
+    border: 1px solid var(--border);
+    background: rgba(8,15,26,.85);
+    border-radius: 9px;
+}
+
+.memory-cell strong {
+    display: block;
+    color: var(--blue-light);
+    margin-bottom: 5px;
+    font-size: 13px;
+}
+
+.memory-cell span {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 570px;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+}
+
+th {
+    color: #bcdcff;
+    background: rgba(57,152,255,.08);
+}
+
+tr:last-child td { border-bottom: 0; }
+
+.closing {
+    border: 1px solid rgba(57,152,255,.2);
+    border-radius: 13px;
+    padding: 23px;
+    background: linear-gradient(130deg, rgba(57,152,255,.12), rgba(10,18,30,.65));
+    margin-top: 45px;
+}
+
+.closing h2 { font-size: 22px; }
+
+.next-topic {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 35px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.next-topic a {
+    color: var(--blue-light);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.next-topic a:hover { color: white; }
+
+@media(max-width:600px) {
+    article { padding-top: 55px; }
+    h1 { letter-spacing: -1.6px; }
+    .intro { font-size: 15px; }
+    h2 { font-size: 22px; }
+    pre { font-size: 12px; padding: 14px; }
+    main { padding: 1px 16px; }
+    .memory-map { grid-template-columns: 1fr; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="progress-track"><div id="readingProgress"></div></div>
+
+<main>
+<article>
+
+<div class="chapter-label">Variables, visibility and lifetime</div>
+<h1>Scope and Storage Classes.</h1>
+
+<p class="intro">
+A variable has more than a name and a data type. C also defines where that name can be used, how long the associated object exists, and how it can be accessed from other parts of a program. These ideas are described through scope, storage duration and linkage.
+</p>
+
+<div class="meta">
+    <span>Intermediate C</span>
+    <span>Memory concepts</span>
+    <span>Program organisation</span>
+</div>
+
+<div class="divider"></div>
+
+<section>
+<h2>1. Why do scope and storage matter?</h2>
+
+<p>
+Imagine a program with hundreds of variables and many functions. If every variable could be accessed everywhere, it would become difficult to understand which function owns a value and which part of the program is allowed to change it.
+</p>
+
+<p>
+C provides rules that control how identifiers are visible and how objects exist during program execution.
+</p>
+
+<div class="note">
+<p><strong>Remember these three questions:</strong> Where can I use this name? How long does its object exist? Can another part of the program refer to it through linkage?</p>
+</div>
+
+<h3>Three related concepts</h3>
+<div class="memory-map">
+    <div class="memory-cell">
+        <strong>Scope</strong>
+        <span>Where an identifier can be used in source code.</span>
+    </div>
+    <div class="memory-cell">
+        <strong>Storage duration</strong>
+        <span>How long an object exists during program execution.</span>
+    </div>
+    <div class="memory-cell">
+        <strong>Linkage</strong>
+        <span>Whether declarations in different scopes or files can refer to the same entity.</span>
+    </div>
+    <div class="memory-cell">
+        <strong>Storage-class specifier</strong>
+        <span>A declaration feature that affects properties such as storage duration or linkage.</span>
+    </div>
+</div>
+</section>
+
+<section>
+<h2>2. What is scope?</h2>
+
+<p>
+Scope is the region of a program in which an identifier can be used. An identifier may be a variable name, function name, structure tag or another declared name.
+</p>
+
+<p>
+A name declared inside a function block is generally not available outside that block. A name declared at file level has a different visibility region.
+</p>
+
+<h3>Block scope</h3>
+
+<p>
+A block is a section of code enclosed by braces. Variables declared inside a block generally have block scope.
+</p>
+
+<div class="code-box">
+<div class="code-title">Block scope example</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int outside = 10;
+
+    {
+        int inside = 20;
+
+        printf("%d\n", inside);
+        printf("%d\n", outside);
+    }
+
+    printf("%d\n", outside);
+
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+The variable `inside` is declared in the inner block. It can be used there, but not after that block ends. The variable `outside` is declared in the outer block, so it remains usable throughout that block, including inside the nested block.
+</p>
+
+<div class="note warning">
+<p>Trying to use `inside` after the inner closing brace causes a constraint violation because its identifier is no longer in scope. A conforming compiler must issue a diagnostic.</p>
+</div>
+
+<h3>File scope</h3>
+
+<p>
+An identifier declared outside all functions has file scope. Its visibility begins at its declaration and continues to the end of that source file, subject to declaration rules.
+</p>
+
+<div class="code-box">
+<div class="code-title">File scope example</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int total = 100;
+
+void show_total(void)
+{
+    printf("%d\n", total);
+}
+
+int main(void)
+{
+    show_total();
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+`total` is declared outside the functions. Both `show_total` and `main` can refer to it because its declaration has file scope.
+</p>
+
+<h3>Function prototype scope</h3>
+
+<p>
+Names used as parameter names in a function prototype have function prototype scope. They are useful for documenting the parameter, but the name does not become a variable that can be used elsewhere.
+</p>
+
+<div class="code-box">
+<div class="code-title">Prototype scope</div>
+<pre><code>int add(int first, int second);
+
+int main(void)
+{
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+The names `first` and `second` describe the parameters in the declaration. They are not available as variables inside `main`.
+</p>
+
+<h3>Function scope</h3>
+
+<p>
+In C, function scope is a special scope category that applies to labels. A label used with `goto` can be referenced from anywhere within the same function, even if it appears inside a different nested block.
+</p>
+</section>
+
+<section>
+<h2>3. Shadowing: same name, different scope</h2>
+
+<p>
+A declaration in an inner block can hide a declaration with the same name in an outer block. This is called <strong>shadowing</strong>.
+</p>
+
+<div class="code-box">
+<div class="code-title">Variable shadowing</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int value = 10;
+
+    {
+        int value = 50;
+        printf("Inner: %d\n", value);
+    }
+
+    printf("Outer: %d\n", value);
+
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+The inner `value` is a separate object from the outer `value`. Inside the nested block, the inner declaration hides the outer name. After the nested block ends, the outer name becomes visible again.
+</p>
+
+<div class="interactive">
+<h3>Explore shadowing</h3>
+<p>Step through the declarations and observe which value the name `value` refers to.</p>
+<button id="shadowNext">Next step</button>
+<button id="shadowReset" class="secondary">Reset</button>
+<div id="shadowOutput" class="output">The outer variable is declared with value 10.</div>
+</div>
+</section>
+
+<section>
+<h2>4. What are storage classes?</h2>
+
+<p>
+Storage-class specifiers are keywords used in declarations to influence properties of identifiers and objects. Common examples include `auto`, `register`, `static` and `extern`.
+</p>
+
+<p>
+They are not all interchangeable, and they do not simply mean "put this variable in a particular memory location." The compiler and implementation decide how objects are represented while following the language's observable behaviour rules.
+</p>
+
+<div class="note">
+<p><strong>Important distinction:</strong> Scope is about where a name is visible. Storage duration is about how long an object exists. A storage-class specifier can affect one or more properties, but scope and duration are not the same thing.</p>
+</div>
+</section>
+
+<section>
+<h2>5. Automatic storage duration: `auto`</h2>
+
+<p>
+An ordinary local variable declared inside a block without `static`, `extern`, `_Thread_local` or `register` normally has automatic storage duration.
+</p>
+
+<p>
+Its lifetime is associated with entering and leaving the block in which it is declared. The keyword `auto` can explicitly specify this for a block-scope object, but it is rarely written because it is already the default.
+</p>
+
+<div class="code-box">
+<div class="code-title">Automatic variable</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    auto int number = 25;
+
+    printf("%d\n", number);
+
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+Here, `number` has automatic storage duration. It is associated with the execution of the block. When the block's execution ends, its lifetime ends.
+</p>
+
+<h3>Repeated function calls</h3>
+
+<div class="code-box">
+<div class="code-title">Fresh automatic object for each call</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+void counter(void)
+{
+    int count = 0;
+
+    count++;
+
+    printf("%d\n", count);
+}
+
+int main(void)
+{
+    counter();
+    counter();
+    counter();
+
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+Each call to `counter` creates a new automatic `count` object initialised to zero. Therefore, the output is 1 on each call.
+</p>
+</section>
+
+<section>
+<h2>6. Static storage duration: `static`</h2>
+
+<p>
+An object with static storage duration exists for the entire execution of the program. Its lifetime is not limited to one function call.
+</p>
+
+<p>
+A local variable declared with `static` keeps its value between calls. It is initialised once, and if no explicit initial value is supplied, it is initialised to zero.
+</p>
+
+<div class="code-box">
+<div class="code-title">Static local variable</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+void counter(void)
+{
+    static int count = 0;
+
+    count++;
+
+    printf("%d\n", count);
+}
+
+int main(void)
+{
+    counter();
+    counter();
+    counter();
+
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+Unlike the automatic example, the static object remains alive between calls. The output is 1, then 2, then 3.
+</p>
+
+<div class="interactive">
+<h3>Compare automatic and static behaviour</h3>
+<p>Press each button repeatedly to simulate calling the function.</p>
+<button id="autoCall">Call automatic counter</button>
+<button id="staticCall">Call static counter</button>
+<button id="counterReset" class="secondary">Reset demonstration</button>
+<div id="counterOutput" class="output">Automatic: not called yet
+Static: not called yet</div>
+</div>
+
+<h3>File-scope `static`</h3>
+
+<p>
+When `static` is used on a file-scope object or function, it gives the name internal linkage. This means the name is limited to that translation unit for linkage purposes.
+</p>
+
+<div class="code-box">
+<div class="code-title">Internal linkage example</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+static int internal_value = 40;
+
+static void display(void)
+{
+    printf("%d\n", internal_value);
+}
+
+int main(void)
+{
+    display();
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+The object and function are intended for use within this source file. Another source file cannot refer to those names through ordinary external linkage.
+</p>
+</section>
+
+<section>
+<h2>7. `extern`: referring to an external declaration</h2>
+
+<p>
+The `extern` keyword is commonly used to declare an object or function whose definition may be provided elsewhere. It is particularly useful when a program is split across multiple source files.
+</p>
+
+<p>
+Consider two separate source files.
+</p>
+
+<div class="code-box">
+<div class="code-title">file: data.c</div>
+<pre><code>int shared_value = 75;</code></pre>
+</div>
+
+<div class="code-box">
+<div class="code-title">file: main.c</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+extern int shared_value;
+
+int main(void)
+{
+    printf("%d\n", shared_value);
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+`data.c` contains the definition of `shared_value`. `main.c` contains an external declaration telling the compiler that the object is defined elsewhere.
+</p>
+
+<div class="hardware">
+<h3>What happens when multiple files are built?</h3>
+<p>
+Each source file is processed as a translation unit. The compiler produces object code, and the linker combines the required object files and resolves external symbol references.
+</p>
+<p>
+The declaration in `main.c` allows compilation to proceed with knowledge of the object's type. The linker later connects the reference to the definition provided by `data.c`.
+</p>
+</div>
+
+<div class="note warning">
+<p>
+`extern` does not automatically create a variable or allocate a new object. It declares an identifier. The program still needs an appropriate definition when one is required.
+</p>
+</div>
+</section>
+
+<section>
+<h2>8. `register`: a request concerning access speed</h2>
+
+<p>
+The `register` storage-class specifier historically suggested that a variable should be stored in a CPU register for faster access.
+</p>
+
+<div class="code-box">
+<div class="code-title">Register declaration</div>
+<pre><code>int calculate(void)
+{
+    register int index;
+
+    index = 10;
+
+    return index;
+}</code></pre>
+</div>
+
+<p>
+Modern compilers already perform register allocation and decide which values should be kept in registers. The `register` keyword does not guarantee that a variable will physically occupy a CPU register.
+</p>
+
+<p>
+In traditional C rules, you cannot apply the address-of operator (`&amp;`) to an object declared with `register`. This is an important language restriction to know.
+</p>
+
+<div class="note">
+<p>For modern C programming, write clear code and let the compiler optimise it. Do not depend on `register` to force a hardware register assignment.</p>
+</div>
+</section>
+
+<section>
+<h2>9. Comparing the common storage-class specifiers</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Specifier</th>
+<th>Typical use</th>
+<th>Important behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>auto</strong></td>
+<td>Block-scope local object</td>
+<td>Normally automatic storage duration</td>
+</tr>
+<tr>
+<td><strong>register</strong></td>
+<td>Block-scope object</td>
+<td>Does not guarantee a CPU register</td>
+</tr>
+<tr>
+<td><strong>static</strong></td>
+<td>Local or file-scope declaration</td>
+<td>Static duration for objects; file-scope use also gives internal linkage</td>
+</tr>
+<tr>
+<td><strong>extern</strong></td>
+<td>External declaration</td>
+<td>Often refers to a definition in another translation unit</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p>
+This table describes the common uses. The exact language rules depend on declaration context, and some combinations are restricted.
+</p>
+</section>
+
+<section>
+<h2>10. Scope, lifetime and linkage are different</h2>
+
+<p>
+These concepts are often confused because they are related. Consider a file-scope static variable:
+</p>
+
+<div class="code-box">
+<div class="code-title">One declaration, three properties</div>
+<pre><code>static int internal_count = 0;</code></pre>
+</div>
+
+<ul>
+<li><strong>Scope:</strong> File scope.</li>
+<li><strong>Storage duration:</strong> Static storage duration.</li>
+<li><strong>Linkage:</strong> Internal linkage.</li>
+</ul>
+
+<p>
+Now consider a normal local variable:
+</p>
+
+<div class="code-box">
+<div class="code-title">Local variable</div>
+<pre><code>void work(void)
+{
+    int temporary = 10;
+}</code></pre>
+</div>
+
+<ul>
+<li><strong>Scope:</strong> Block scope.</li>
+<li><strong>Storage duration:</strong> Automatic storage duration.</li>
+<li><strong>Linkage:</strong> No linkage.</li>
+</ul>
+
+<div class="note">
+<p>A name can be visible only inside one block while its object has static storage duration. That is exactly what happens with a static local variable.</p>
+</div>
+</section>
+
+<section>
+<h2>11. How does this map to computer hardware?</h2>
+
+<p>
+C defines the behaviour of programs, not a universal physical memory layout. Nevertheless, understanding a typical process memory model helps explain what happens when a program runs.
+</p>
+
+<div class="memory-map">
+    <div class="memory-cell">
+        <strong>Code / text region</strong>
+        <span>Contains executable machine instructions, subject to the operating system and executable format.</span>
+    </div>
+    <div class="memory-cell">
+        <strong>Static data regions</strong>
+        <span>Commonly hold objects with static storage duration, including initialised and zero-initialised data.</span>
+    </div>
+    <div class="memory-cell">
+        <strong>Stack</strong>
+        <span>Commonly supports function calls and automatic storage, though exact use is implementation-dependent.</span>
+    </div>
+    <div class="memory-cell">
+        <strong>Heap</strong>
+        <span>Commonly provides dynamically allocated memory requested through allocation functions.</span>
+    </div>
+</div>
+
+<h3>What does the CPU actually do?</h3>
+
+<p>
+The CPU does not understand the C keywords `static`, `extern` or `auto` as special runtime commands. These keywords influence the program's meaning during translation and linking. The compiler and linker turn that meaning into an executable arrangement of instructions and data.
+</p>
+
+<p>
+For example, a static object may be placed in a data section of the executable or in a zero-initialised section. A local variable may be kept in a register or placed in a stack frame. The implementation chooses a suitable representation while preserving the required C behaviour.
+</p>
+
+<div class="hardware">
+<h3>Example: a static local counter</h3>
+<p>
+A static local variable has a lifetime that lasts throughout program execution. Its value must persist between calls. A common implementation stores it in a static data region rather than creating a fresh stack object on every call.
+</p>
+<p>
+The CPU loads and stores the object's value using normal machine instructions. The keyword `static` itself does not run as an instruction.
+</p>
+</div>
+
+<div class="hardware">
+<h3>Example: an automatic local variable</h3>
+<p>
+An ordinary local variable may be represented in a register, in a stack frame, or not stored at all if the compiler can optimise it away. If it needs stack storage, the function's generated code may reserve space and use the stack pointer to access it.
+</p>
+</div>
+</section>
+
+<section>
+<h2>12. A practical example using different lifetimes</h2>
+
+<div class="code-box">
+<div class="code-title">Compare object lifetimes</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int global_value = 100;
+
+void show_values(void)
+{
+    int local_value = 10;
+    static int saved_value = 0;
+
+    saved_value++;
+
+    printf("Global: %d\n", global_value);
+    printf("Local: %d\n", local_value);
+    printf("Static local: %d\n", saved_value);
+}
+
+int main(void)
+{
+    show_values();
+    show_values();
+
+    return 0;
+}</code></pre>
+</div>
+
+<p>
+The global object exists throughout program execution. The automatic local object is created for each call. The static local object keeps its value across calls.
+</p>
+
+<p>
+The expected output is:
+</p>
+
+<div class="output">Global: 100
+Local: 10
+Static local: 1
+Global: 100
+Local: 10
+Static local: 2</div>
+</section>
+
+<section>
+<h2>13. Important points to remember</h2>
+
+<ul>
+<li>Scope determines where an identifier can be used.</li>
+<li>Storage duration determines how long an object exists.</li>
+<li>Linkage determines whether declarations can refer to the same entity.</li>
+<li>Block-scope local variables normally have automatic storage duration.</li>
+<li>A static local variable keeps its value between function calls.</li>
+<li>A file-scope `static` name has internal linkage.</li>
+<li>`extern` is commonly used to declare objects or functions defined elsewhere.</li>
+<li>`register` does not guarantee use of a hardware register.</li>
+<li>Uninitialised automatic variables do not automatically start at zero.</li>
+<li>Objects with static storage duration are zero-initialised when not explicitly initialised.</li>
+<li>Scope is a compile-time name-visibility rule, not a physical memory region.</li>
+<li>Never assume every local variable is stored on the stack.</li>
+</ul>
+</section>
+
+<section>
+<h2>14. Quick knowledge check</h2>
+
+<div class="interactive">
+<h3>Which variable keeps its value between function calls?</h3>
+<button class="quiz-option" data-answer="wrong">An ordinary local variable</button>
+<button class="quiz-option" data-answer="correct">A static local variable</button>
+<button class="quiz-option" data-answer="wrong">A function parameter</button>
+<div id="quizFeedback1" class="output">Choose an answer.</div>
+</div>
+
+<div class="interactive">
+<h3>What does scope describe?</h3>
+<button class="quiz-option" data-answer="correct">Where an identifier can be used</button>
+<button class="quiz-option" data-answer="wrong">How many bytes a variable uses</button>
+<button class="quiz-option" data-answer="wrong">How fast the CPU executes a function</button>
+<div id="quizFeedback2" class="output">Choose an answer.</div>
+</div>
+
+<div class="interactive">
+<h3>Does `register` guarantee a CPU register?</h3>
+<button class="quiz-option" data-answer="wrong">Yes, always</button>
+<button class="quiz-option" data-answer="correct">No, it does not guarantee that</button>
+<div id="quizFeedback3" class="output">Choose an answer.</div>
+</div>
+</section>
+
+<div class="closing">
+<h2>Understand the lifetime of every object.</h2>
+<p>
+When writing C, always ask where a variable is visible, how long it exists, and whether another source file can refer to it. These rules become especially important when working with pointers, memory management, multiple source files and low-level systems programming.
+</p>
+</div>
+
+<div class="next-topic">
+<a href="recursion.html" target="topicFrame">← Previous: Recursion</a>
+<a href="one-dimensional-arrays.html" target="topicFrame">Next: One-Dimensional Arrays →</a>
+</div>
+
+</article>
+</main>
+
+<script>
+const progress = document.getElementById("readingProgress");
+
+function updateProgress() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const percent = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+    progress.style.width = percent + "%";
+}
+
+window.addEventListener("scroll", updateProgress);
+updateProgress();
+
+/* Shadowing demonstration */
+const shadowSteps = [
+    "Outer block: int value = 10. The visible value is 10.",
+    "Inner block begins. A new int value = 50 is declared.",
+    "Inside the inner block, the inner declaration hides the outer name. value is 50.",
+    "The inner block ends. Its variable's scope ends.",
+    "Back in the outer block, value refers to the original variable. value is 10."
+];
+
+let shadowIndex = 0;
+const shadowOutput = document.getElementById("shadowOutput");
+
+function renderShadow() {
+    shadowOutput.textContent = shadowSteps[shadowIndex];
+}
+
+document.getElementById("shadowNext").addEventListener("click", () => {
+    shadowIndex = (shadowIndex + 1) % shadowSteps.length;
+    renderShadow();
+});
+
+document.getElementById("shadowReset").addEventListener("click", () => {
+    shadowIndex = 0;
+    renderShadow();
+});
+
+/* Automatic and static counter simulation */
+let automaticCalls = 0;
+let staticCalls = 0;
+
+const counterOutput = document.getElementById("counterOutput");
+
+function renderCounters() {
+    counterOutput.textContent =
+        "Automatic counter output: " +
+        (automaticCalls ? "1 (reinitialised on each call)" : "not called yet") +
+        "\nStatic counter output: " +
+        (staticCalls ? staticCalls + " (value retained between calls)" : "not called yet");
+}
+
+document.getElementById("autoCall").addEventListener("click", () => {
+    automaticCalls++;
+    renderCounters();
+});
+
+document.getElementById("staticCall").addEventListener("click", () => {
+    staticCalls++;
+    renderCounters();
+});
+
+document.getElementById("counterReset").addEventListener("click", () => {
+    automaticCalls = 0;
+    staticCalls = 0;
+    renderCounters();
+});
+
+/* Quiz handling */
+function attachQuiz(containerSelector, feedbackId) {
+    const container = document.querySelector(containerSelector);
+    const feedback = document.getElementById(feedbackId);
+    if (!container || !feedback) return;
+
+    const buttons = container.querySelectorAll(".quiz-option");
+
+    buttons.forEach(button => {
+        button.addEventListener("click", () => {
+            buttons.forEach(item => {
+                item.style.borderColor = "";
+                item.style.color = "";
+            });
+
+            if (button.dataset.answer === "correct") {
+                button.style.borderColor = "#62d6a0";
+                button.style.color = "#62d6a0";
+                feedback.textContent = "Correct! You understand the concept.";
+            } else {
+                button.style.borderColor = "#ff8585";
+                button.style.color = "#ff8585";
+                feedback.textContent = "Not quite. Review the explanation and try again.";
+            }
+        });
+    });
+}
+
+attachQuiz("#quizFeedback1", "quizFeedback1");
+attachQuiz("#quizFeedback2", "quizFeedback2");
+attachQuiz("#quizFeedback3", "quizFeedback3");
+</script>
+</body>
+</html>

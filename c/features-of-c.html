@@ -1,0 +1,1130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Explore the important features of C programming, including portability, efficiency, structured programming, pointers, memory management, and more.">
+<title>Features of C | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1423;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #3998ff, #244b78);
+    border-radius: 20px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 15% 5%, rgba(34,110,210,.13), transparent 35%),
+        radial-gradient(ellipse at 90% 35%, rgba(30,80,150,.08), transparent 35%);
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+    z-index: -1;
+}
+
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 100;
+    background: transparent;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+    box-shadow: 0 0 12px rgba(57,152,255,.5);
+}
+
+main {
+    width: 100%;
+    padding: 1px 24px;
+}
+
+article {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 75px 0 90px;
+}
+
+.chapter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+}
+
+.chapter-label::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--blue);
+}
+
+h1 {
+    font-size: clamp(38px, 7vw, 62px);
+    line-height: 1.08;
+    letter-spacing: -2.5px;
+    font-weight: 780;
+    margin-bottom: 22px;
+    background: linear-gradient(110deg, #ffffff 15%, #a8cfff 65%, #4c9dff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.intro {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.85;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.meta span {
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: #9fb2ca;
+    background: rgba(255,255,255,.025);
+    font-size: 11px;
+    letter-spacing: .3px;
+}
+
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(57,152,255,.5), var(--border), transparent);
+    margin: 38px 0;
+}
+
+section {
+    margin-bottom: 38px;
+}
+
+h2 {
+    font-size: 23px;
+    letter-spacing: -.5px;
+    margin-bottom: 15px;
+    color: #f0f5fc;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 16px;
+    color: #dceaff;
+    margin: 23px 0 9px;
+    font-weight: 700;
+}
+
+p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 14px;
+}
+
+strong {
+    color: #e4efff;
+    font-weight: 650;
+}
+
+.highlight {
+    color: var(--blue-light);
+    font-weight: 650;
+}
+
+ul {
+    padding-left: 22px;
+    margin: 12px 0 18px;
+}
+
+li {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.85;
+    padding-left: 5px;
+    margin-bottom: 7px;
+}
+
+li::marker {
+    color: var(--blue);
+}
+
+.note {
+    margin: 22px 0;
+    padding: 18px 20px;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 9px 9px 0;
+    background: linear-gradient(100deg, rgba(57,152,255,.09), rgba(57,152,255,.025));
+}
+
+.note p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.feature-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.feature-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 17px;
+    background: rgba(255,255,255,.025);
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.feature-card:hover {
+    border-color: rgba(57,152,255,.45);
+    transform: translateY(-2px);
+}
+
+.feature-number {
+    display: block;
+    color: var(--blue-light);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+
+.feature-card h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.feature-card p {
+    font-size: 13px;
+    line-height: 1.75;
+    margin: 0;
+}
+
+code {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    color: #a9d1ff;
+    background: rgba(57,152,255,.09);
+    border: 1px solid rgba(57,152,255,.13);
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: .9em;
+}
+
+.code-block {
+    margin: 18px 0 22px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b111d;
+}
+
+.code-title {
+    padding: 10px 15px;
+    color: #8fa5bf;
+    background: rgba(255,255,255,.025);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+pre {
+    padding: 19px;
+    overflow-x: auto;
+    color: #c5d9f2;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.interactive-word {
+    color: var(--blue-light);
+    border-bottom: 1px dashed var(--blue);
+    cursor: help;
+    position: relative;
+}
+
+.interactive-word::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    width: max-content;
+    max-width: 240px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #111d2d;
+    color: #dceaff;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 400;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: .2s ease;
+    z-index: 10;
+}
+
+.interactive-word:hover::after,
+.interactive-word:focus::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.interactive-word:focus {
+    outline: 1px solid var(--blue);
+    outline-offset: 3px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 22px;
+    font-size: 13px;
+}
+
+th, td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+th {
+    color: #dceaff;
+    background: rgba(57,152,255,.07);
+    font-weight: 650;
+}
+
+td {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.closing {
+    margin-top: 48px;
+    padding: 25px;
+    border: 1px solid rgba(57,152,255,.2);
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgba(57,152,255,.1), rgba(255,255,255,.015));
+}
+
+.closing h2 {
+    font-size: 19px;
+    margin-bottom: 9px;
+}
+
+.closing p {
+    margin: 0;
+}
+
+.next-topic {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 42px;
+    padding-top: 23px;
+    border-top: 1px solid var(--border);
+}
+
+.next-topic a {
+    color: var(--blue-light);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+    transition: color .2s ease;
+}
+
+.next-topic a:hover {
+    color: white;
+}
+
+.next-topic span {
+    display: block;
+    color: #71839a;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+@media(max-width:600px) {
+    main {
+        padding: 1px 19px;
+    }
+
+    article {
+        padding: 55px 0 65px;
+    }
+
+    h1 {
+        letter-spacing: -1.5px;
+    }
+
+    .intro {
+        font-size: 15px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+
+    .feature-list {
+        grid-template-columns: 1fr;
+    }
+
+    .next-topic {
+        align-items: flex-start;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main>
+<article>
+
+    <div class="chapter-label">UNDERSTANDING THE LANGUAGE</div>
+
+    <h1>Features of C.</h1>
+
+    <p class="intro">
+        C is more than a language made of keywords, operators, and semicolons.
+        Its combination of simplicity, efficiency, portability, and low-level
+        control makes it useful for building software that needs to work close
+        to the machine. Understanding its features helps explain why C has
+        remained important for decades.
+    </p>
+
+    <div class="meta">
+        <span>C FUNDAMENTALS</span>
+        <span>CORE CONCEPTS</span>
+        <span>PROGRAMMING</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <section>
+        <h2>1. What makes C special?</h2>
+
+        <p>
+            C was designed to provide a practical balance between control
+            and convenience. It allows programmers to write structured
+            instructions while still working with memory addresses,
+            pointers, and operations that are close to the capabilities
+            of the underlying computer.
+        </p>
+
+        <p>
+            Unlike languages that hide most machine-level details, C gives
+            programmers the ability to work with those details when needed.
+            At the same time, it provides functions, loops, conditions,
+            data types, and other tools that make larger programs manageable.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Important idea:</strong> C is often described as a
+                middle-level language because it combines high-level
+                programming structures with facilities for low-level
+                operations. This is a useful description, not an official
+                language classification.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Major features at a glance</h2>
+
+        <p>
+            The following features explain the capabilities that make C
+            suitable for many different kinds of software.
+        </p>
+
+        <div class="feature-list">
+
+            <div class="feature-card">
+                <span class="feature-number">FEATURE 01</span>
+                <h3>Simple and Small</h3>
+                <p>
+                    C has a relatively small set of keywords and a
+                    straightforward core syntax. Its concepts can be
+                    combined to create complex programs.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-number">FEATURE 02</span>
+                <h3>Portable</h3>
+                <p>
+                    C source code can often be adapted and compiled
+                    on different computer architectures with relatively
+                    few changes.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-number">FEATURE 03</span>
+                <h3>Efficient</h3>
+                <p>
+                    C gives programmers control over data representation
+                    and operations, making it suitable for performance-
+                    sensitive applications.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-number">FEATURE 04</span>
+                <h3>Structured Programming</h3>
+                <p>
+                    Functions, loops, and conditional statements help
+                    divide programs into understandable and reusable
+                    sections.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-number">FEATURE 05</span>
+                <h3>Pointer Support</h3>
+                <p>
+                    Pointers allow programs to work with memory addresses
+                    and access data indirectly.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-number">FEATURE 06</span>
+                <h3>Memory Control</h3>
+                <p>
+                    C provides facilities for direct memory access and
+                    dynamic memory allocation.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-number">FEATURE 07</span>
+                <h3>Rich Operators</h3>
+                <p>
+                    Arithmetic, logical, relational, assignment, and
+                    bitwise operators support a wide range of operations.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-number">FEATURE 08</span>
+                <h3>Extensible</h3>
+                <p>
+                    Functions and separate source files help programmers
+                    build larger programs from smaller components.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Simplicity and a small core language</h2>
+
+        <p>
+            C has a relatively small number of keywords compared with
+            many modern programming languages. This makes its basic
+            syntax easier to study and understand.
+        </p>
+
+        <p>
+            Its simplicity does not mean that every C program is simple.
+            Complex applications can still require careful planning,
+            memory management, and a strong understanding of the language.
+        </p>
+
+        <p>
+            The real advantage is that many powerful operations are built
+            from a small collection of fundamental concepts.
+        </p>
+    </section>
+
+    <section>
+        <h2>4. Portability</h2>
+
+        <p>
+            Portability means that a program can be moved between different
+            computer systems with limited modification. C became widely
+            used partly because its source code could be compiled for
+            many different processor architectures and operating systems.
+        </p>
+
+        <p>
+            For example, a program written on one computer may also be
+            compiled on another system if a suitable C implementation
+            is available and the program follows compatible language
+            and platform requirements.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Remember:</strong> Portable does not mean that
+                every C program behaves identically on every machine.
+                Integer sizes, byte order, available features, and
+                implementation-defined behaviour can differ between systems.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>5. Efficiency and performance</h2>
+
+        <p>
+            C is commonly used in software where execution speed and
+            resource usage matter. It provides direct access to many
+            operations that can be translated efficiently into machine
+            instructions.
+        </p>
+
+        <p>
+            Programmers can choose suitable data types, organize memory,
+            and avoid unnecessary operations. This flexibility can help
+            create programs that use processor time and memory efficiently.
+        </p>
+
+        <p>
+            However, writing code in C does not automatically make it
+            fast. Performance still depends on the algorithm, implementation,
+            compiler, hardware, and quality of the program.
+        </p>
+    </section>
+
+    <section>
+        <h2>6. Structured programming</h2>
+
+        <p>
+            C supports structured programming through functions,
+            selection statements, and loops. These features allow a
+            large problem to be divided into smaller tasks.
+        </p>
+
+        <p>
+            Instead of placing every instruction inside one long block,
+            programmers can create functions that each perform a specific
+            responsibility.
+        </p>
+
+        <div class="code-block">
+            <div class="code-title">Example — Dividing work into functions</div>
+            <pre>#include &lt;stdio.h&gt;
+
+void displayMessage(void)
+{
+    printf("Welcome to C programming!");
+}
+
+int main(void)
+{
+    displayMessage();
+
+    return 0;
+}</pre>
+        </div>
+
+        <p>
+            In this example, <code>displayMessage()</code> handles a
+            separate task, while <code>main()</code> controls the
+            program's execution.
+        </p>
+
+        <p>
+            This makes programs easier to read, test, debug, and maintain.
+        </p>
+    </section>
+
+    <section>
+        <h2>7. Pointer support</h2>
+
+        <p>
+            One of C's most important features is its support for
+            <span class="interactive-word" tabindex="0"
+            data-tip="A pointer is an object that stores the address of another object or function.">
+            pointers</span>.
+            A pointer stores a memory address rather than directly
+            storing the ordinary value of the object it refers to.
+        </p>
+
+        <p>
+            Pointers are useful when working with arrays, strings,
+            functions, dynamic memory, and data structures.
+            They also allow programmers to work with memory at a
+            more detailed level.
+        </p>
+
+        <div class="code-block">
+            <div class="code-title">Example — Basic pointer usage</div>
+            <pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number = 25;
+    int *pointer = &amp;number;
+
+    printf("Value: %d\n", number);
+    printf("Through pointer: %d\n", *pointer);
+
+    return 0;
+}</pre>
+        </div>
+
+        <p>
+            The expression <code>&amp;number</code> obtains the address
+            of the variable. The expression <code>*pointer</code>
+            accesses the value stored at the address held by the pointer.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Valuable point:</strong> Pointers provide
+                flexibility, but incorrect pointer operations can
+                cause undefined behaviour. They must be used carefully.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>8. Direct memory management</h2>
+
+        <p>
+            C gives programmers control over how memory is used.
+            It supports automatic storage duration, static storage
+            duration, and dynamically allocated memory.
+        </p>
+
+        <p>
+            Dynamic memory allocation allows a program to request
+            memory while it is running instead of deciding every
+            storage requirement in advance.
+        </p>
+
+        <p>
+            The standard library provides functions such as
+            <code>malloc()</code>, <code>calloc()</code>,
+            <code>realloc()</code>, and <code>free()</code>
+            for managing dynamically allocated storage.
+        </p>
+
+        <p>
+            This is particularly useful when working with data
+            structures whose sizes are not known before execution.
+        </p>
+
+        <div class="note">
+            <p>
+                C does not automatically reclaim dynamically allocated
+                memory when it is no longer needed. The programmer
+                must manage its lifetime correctly.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>9. Rich set of operators</h2>
+
+        <p>
+            C provides several categories of operators for manipulating
+            values and performing calculations.
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Operator category</th>
+                    <th>Purpose</th>
+                    <th>Examples</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Arithmetic</td>
+                    <td>Mathematical calculations</td>
+                    <td><code>+ - * / %</code></td>
+                </tr>
+                <tr>
+                    <td>Relational</td>
+                    <td>Comparing values</td>
+                    <td><code>== != &lt; &gt;</code></td>
+                </tr>
+                <tr>
+                    <td>Logical</td>
+                    <td>Combining conditions</td>
+                    <td><code>&amp;&amp; || !</code></td>
+                </tr>
+                <tr>
+                    <td>Assignment</td>
+                    <td>Assigning values</td>
+                    <td><code>= += -= *=</code></td>
+                </tr>
+                <tr>
+                    <td>Bitwise</td>
+                    <td>Operating on individual bits</td>
+                    <td><code>&amp; | ^ ~</code></td>
+                </tr>
+                <tr>
+                    <td>Increment and decrement</td>
+                    <td>Increasing or decreasing values</td>
+                    <td><code>++ --</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>
+            These operators make it possible to perform ordinary
+            calculations as well as detailed operations on integer
+            representations.
+        </p>
+    </section>
+
+    <section>
+        <h2>10. Extensibility and modularity</h2>
+
+        <p>
+            C programs can be organized into multiple functions and
+            source files. This makes it possible to divide a large
+            application into smaller, independent components.
+        </p>
+
+        <p>
+            Programmers can also create their own functions and
+            combine them with standard library facilities.
+            Header files provide declarations that allow different
+            source files to share interfaces.
+        </p>
+
+        <p>
+            This organization helps large projects remain manageable
+            as their codebases grow.
+        </p>
+    </section>
+
+    <section>
+        <h2>11. Rich standard library</h2>
+
+        <p>
+            C includes a standard library that provides commonly
+            needed functionality. It reduces the need to implement
+            every basic operation from scratch.
+        </p>
+
+        <p>
+            Some important standard headers include:
+        </p>
+
+        <ul>
+            <li><code>&lt;stdio.h&gt;</code> — Input and output operations.</li>
+            <li><code>&lt;stdlib.h&gt;</code> — General utilities and memory allocation.</li>
+            <li><code>&lt;string.h&gt;</code> — String and memory-related operations.</li>
+            <li><code>&lt;math.h&gt;</code> — Mathematical functions.</li>
+            <li><code>&lt;stdint.h&gt;</code> — Integer types with specified widths when available.</li>
+            <li><code>&lt;stdbool.h&gt;</code> — Boolean type support in C versions before C23.</li>
+        </ul>
+
+        <p>
+            The standard library provides a common foundation, while
+            platform-specific libraries can provide additional features.
+        </p>
+    </section>
+
+    <section>
+        <h2>12. Preprocessor support</h2>
+
+        <p>
+            C includes a preprocessor that processes directives before
+            the main compilation stages. It supports header inclusion,
+            macro definitions, and conditional compilation.
+        </p>
+
+        <div class="code-block">
+            <div class="code-title">Example — A simple macro</div>
+            <pre>#include &lt;stdio.h&gt;
+
+#define MAX_VALUE 100
+
+int main(void)
+{
+    printf("%d\n", MAX_VALUE);
+
+    return 0;
+}</pre>
+        </div>
+
+        <p>
+            Here, <code>#define</code> creates a macro named
+            <code>MAX_VALUE</code>. The preprocessor handles this
+            definition before the compiler processes the program.
+        </p>
+
+        <p>
+            Preprocessor features are useful for organizing code
+            and controlling which parts of a program are included
+            in a particular build.
+        </p>
+    </section>
+
+    <section>
+        <h2>13. Low-level programming capabilities</h2>
+
+        <p>
+            C provides several features that make it useful for
+            software that interacts closely with computer hardware.
+            These include pointers, bitwise operators, integer types,
+            and control over object representation within the rules
+            of the language and its implementation.
+        </p>
+
+        <p>
+            These capabilities are important in areas such as
+            embedded systems, operating-system components,
+            device drivers, and hardware-related software.
+        </p>
+
+        <p>
+            C is not assembly language, however. It remains a
+            compiled programming language with its own syntax,
+            types, expressions, and abstract machine.
+        </p>
+    </section>
+
+    <section>
+        <h2>14. Where are these features useful?</h2>
+
+        <p>
+            The combination of C's features makes it useful in
+            several areas of software development.
+        </p>
+
+        <ul>
+            <li><strong>Operating systems:</strong> Kernels and system components.</li>
+            <li><strong>Embedded systems:</strong> Software for microcontrollers and electronic devices.</li>
+            <li><strong>Compilers:</strong> Language tools and compiler-related components.</li>
+            <li><strong>Device drivers:</strong> Software that helps operating systems communicate with hardware.</li>
+            <li><strong>Networking:</strong> Network utilities and communication software.</li>
+            <li><strong>Databases:</strong> Performance-sensitive database components.</li>
+            <li><strong>System utilities:</strong> Command-line tools and system-level programs.</li>
+        </ul>
+
+        <p>
+            C is not the only language used in these areas, but
+            its control, efficiency, and portability make it
+            a useful choice for many such applications.
+        </p>
+    </section>
+
+    <section>
+        <h2>15. Limitations worth understanding</h2>
+
+        <p>
+            Every programming language involves trade-offs.
+            C provides considerable control, but that control
+            also places responsibility on the programmer.
+        </p>
+
+        <ul>
+            <li>It does not provide automatic garbage collection for dynamically allocated memory.</li>
+            <li>Incorrect pointer operations can lead to serious programming errors.</li>
+            <li>It does not provide built-in object-oriented programming features such as classes and inheritance.</li>
+            <li>Some behaviour depends on the compiler and target platform.</li>
+            <li>Programs require careful attention to memory safety and data handling.</li>
+        </ul>
+
+        <p>
+            Understanding these limitations is part of learning C
+            properly. Knowing what a language does not provide is
+            just as important as knowing what it does provide.
+        </p>
+    </section>
+
+    <section>
+        <h2>16. Valuable points to remember</h2>
+
+        <div class="note">
+            <p>
+                <strong>Portability is not universal compatibility.</strong>
+                A program may need changes when it depends on platform-specific
+                behaviour or implementation details.
+            </p>
+        </div>
+
+        <div class="note">
+            <p>
+                <strong>Efficiency depends on the program.</strong>
+                C gives programmers useful control, but good algorithms
+                and careful implementation still matter.
+            </p>
+        </div>
+
+        <div class="note">
+            <p>
+                <strong>Pointers are not ordinary variables.</strong>
+                They store addresses and must be used with correct
+                object lifetimes and valid memory access.
+            </p>
+        </div>
+
+        <div class="note">
+            <p>
+                <strong>Low-level control comes with responsibility.</strong>
+                C allows detailed memory operations, but it does not
+                automatically protect every operation from mistakes.
+            </p>
+        </div>
+
+        <div class="note">
+            <p>
+                <strong>C is still relevant.</strong>
+                Its long history has not removed its usefulness in
+                systems programming, embedded development, and
+                performance-sensitive software.
+            </p>
+        </div>
+    </section>
+
+    <div class="closing">
+        <h2>Understanding the language is only the beginning.</h2>
+        <p>
+            C's features explain what the language can do.
+            The next step is understanding how a C program is
+            organized and what happens when it runs.
+        </p>
+    </div>
+
+    <div class="next-topic">
+        <div>
+            <span>Previous topic</span>
+            <a href="history-of-c.html" target="topicFrame">
+                ← History of C
+            </a>
+        </div>
+
+        <div style="text-align:right">
+            <span>Next topic</span>
+            <a href="how-c-programs-work.html" target="topicFrame">
+                How C Programs Work →
+            </a>
+        </div>
+    </div>
+
+</article>
+</main>
+
+<script>
+const progressBar = document.getElementById("progressBar");
+
+function updateProgress() {
+    const scrollTop = window.scrollY;
+    const scrollHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = scrollHeight > 0
+        ? (scrollTop / scrollHeight) * 100
+        : 0;
+
+    progressBar.style.width = progress + "%";
+}
+
+window.addEventListener("scroll", updateProgress, { passive: true });
+window.addEventListener("resize", updateProgress);
+
+updateProgress();
+</script>
+
+</body>
+</html>

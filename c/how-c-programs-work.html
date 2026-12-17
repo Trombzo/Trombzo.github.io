@@ -1,0 +1,1549 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Understand how C programs work, from source code and preprocessing to compilation, linking, execution, memory, and microcontroller programming.">
+<title>How C Programs Work | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1423;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #3998ff, #244b78);
+    border-radius: 20px;
+}
+
+/* Circuit-inspired background */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background:
+        radial-gradient(ellipse at 12% 12%, rgba(57,152,255,.16), transparent 32%),
+        radial-gradient(ellipse at 88% 25%, rgba(37,104,190,.12), transparent 34%),
+        radial-gradient(ellipse at 48% 85%, rgba(25,77,140,.09), transparent 40%);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: .5;
+    background-image:
+        linear-gradient(90deg, transparent 49.8%, rgba(57,152,255,.045) 50%, transparent 50.2%),
+        linear-gradient(transparent 49.8%, rgba(57,152,255,.045) 50%, transparent 50.2%),
+        linear-gradient(90deg, rgba(57,152,255,.035) 1px, transparent 1px),
+        linear-gradient(rgba(57,152,255,.035) 1px, transparent 1px);
+    background-size:
+        180px 180px,
+        180px 180px,
+        36px 36px,
+        36px 36px;
+    mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 100;
+    background: transparent;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+    box-shadow: 0 0 12px rgba(57,152,255,.5);
+}
+
+main {
+    width: 100%;
+    padding: 1px 24px;
+}
+
+article {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 75px 0 90px;
+}
+
+.chapter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+}
+
+.chapter-label::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--blue);
+}
+
+h1 {
+    font-size: clamp(38px, 7vw, 62px);
+    line-height: 1.08;
+    letter-spacing: -2.5px;
+    font-weight: 780;
+    margin-bottom: 22px;
+    background: linear-gradient(110deg, #ffffff 15%, #a8cfff 65%, #4c9dff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.intro {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.85;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.meta span {
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: #9fb2ca;
+    background: rgba(255,255,255,.025);
+    font-size: 11px;
+    letter-spacing: .3px;
+}
+
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(57,152,255,.5), var(--border), transparent);
+    margin: 38px 0;
+}
+
+section {
+    margin-bottom: 38px;
+}
+
+h2 {
+    font-size: 23px;
+    letter-spacing: -.5px;
+    margin-bottom: 15px;
+    color: #f0f5fc;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 16px;
+    color: #dceaff;
+    margin: 23px 0 9px;
+    font-weight: 700;
+}
+
+p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 14px;
+}
+
+strong {
+    color: #e4efff;
+    font-weight: 650;
+}
+
+.highlight {
+    color: var(--blue-light);
+    font-weight: 650;
+}
+
+ul, ol {
+    padding-left: 22px;
+    margin: 12px 0 18px;
+}
+
+li {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.85;
+    padding-left: 5px;
+    margin-bottom: 7px;
+}
+
+li::marker {
+    color: var(--blue);
+}
+
+.note {
+    margin: 22px 0;
+    padding: 18px 20px;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 9px 9px 0;
+    background: linear-gradient(100deg, rgba(57,152,255,.09), rgba(57,152,255,.025));
+}
+
+.note p {
+    margin: 0;
+    font-size: 14px;
+}
+
+code {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    color: #a9d1ff;
+    background: rgba(57,152,255,.09);
+    border: 1px solid rgba(57,152,255,.13);
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-size: .9em;
+}
+
+.code-block {
+    margin: 18px 0 22px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0b111d;
+}
+
+.code-title {
+    padding: 10px 15px;
+    color: #8fa5bf;
+    background: rgba(255,255,255,.025);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+pre {
+    padding: 19px;
+    overflow-x: auto;
+    color: #c5d9f2;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 22px 0;
+    padding: 20px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255,255,255,.02);
+}
+
+.flow-step {
+    min-width: 112px;
+    padding: 12px 10px;
+    text-align: center;
+    border: 1px solid rgba(57,152,255,.3);
+    border-radius: 7px;
+    background: rgba(57,152,255,.07);
+    color: #dceaff;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.flow-step small {
+    display: block;
+    color: #8fa5bf;
+    font-size: 10px;
+    font-weight: 400;
+    margin-top: 5px;
+}
+
+.flow-arrow {
+    color: var(--blue-light);
+    font-size: 18px;
+}
+
+.stage {
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255,255,255,.025);
+}
+
+.stage-number {
+    display: block;
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+    margin-bottom: 9px;
+}
+
+.stage h3 {
+    margin: 0 0 10px;
+}
+
+.stage p:last-child {
+    margin-bottom: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0 22px;
+    font-size: 13px;
+}
+
+th, td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+th {
+    color: #dceaff;
+    background: rgba(57,152,255,.07);
+    font-weight: 650;
+}
+
+td {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.interactive-word {
+    color: var(--blue-light);
+    border-bottom: 1px dashed var(--blue);
+    cursor: help;
+    position: relative;
+}
+
+.interactive-word::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    width: max-content;
+    max-width: 240px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #111d2d;
+    color: #dceaff;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 400;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: .2s ease;
+    z-index: 10;
+}
+
+.interactive-word:hover::after,
+.interactive-word:focus::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.interactive-word:focus {
+    outline: 1px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.closing {
+    margin-top: 48px;
+    padding: 25px;
+    border: 1px solid rgba(57,152,255,.2);
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgba(57,152,255,.1), rgba(255,255,255,.015));
+}
+
+.closing h2 {
+    font-size: 19px;
+    margin-bottom: 9px;
+}
+
+.closing p {
+    margin: 0;
+}
+
+.next-topic {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 42px;
+    padding-top: 23px;
+    border-top: 1px solid var(--border);
+}
+
+.next-topic a {
+    color: var(--blue-light);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+    transition: color .2s ease;
+}
+
+.next-topic a:hover {
+    color: white;
+}
+
+.next-topic span {
+    display: block;
+    color: #71839a;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+@media(max-width:600px) {
+    main {
+        padding: 1px 19px;
+    }
+
+    article {
+        padding: 55px 0 65px;
+    }
+
+    h1 {
+        letter-spacing: -1.5px;
+    }
+
+    .intro {
+        font-size: 15px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+
+    .flow {
+        flex-direction: column;
+    }
+
+    .flow-arrow {
+        transform: rotate(90deg);
+    }
+
+    .flow-step {
+        width: 100%;
+    }
+
+    .next-topic {
+        align-items: flex-start;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main>
+<article>
+
+    <div class="chapter-label">FROM SOURCE CODE TO EXECUTION</div>
+
+    <h1>How C Programs Work.</h1>
+
+    <p class="intro">
+        Writing a C program is only the beginning. Before your instructions
+        can be executed by a processor, they must pass through several
+        stages. This lesson follows that entire journey, from the source
+        file you write to the machine instructions that run on a computer
+        or a microcontroller.
+    </p>
+
+    <div class="meta">
+        <span>PROGRAM EXECUTION</span>
+        <span>COMPILATION</span>
+        <span>SYSTEMS PROGRAMMING</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <section>
+        <h2>1. What actually happens when a C program runs?</h2>
+
+        <p>
+            A processor does not directly understand C statements such as
+            <code>printf()</code>, <code>int number = 10;</code>, or
+            <code>while</code>. These are instructions written in a
+            programming language designed for humans to understand.
+        </p>
+
+        <p>
+            A processor executes machine instructions represented in
+            binary. Therefore, a C program must be translated into a form
+            that the target processor can execute.
+        </p>
+
+        <p>
+            This translation and preparation involve several tools:
+            a preprocessor, compiler, assembler, and linker. The exact
+            arrangement can vary between toolchains, but the general
+            process is similar.
+        </p>
+
+        <div class="flow">
+            <div class="flow-step">Source Code<small>.c file</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Preprocessor<small>Directives</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Compiler<small>Translation</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Assembler<small>Object code</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Linker<small>Executable</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Processor<small>Execution</small></div>
+        </div>
+
+        <div class="note">
+            <p>
+                <strong>Important distinction:</strong> Compilation is
+                not the same as execution. Compilation prepares machine
+                code; execution is when the processor actually performs
+                the instructions.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Writing the source code</h2>
+
+        <p>
+            The first stage is writing instructions in the C language.
+            These instructions are stored in a source file, commonly
+            using the <code>.c</code> extension.
+        </p>
+
+        <div class="code-block">
+            <div class="code-title">Example — hello.c</div>
+            <pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number = 10;
+
+    printf("Number = %d\n", number);
+
+    return 0;
+}</pre>
+        </div>
+
+        <p>
+            This program declares an integer variable, assigns it a
+            value, displays that value, and returns from
+            <code>main()</code>.
+        </p>
+
+        <p>
+            At this point, the file contains human-readable source code.
+            It is not yet a native executable program.
+        </p>
+    </section>
+
+    <section>
+        <h2>3. The preprocessing stage</h2>
+
+        <p>
+            Before the compiler translates the program, the
+            <span class="highlight">preprocessor</span> handles
+            preprocessing directives. These are instructions that
+            begin with the <code>#</code> character.
+        </p>
+
+        <p>
+            Common preprocessor directives include:
+        </p>
+
+        <ul>
+            <li><code>#include</code> — Processes the inclusion of a header file.</li>
+            <li><code>#define</code> — Defines a macro.</li>
+            <li><code>#if</code>, <code>#ifdef</code>, and <code>#ifndef</code> — Control conditional compilation.</li>
+            <li><code>#endif</code> — Ends a conditional preprocessing group.</li>
+        </ul>
+
+        <p>
+            For example, when a program contains
+            <code>#include &lt;stdio.h&gt;</code>, the preprocessor
+            processes the header according to the implementation's
+            include-search rules.
+        </p>
+
+        <p>
+            Macros are also expanded during preprocessing. Conditional
+            compilation can include or exclude sections of source code
+            depending on defined conditions.
+        </p>
+
+        <div class="note">
+            <p>
+                The preprocessor does not normally generate machine
+                instructions. It prepares the source for the next
+                translation stages.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>4. The compilation stage</h2>
+
+        <p>
+            The compiler translates the preprocessed C source into
+            a lower-level representation and eventually target-specific
+            assembly or machine code.
+        </p>
+
+        <p>
+            A compiler commonly performs several important tasks:
+        </p>
+
+        <ul>
+            <li><strong>Lexical analysis:</strong> Recognizes tokens such as keywords, identifiers, constants, and operators.</li>
+            <li><strong>Syntax analysis:</strong> Checks whether tokens follow the grammar of C.</li>
+            <li><strong>Semantic analysis:</strong> Checks meaning-related rules, including types and declarations.</li>
+            <li><strong>Intermediate representation:</strong> Converts the program into an internal form suitable for analysis and optimization.</li>
+            <li><strong>Optimization:</strong> Applies transformations intended to improve the generated program while preserving required behaviour.</li>
+            <li><strong>Code generation:</strong> Produces instructions for the target architecture.</li>
+        </ul>
+
+        <p>
+            These are conceptual compiler activities. A real compiler
+            may combine, repeat, or organize them differently.
+        </p>
+
+        <h3>Why does the target architecture matter?</h3>
+
+        <p>
+            Different processors have different instruction sets.
+            An x86-64 processor and an ARM processor do not necessarily
+            understand the same machine instructions.
+        </p>
+
+        <p>
+            The compiler must generate code suitable for the intended
+            target processor and its application environment.
+        </p>
+    </section>
+
+    <section>
+        <h2>5. The assembly stage</h2>
+
+        <p>
+            When the compiler produces assembly language, an
+            <span class="highlight">assembler</span> translates
+            that assembly into machine-code object files.
+        </p>
+
+        <p>
+            Assembly language uses symbolic names for processor
+            instructions. It is more closely connected to the
+            processor's instruction set than C.
+        </p>
+
+        <p>
+            The resulting object file may contain machine code,
+            data, symbol information, and relocation information.
+            It is not necessarily a complete executable yet.
+        </p>
+
+        <div class="note">
+            <p>
+                Some compiler toolchains combine compilation and
+                assembly into one command. You may not always see
+                a separate assembly step when using a compiler.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>6. The linking stage</h2>
+
+        <p>
+            A C program can use functions and objects defined in
+            other source files or libraries. The linker combines
+            the necessary object files and resolves references
+            between them.
+        </p>
+
+        <p>
+            Consider a program that calls <code>printf()</code>.
+            The source file contains a reference to this function,
+            while its implementation is provided by the C
+            implementation's library.
+        </p>
+
+        <p>
+            The linker helps connect the program's reference
+            to the appropriate library implementation.
+        </p>
+
+        <p>
+            Linking may also involve:
+        </p>
+
+        <ul>
+            <li>Combining multiple object files.</li>
+            <li>Resolving external symbols.</li>
+            <li>Arranging sections of code and data.</li>
+            <li>Applying relocation information.</li>
+            <li>Including required library code or references to shared libraries.</li>
+        </ul>
+
+        <h3>Static and dynamic linking</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Static linking</th>
+                    <th>Dynamic linking</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Required library code is incorporated into the executable during linking.</td>
+                    <td>The program uses shared libraries that are loaded or resolved by the system.</td>
+                </tr>
+                <tr>
+                    <td>Can produce larger executable files.</td>
+                    <td>Can reduce duplication when multiple programs share the same library.</td>
+                </tr>
+                <tr>
+                    <td>Library updates generally require rebuilding or replacing the executable.</td>
+                    <td>Compatible library updates may be used without rebuilding the application.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>
+            Embedded systems often use a different arrangement:
+            a linker places program sections at addresses defined
+            for the microcontroller's memory layout.
+        </p>
+    </section>
+
+    <section>
+        <h2>7. The executable program</h2>
+
+        <p>
+            After the required translation and linking steps,
+            the toolchain produces an output suitable for the
+            target environment.
+        </p>
+
+        <p>
+            On a typical desktop operating system, this may be
+            an executable file such as an ELF or PE file.
+            The operating system loads it into memory and
+            prepares the process for execution.
+        </p>
+
+        <p>
+            On a microcontroller, the output may instead be
+            an ELF file used for debugging, a raw binary image,
+            or a HEX file used by a programming tool.
+        </p>
+
+        <div class="note">
+            <p>
+                The file format depends on the target platform
+                and toolchain. A desktop executable is not
+                automatically suitable for a microcontroller.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>8. How does the processor execute the program?</h2>
+
+        <p>
+            A processor repeatedly performs a sequence of operations
+            to execute instructions. The exact internal design differs
+            between processor architectures, but the basic idea is
+            that instructions are fetched, decoded, and executed.
+        </p>
+
+        <h3>The instruction cycle</h3>
+
+        <div class="flow">
+            <div class="flow-step">Fetch<small>Read instruction</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Decode<small>Interpret instruction</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Execute<small>Perform operation</small></div>
+        </div>
+
+        <p>
+            <strong>Fetch:</strong> The processor obtains the next
+            instruction from memory or an instruction cache.
+        </p>
+
+        <p>
+            <strong>Decode:</strong> The processor interprets the
+            instruction and determines which operation is required.
+        </p>
+
+        <p>
+            <strong>Execute:</strong> The processor performs the
+            operation, which may involve registers, arithmetic
+            units, memory, or other hardware.
+        </p>
+
+        <p>
+            The processor then continues with subsequent instructions,
+            except when control flow changes because of a branch,
+            function call, interrupt, or another event.
+        </p>
+
+        <div class="note">
+            <p>
+                Modern processors can overlap and execute multiple
+                operations internally. Fetch-decode-execute is a
+                useful conceptual model, not a complete description
+                of every processor design.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>9. What happens when main() starts?</h2>
+
+        <p>
+            In a typical hosted C environment, program execution
+            begins through implementation-provided startup code.
+            It prepares the runtime environment before calling
+            the program's <code>main()</code> function.
+        </p>
+
+        <p>
+            The startup process may prepare arguments, initialize
+            runtime facilities, and perform other implementation-
+            specific work.
+        </p>
+
+        <p>
+            A simplified hosted program looks like this:
+        </p>
+
+        <div class="code-block">
+            <div class="code-title">Program entry example</div>
+            <pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    printf("Program has started.\n");
+
+    return 0;
+}</pre>
+        </div>
+
+        <p>
+            The programmer writes <code>main()</code>, but
+            the complete execution process includes code
+            provided by the compiler toolchain and runtime.
+        </p>
+
+        <h3>What does return 0 mean?</h3>
+
+        <p>
+            In a hosted environment, returning from the initial
+            invocation of <code>main()</code> is equivalent to
+            terminating the program through <code>exit()</code>
+            with the returned status value.
+        </p>
+
+        <p>
+            A status of zero conventionally indicates successful
+            termination. Other values are commonly used to
+            communicate an error or another result.
+        </p>
+    </section>
+
+    <section>
+        <h2>10. How memory is used by a C program</h2>
+
+        <p>
+            During execution, a program uses memory to store
+            instructions, variables, function data, and other
+            information.
+        </p>
+
+        <p>
+            A typical process on a general-purpose system may
+            contain several logical memory areas:
+        </p>
+
+        <ul>
+            <li><strong>Text segment:</strong> Contains executable program instructions.</li>
+            <li><strong>Initialized data:</strong> Holds certain global and static objects with initial values.</li>
+            <li><strong>BSS:</strong> Holds certain global and static objects that are zero-initialized.</li>
+            <li><strong>Stack:</strong> Commonly holds function call information and automatic local objects.</li>
+            <li><strong>Heap:</strong> Commonly provides storage for dynamically allocated objects.</li>
+        </ul>
+
+        <p>
+            This is a common process-memory model, not a layout
+            mandated by the C language. Actual arrangements depend
+            on the operating system, processor, compiler, and
+            execution environment.
+        </p>
+
+        <div class="note">
+            <p>
+                C defines object lifetimes and storage durations.
+                Concepts such as stack and heap are common
+                implementation mechanisms used to provide them.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>11. Hosted and freestanding C environments</h2>
+
+        <p>
+            Not every C program runs inside a desktop operating
+            system. The C standard distinguishes between two
+            broad execution environments: hosted and freestanding.
+        </p>
+
+        <h3>Hosted environment</h3>
+
+        <p>
+            A hosted environment provides the facilities expected
+            by a normal C application, including a standard library
+            and a defined program startup model involving
+            <code>main()</code>.
+        </p>
+
+        <p>
+            Desktop and server applications commonly use hosted
+            implementations.
+        </p>
+
+        <h3>Freestanding environment</h3>
+
+        <p>
+            A freestanding environment is designed for systems
+            where the complete hosted environment is not required
+            or available.
+        </p>
+
+        <p>
+            Examples include operating-system kernels, firmware,
+            and many microcontroller applications.
+        </p>
+
+        <p>
+            A freestanding implementation has different library
+            and startup requirements. It does not necessarily
+            provide the same facilities as a hosted implementation.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Important:</strong> The C language does not
+                require every program to begin at <code>main()</code>.
+                The familiar hosted startup model and the startup
+                behaviour of embedded systems are not identical.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>12. Why C works so well on microcontrollers</h2>
+
+        <p>
+            A microcontroller is a compact computer built around
+            a processor core. It commonly includes memory,
+            input/output peripherals, timers, communication
+            interfaces, and other hardware on a single chip.
+        </p>
+
+        <p>
+            Unlike a desktop computer, a microcontroller often
+            operates with limited memory and processing resources.
+            It may run one dedicated firmware application without
+            a full operating system.
+        </p>
+
+        <p>
+            C is well suited to this environment because it
+            provides a balance between hardware access,
+            portability, and control over program resources.
+        </p>
+
+        <h3>Reason 1 — Direct access to hardware-related memory</h3>
+
+        <p>
+            Microcontrollers expose peripheral registers through
+            their hardware architecture. These registers control
+            functions such as GPIO pins, timers, communication
+            interfaces, and interrupt settings.
+        </p>
+
+        <p>
+            Device headers and hardware libraries commonly provide
+            declarations that allow C programs to interact with
+            these registers.
+        </p>
+
+        <p>
+            The C keyword <code>volatile</code> is often used
+            for objects that can change outside the ordinary
+            flow of program execution, such as memory-mapped
+            hardware registers.
+        </p>
+
+        <div class="code-block">
+            <div class="code-title">Conceptual hardware-register example</div>
+            <pre>volatile unsigned int *statusRegister;
+
+/*
+   A real microcontroller project obtains the
+   correct register declaration and address
+   from its device header or hardware definition.
+*/</pre>
+        </div>
+
+        <p>
+            This example illustrates the idea only. The correct
+            register type, address, access width, and required
+            operations depend on the specific microcontroller.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Important:</strong> <code>volatile</code>
+                does not make an operation atomic, provide
+                synchronization, or automatically make hardware
+                access safe. It tells the compiler that accesses
+                to the object are observable and must be treated
+                according to volatile access rules.
+            </p>
+        </div>
+
+        <h3>Reason 2 — Efficient use of limited memory</h3>
+
+        <p>
+            Microcontrollers may have only a small amount of
+            RAM and program storage. C allows programmers to
+            choose data types, control object lifetimes, and
+            use static storage where appropriate.
+        </p>
+
+        <p>
+            Many embedded applications avoid unnecessary
+            dynamic allocation because predictable memory
+            usage is valuable in systems with limited resources.
+        </p>
+
+        <h3>Reason 3 — Control over individual bits</h3>
+
+        <p>
+            Hardware registers often contain several control
+            or status bits. C provides bitwise operators that
+            help software manipulate and inspect individual
+            bits within integer values.
+        </p>
+
+        <p>
+            These operations are useful when working with
+            peripheral configuration, communication settings,
+            and hardware status information.
+        </p>
+
+        <h3>Reason 4 — No requirement for a full operating system</h3>
+
+        <p>
+            Many microcontrollers execute firmware directly
+            after their startup code prepares the processor.
+            They do not require a desktop-style operating
+            system to run an application.
+        </p>
+
+        <p>
+            A C program can be built with a freestanding
+            implementation and the necessary startup files
+            for the selected microcontroller.
+        </p>
+
+        <h3>Reason 5 — Cross-compilation support</h3>
+
+        <p>
+            Embedded developers commonly write code on a
+            desktop computer and compile it for a different
+            target processor.
+        </p>
+
+        <p>
+            This process is called
+            <span class="interactive-word" tabindex="0"
+            data-tip="Cross-compilation means building a program on one system for execution on another target system.">
+            cross-compilation</span>.
+            A suitable compiler toolchain generates machine
+            instructions for the microcontroller's processor
+            architecture.
+        </p>
+
+        <h3>Reason 6 — Interrupt and peripheral support</h3>
+
+        <p>
+            Microcontrollers use interrupts to respond to
+            hardware events. For example, a timer may generate
+            an interrupt or a communication peripheral may
+            signal that data has arrived.
+        </p>
+
+        <p>
+            Embedded C toolchains and device-specific libraries
+            provide ways to define interrupt handlers and
+            interact with peripherals. The exact method depends
+            on the compiler and microcontroller.
+        </p>
+
+        <h3>Reason 7 — Mature tools and hardware support</h3>
+
+        <p>
+            C has extensive support across microcontroller
+            families. Manufacturers commonly provide C
+            compilers, device headers, startup code,
+            debugging tools, and peripheral libraries.
+        </p>
+
+        <p>
+            This established ecosystem makes C a practical
+            choice for firmware development.
+        </p>
+    </section>
+
+    <section>
+        <h2>13. How a C program starts on a microcontroller</h2>
+
+        <p>
+            A microcontroller does not necessarily use the
+            same startup process as a desktop application.
+            Its processor begins execution according to
+            the architecture's reset mechanism.
+        </p>
+
+        <p>
+            A simplified startup sequence looks like this:
+        </p>
+
+        <div class="flow">
+            <div class="flow-step">Reset<small>Processor reset event</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Reset Handler<small>Startup instructions</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Memory Setup<small>Initialize program data</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Runtime Setup<small>Prepare environment</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Application<small>Firmware entry point</small></div>
+        </div>
+
+        <p>
+            The actual sequence varies by processor and toolchain,
+            but common startup responsibilities include:
+        </p>
+
+        <ol>
+            <li><strong>Reset handling:</strong> The processor follows its architecture-defined reset mechanism and begins at the configured reset entry.</li>
+            <li><strong>Stack setup:</strong> Startup code establishes the stack pointer when required.</li>
+            <li><strong>Data initialization:</strong> Initialized global and static objects are prepared, often by copying initial values into RAM.</li>
+            <li><strong>Zero initialization:</strong> Objects that require zero initialization, commonly represented by a BSS section, are set up.</li>
+            <li><strong>Runtime preparation:</strong> The implementation performs other required initialization.</li>
+            <li><strong>Application entry:</strong> Control reaches the firmware's designated entry function, often <code>main()</code>.</li>
+        </ol>
+
+        <div class="note">
+            <p>
+                On many microcontrollers, the reset vector and
+                startup code are supplied by the toolchain or
+                device support package. Embedded developers
+                should understand their responsibilities even
+                when they do not write them manually.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>14. What happens after main() in firmware?</h2>
+
+        <p>
+            A typical microcontroller application often runs
+            continuously. Instead of finishing after displaying
+            a message, it repeatedly checks conditions and
+            responds to events.
+        </p>
+
+        <div class="code-block">
+            <div class="code-title">Conceptual firmware structure</div>
+            <pre>int main(void)
+{
+    initialize_hardware();
+
+    while (1)
+    {
+        read_inputs();
+        process_data();
+        update_outputs();
+    }
+}</pre>
+        </div>
+
+        <p>
+            This is a simplified example. The functions represent
+            hardware initialization and application-specific
+            operations supplied by the actual project.
+        </p>
+
+        <p>
+            The infinite loop is commonly called the
+            <span class="highlight">main loop</span> or
+            <span class="highlight">superloop</span>.
+            It repeatedly performs the application's main tasks.
+        </p>
+
+        <p>
+            Some firmware applications also use interrupts,
+            timers, or a real-time operating system to manage
+            events and multiple activities.
+        </p>
+    </section>
+
+    <section>
+        <h2>15. From C source code to microcontroller firmware</h2>
+
+        <p>
+            The embedded development process adds a few important
+            steps to the normal compilation process.
+        </p>
+
+        <div class="flow">
+            <div class="flow-step">C Source<small>Application code</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Cross Compiler<small>Target instructions</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Linker<small>Memory placement</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Firmware Image<small>ELF / HEX / BIN</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">Programming Tool<small>Flash memory</small></div>
+        </div>
+
+        <p>
+            The linker uses a memory layout description, often
+            through a linker script or an equivalent toolchain
+            configuration. This determines where program code,
+            constants, initialized data, and other sections
+            are placed.
+        </p>
+
+        <p>
+            The resulting firmware image is programmed into
+            the microcontroller's non-volatile memory, commonly
+            flash memory. After reset, the processor can begin
+            executing the programmed firmware.
+        </p>
+
+        <h3>Why is a normal desktop executable different?</h3>
+
+        <p>
+            A desktop executable expects a particular operating
+            system, application binary interface, and runtime
+            environment. A microcontroller firmware image
+            targets a specific processor and memory layout.
+        </p>
+
+        <p>
+            This is why a program compiled for a desktop
+            computer cannot simply be copied into a
+            microcontroller and expected to run.
+        </p>
+    </section>
+
+    <section>
+        <h2>16. Important embedded C concepts</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Concept</th>
+                    <th>Why it matters</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Cross-compilation</td>
+                    <td>Generates code for a target processor different from the development computer.</td>
+                </tr>
+                <tr>
+                    <td>Startup code</td>
+                    <td>Prepares the processor and program environment before application execution.</td>
+                </tr>
+                <tr>
+                    <td>Linker script</td>
+                    <td>Describes the target memory layout and section placement.</td>
+                </tr>
+                <tr>
+                    <td>Memory-mapped I/O</td>
+                    <td>Allows software to interact with hardware through designated memory addresses.</td>
+                </tr>
+                <tr>
+                    <td>volatile</td>
+                    <td>Used for objects whose accesses must be treated as observable, such as certain hardware registers.</td>
+                </tr>
+                <tr>
+                    <td>Interrupts</td>
+                    <td>Allow hardware events to trigger dedicated software handlers.</td>
+                </tr>
+                <tr>
+                    <td>Static allocation</td>
+                    <td>Provides storage with a lifetime that extends across the program's execution.</td>
+                </tr>
+                <tr>
+                    <td>Firmware image</td>
+                    <td>Contains the program data prepared for programming into the target device.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>17. Does C guarantee real-time behaviour?</h2>
+
+        <p>
+            C is widely used in real-time and embedded systems,
+            but the language itself does not guarantee that
+            every operation completes within a particular time.
+        </p>
+
+        <p>
+            Predictable timing depends on several factors:
+        </p>
+
+        <ul>
+            <li>Processor architecture and clock configuration.</li>
+            <li>Compiler optimizations and generated instructions.</li>
+            <li>Memory access time and peripheral behaviour.</li>
+            <li>Interrupt priorities and interrupt handling.</li>
+            <li>Operating-system or scheduling behaviour, if present.</li>
+            <li>The algorithm and the worst-case execution time of the code.</li>
+        </ul>
+
+        <p>
+            Real-time software must be designed and tested
+            against its timing requirements. Choosing C alone
+            does not automatically make a system real-time.
+        </p>
+    </section>
+
+    <section>
+        <h2>18. Common misunderstandings</h2>
+
+        <h3>Does the processor understand C?</h3>
+        <p>
+            No. A processor executes instructions defined by
+            its instruction set. A compiler translates C
+            source code into suitable target instructions.
+        </p>
+
+        <h3>Is compilation the same as linking?</h3>
+        <p>
+            No. Compilation translates source code, while
+            linking combines object files and resolves
+            references between program components.
+        </p>
+
+        <h3>Does every C program require an operating system?</h3>
+        <p>
+            No. C supports freestanding implementations,
+            which are commonly used in embedded systems
+            and other low-level software.
+        </p>
+
+        <h3>Does every C program begin at main()?</h3>
+        <p>
+            The usual hosted environment uses startup code
+            that calls <code>main()</code>. Freestanding
+            environments may use a different entry mechanism.
+        </p>
+
+        <h3>Does C directly control hardware?</h3>
+        <p>
+            C provides language features used to express
+            hardware-related operations. Actual hardware
+            access depends on the target architecture,
+            device definitions, compiler, and supporting code.
+        </p>
+    </section>
+
+    <section>
+        <h2>19. The complete picture</h2>
+
+        <p>
+            A C program is not simply a collection of statements
+            that a computer reads from top to bottom. It passes
+            through a toolchain that prepares code for a specific
+            execution environment.
+        </p>
+
+        <p>
+            On a desktop computer, the operating system and
+            runtime help load and execute the application.
+            On a microcontroller, startup code and firmware
+            preparation establish the environment in which
+            the application runs.
+        </p>
+
+        <p>
+            The underlying principle remains the same:
+            C source code is translated into instructions
+            that the target processor can execute.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Key takeaway:</strong> Understanding
+                preprocessing, compilation, assembly, linking,
+                memory, startup, and execution gives you a
+                foundation for understanding not only C
+                programming, but also compilers, operating
+                systems, and embedded development.
+            </p>
+        </div>
+    </section>
+
+    <div class="closing">
+        <h2>Now you know what happens behind the code.</h2>
+        <p>
+            You have followed a C program from its source file
+            to processor execution, including the special
+            startup and memory requirements of microcontrollers.
+            Next, we can explore the C standards that define
+            how the language is expected to behave.
+        </p>
+    </div>
+
+    <div class="next-topic">
+        <div>
+            <span>Previous topic</span>
+            <a href="features-of-c.html" target="topicFrame">
+                ← Features of C
+            </a>
+        </div>
+
+        <div style="text-align:right">
+            <span>Next topic</span>
+            <a href="c-standards.html" target="topicFrame">
+                C Standards →
+            </a>
+        </div>
+    </div>
+
+</article>
+</main>
+
+<script>
+const progressBar = document.getElementById("progressBar");
+
+function updateProgress() {
+    const scrollTop = window.scrollY;
+    const scrollHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = scrollHeight > 0
+        ? (scrollTop / scrollHeight) * 100
+        : 0;
+
+    progressBar.style.width = progress + "%";
+}
+
+window.addEventListener("scroll", updateProgress, { passive: true });
+window.addEventListener("resize", updateProgress);
+
+updateProgress();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Type Conversion | Trombzo C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--light:#83bdff;--border:rgba(145,174,211,.14);--panel:rgba(255,255,255,.025);--code:#080e19;--green:#72d6a0}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#285b91 #080b12}
+html{background:var(--bg);scroll-behavior:smooth}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{background:radial-gradient(ellipse at 50% 80%,rgba(57,152,255,.14),transparent 60%),repeating-linear-gradient(90deg,rgba(57,152,255,.025) 0 1px,transparent 1px 10px),linear-gradient(180deg,#080b12,#0a101c,#080b12);border-left:1px solid var(--border)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#83bdff,#245b96);border:3px solid #080b12;border-radius:20px}
+body{margin:0;color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 15% 15%,rgba(57,152,255,.1),transparent 30%),radial-gradient(ellipse at 85% 80%,rgba(57,152,255,.07),transparent 32%),repeating-linear-gradient(0deg,rgba(57,152,255,.016) 0 1px,transparent 1px 34px),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12)}
+.page{width:min(790px,calc(100% - 36px));margin:auto;padding:65px 0 85px}
+.eyebrow{color:var(--light);font-size:11px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.15;letter-spacing:-1.5px;background:linear-gradient(100deg,#fff,#83bdff);background-clip:text;color:transparent;margin:12px 0}
+.subtitle{color:var(--muted)}
+h2{font-size:25px;margin:46px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h3{color:var(--light);font-size:18px}
+p,li{color:#c3cedd}strong{color:white}
+.panel,.callout,.interactive{padding:21px;margin:20px 0;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.callout{background:rgba(57,152,255,.065);border-color:rgba(57,152,255,.2)}
+.note{border-left:3px solid var(--blue);padding:14px 17px;background:rgba(57,152,255,.07);border-radius:0 9px 9px 0}
+code{color:#91c8ff;font-family:Consolas,monospace}
+pre{overflow-x:auto;padding:18px;background:var(--code);border:1px solid var(--border);border-radius:10px;color:#dceaff;font:13px/1.75 Consolas,monospace}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
+th{color:var(--light);background:rgba(57,152,255,.07)}td{color:#c3cedd}
+input,select{width:100%;padding:11px;background:#080e19;color:var(--text);border:1px solid var(--border);border-radius:8px;margin:8px 0 14px;font:inherit}
+button{background:linear-gradient(120deg,#287ac7,#3998ff);border:0;border-radius:8px;padding:10px 16px;color:white;font-weight:700;cursor:pointer}
+.result{padding:13px;margin-top:12px;border-radius:8px;background:#080e19;border:1px solid var(--border);color:var(--green);overflow-wrap:anywhere}
+.quiz{padding:17px;margin:17px 0;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+.quiz button{margin:5px}.feedback{margin-top:10px;color:var(--light)}
+.nav{display:flex;justify-content:space-between;gap:15px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+a{color:var(--light);text-decoration:none}a:hover{color:white}
+footer{text-align:center;color:#718198;font-size:12px;margin-top:40px}
+@media(max-width:600px){.page{padding-top:40px}.panel,.callout,.interactive{padding:15px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="page">
+<div class="eyebrow">C Programming · Data Representation · 07</div>
+<h1>Type Conversion</h1>
+<p class="subtitle">Learn how C changes values from one data type to another, how implicit conversions work, and how to perform explicit casts safely.</p>
+
+<div class="callout"><strong>Core concept</strong><p>Type conversion changes the type in which a value is interpreted or represented. C performs some conversions automatically and allows programmers to request others using casts.</p></div>
+
+<h2>01 · Why Convert Types?</h2>
+<p>Programs often combine values from different types. A calculation might use an integer and a floating-point number, or a function might require a particular parameter type.</p>
+<pre><code>int count = 10;
+double average = 4.5;
+double total = count + average;</code></pre>
+<p>Here, the integer value is converted to a floating-point type for the arithmetic operation.</p>
+
+<h2>02 · Implicit Conversion</h2>
+<p>An implicit conversion is performed automatically by the language. It can happen during assignments, arithmetic operations, function calls, and other expressions.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int quantity = 5;
+    double price = 12.75;
+
+    double total = quantity * price;
+
+    printf("Total: %.2f\n", total);
+    return 0;
+}</code></pre>
+<p>The integer operand is converted so the multiplication can be performed using floating-point arithmetic.</p>
+
+<h2>03 · Integer Promotion</h2>
+<p>Integer types smaller than <code>int</code> are commonly promoted to <code>int</code> or <code>unsigned int</code> before many arithmetic operations. This helps expressions use types that are efficient for the processor.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    unsigned char a = 200;
+    unsigned char b = 100;
+
+    int result = a + b;
+
+    printf("%d\n", result);
+    return 0;
+}</code></pre>
+<p>The addition is not necessarily performed as an 8-bit unsigned-char operation. The operands undergo integer promotions first.</p>
+
+<h2>04 · Usual Arithmetic Conversions</h2>
+<p>When arithmetic operands have different arithmetic types, C applies conversion rules to determine a common type for the operation.</p>
+<pre><code>int whole = 8;
+float fraction = 2.5f;
+
+float answer = whole + fraction;</code></pre>
+<p>The integer operand is converted to a floating-point type before addition.</p>
+<div class="note">The exact rules depend on the operand types, their ranks, and whether they are signed or unsigned. Mixed signed and unsigned expressions deserve particular care.</div>
+
+<h2>05 · Explicit Type Casting</h2>
+<p>A cast requests a conversion using the syntax <code>(type) expression</code>.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int total = 17;
+    int count = 5;
+
+    double average =
+        (double)total / count;
+
+    printf("Average: %.2f\n", average);
+    return 0;
+}</code></pre>
+<p>Without the cast, integer division would discard the fractional part before assignment. Casting one operand to <code>double</code> makes the division floating-point division.</p>
+
+<h2>06 · Integer and Floating-Point Conversion</h2>
+<p>Converting a floating-point value to an integer discards the fractional part, moving toward zero when the value is representable.</p>
+<table>
+<tr><th>Expression</th><th>Result</th></tr>
+<tr><td><code>(int) 8.9</code></td><td>8</td></tr>
+<tr><td><code>(int) 8.1</code></td><td>8</td></tr>
+<tr><td><code>(int) -8.9</code></td><td>-8</td></tr>
+<tr><td><code>(double) 12</code></td><td>12.0</td></tr>
+</table>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    double measurement = 23.85;
+    int whole = (int)measurement;
+
+    printf("Original: %.2f\n", measurement);
+    printf("Converted: %d\n", whole);
+
+    return 0;
+}</code></pre>
+
+<h2>07 · Narrowing Conversions</h2>
+<p>A narrowing conversion moves a value into a type that may have a smaller range or less precision. Some information can be lost.</p>
+<pre><code>int large = 1000;
+unsigned char small = (unsigned char)large;</code></pre>
+<p>The result depends on the range of the destination type and the applicable conversion rules. Do not assume a narrowing conversion preserves every value.</p>
+
+<h2>08 · Signed and Unsigned Conversions</h2>
+<p>Mixing signed and unsigned integer types can produce surprising comparisons because the usual arithmetic conversions may convert a signed operand to an unsigned type.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int signed_value = -1;
+    unsigned int unsigned_value = 1;
+
+    if (signed_value &lt; unsigned_value)
+        puts("Signed value is smaller");
+    else
+        puts("Comparison result may surprise you");
+
+    return 0;
+}</code></pre>
+<p>For portable and readable code, avoid unnecessary mixing of signed and unsigned values. Use types that accurately represent the intended domain.</p>
+
+<h2>09 · Conversion in Function Calls</h2>
+<p>Function parameters have declared types. Arguments are converted as required when passed to a function with a prototype.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+void display(double value)
+{
+    printf("%.2f\n", value);
+}
+
+int main(void)
+{
+    int score = 95;
+    display(score);
+    return 0;
+}</code></pre>
+<p>The integer argument is converted to the function's <code>double</code> parameter type.</p>
+
+<h2>10 · Conversion and Hardware</h2>
+<ul>
+<li><strong>Integer extension:</strong> A smaller integer value may be extended when used in a wider arithmetic operation.</li>
+<li><strong>Floating-point unit:</strong> CPUs commonly have instructions for converting between integer and floating-point representations.</li>
+<li><strong>Registers:</strong> A compiler selects instructions and register widths appropriate to the converted type.</li>
+<li><strong>Memory:</strong> Assigning a converted value to an object stores it using the destination object's representation.</li>
+<li><strong>Performance:</strong> Some conversions are inexpensive; others may require additional instructions.</li>
+</ul>
+
+<h2>11 · Interactive Conversion Demonstration</h2>
+<div class="interactive">
+<label for="number">Enter a decimal value</label>
+<input id="number" type="number" step="any" value="17.85">
+<label for="conversion">Choose a conversion</label>
+<select id="conversion">
+<option value="int">Convert to int</option>
+<option value="float">Convert to float</option>
+<option value="round">Round to nearest integer (JavaScript demo)</option>
+</select>
+<button onclick="convert()">Convert</button>
+<div class="result" id="conversionResult">Integer conversion: 17</div>
+</div>
+
+<h2>12 · Common Mistakes</h2>
+<ul>
+<li>Assuming casting always makes a conversion safe.</li>
+<li>Using integer division when a fractional result is required.</li>
+<li>Ignoring loss of precision when converting floating-point values.</li>
+<li>Mixing signed and unsigned values without checking the rules.</li>
+<li>Assuming a cast changes the original variable's declared type.</li>
+</ul>
+
+<h2>13 · Knowledge Check</h2>
+<div class="quiz"><p><strong>1. What is implicit conversion?</strong></p><button onclick="q(this,true)">Automatic conversion by the language</button><button onclick="q(this,false)">Conversion only using pointers</button><div class="feedback"></div></div>
+<div class="quiz"><p><strong>2. What is (int) 9.7?</strong></p><button onclick="q(this,false)">10</button><button onclick="q(this,true)">9</button><div class="feedback"></div></div>
+<div class="quiz"><p><strong>3. What does a cast do?</strong></p><button onclick="q(this,true)">Requests a conversion for an expression</button><button onclick="q(this,false)">Changes the declared type of every variable</button><div class="feedback"></div></div>
+
+<h2>14 · Summary</h2>
+<div class="callout"><ul><li>C performs implicit conversions in many expressions.</li><li>Casts request explicit conversions.</li><li>Integer promotions affect small integer types.</li><li>Floating-to-integer conversion discards the fractional part when representable.</li><li>Mixed signed and unsigned expressions need care.</li></ul></div>
+
+<div class="nav"><a href="type-sizes.html" target="topicFrame">← Previous: Type Sizes</a><a href="bit-fields.html" target="topicFrame">Next: Bit Fields →</a></div>
+<footer>Trombzo C Notes · Data Representation</footer>
+</main>
+<script>
+function convert(){
+ const n=Number(document.getElementById("number").value);
+ const mode=document.getElementById("conversion").value;
+ const out=document.getElementById("conversionResult");
+ if(!Number.isFinite(n)){out.textContent="Enter a valid number.";return}
+ if(mode==="int"){
+  if(n>2147483647||n< -2147483648){out.textContent="Outside the common 32-bit int range used by this demo.";return}
+  out.textContent="Integer conversion: "+Math.trunc(n);
+ }else if(mode==="float"){
+  out.textContent="JavaScript Number approximation of a C float: "+Math.fround(n);
+ }else{
+  out.textContent="Rounded value: "+Math.round(n)+" (This demo uses JavaScript rounding, not a C cast.)";
+ }
+}
+function q(b,ok){const f=b.parentElement.querySelector(".feedback");f.textContent=ok?"Correct!":"Review the concept and try again.";f.style.color=ok?"#72d6a0":"#ff8585"}
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>String Representation | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 15% 15%,rgba(0,135,255,.2),transparent 38%),radial-gradient(ellipse at 85% 80%,rgba(90,60,220,.13),transparent 38%),#080b12}
+body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.22;pointer-events:none;background:repeating-linear-gradient(120deg,transparent 0 55px,rgba(77,151,255,.12) 56px 57px),repeating-linear-gradient(30deg,transparent 0 55px,rgba(77,151,255,.08) 56px 57px)}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;z-index:20}#progress{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+article{width:min(790px,calc(100% - 40px));margin:auto;padding:72px 0 90px}
+.eyebrow{color:var(--blue-light);font-size:12px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(38px,7vw,62px);line-height:1.06;letter-spacing:-2px;margin:17px 0;background:linear-gradient(110deg,#fff,#83bdff);color:transparent;background-clip:text}
+.intro{font-size:18px;line-height:1.8;color:#b8c7da}
+.meta{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 28px}.meta span{font-size:12px;color:#a9c9ed;border:1px solid var(--border);background:#101b2b;padding:7px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:38px 0}h2{font-size:25px;margin-bottom:15px}h3{font-size:18px;margin:22px 0 10px;color:#dceaff}
+p,li{font-size:15.5px;line-height:1.85;color:var(--muted)}p{margin:11px 0}ul,ol{padding-left:23px;margin:12px 0}strong{color:#eaf3ff}
+pre{white-space:pre-wrap;overflow:auto;background:#07111f;border:1px solid rgba(91,155,255,.22);border-radius:13px;padding:19px;margin:16px 0;color:#c9e2ff;font:14px/1.8 Consolas,monospace}
+.note{padding:17px 19px;margin:18px 0;background:rgba(35,105,190,.09);border:1px solid rgba(80,155,255,.2);border-left:3px solid var(--blue);border-radius:10px}
+.diagram{margin:20px 0;padding:20px;background:rgba(11,24,41,.88);border:1px solid var(--border);border-radius:15px}
+.cells{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}.cell{min-width:44px;padding:12px 5px;text-align:center;background:#10243a;border:1px solid #28517a;border-radius:8px;color:#d9edff;font:16px Consolas}.cell small{display:block;font:10px Arial;color:#8faac6;margin-top:5px}
+button{background:#142d49;color:#d9edff;border:1px solid #315b83;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:700;margin:4px}button:hover{background:#1c4771}
+.output{background:#050a12;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:13px;color:#9dccff;font:14px/1.7 Consolas,monospace;min-height:45px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th,td{padding:12px;border:1px solid var(--border);text-align:left;color:var(--muted)}th{color:#dceaff;background:#122239}
+.closing{margin-top:45px;padding:23px;border:1px solid rgba(80,155,255,.25);border-radius:15px;background:linear-gradient(120deg,rgba(24,75,130,.25),rgba(10,20,35,.6))}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px}.next-topic a{color:#9dccff;text-decoration:none;border:1px solid var(--border);padding:12px 15px;border-radius:9px}
+@media(max-width:600px){article{padding-top:48px}.next-topic{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div id="progress"></div></div>
+<main><article>
+<div class="eyebrow">Strings · How Text Is Stored</div>
+<h1>String Representation.</h1>
+<p class="intro">C does not have a separate built-in string data type. Instead, it represents a string as a sequence of character values stored in memory and finished by a special marker called the null character.</p>
+<div class="meta"><span>String literals</span><span>Memory layout</span><span>Input and output</span></div><hr>
+
+<section>
+<h2>1. What is a string in C?</h2>
+<p>A C string is a sequence of characters followed by a terminating null character, written as <code>'\0'</code>. That final character tells string-processing functions where the text ends.</p>
+<pre>char word[] = "HELLO";</pre>
+<p>This array contains six character elements: five visible letters and one terminator.</p>
+<div class="note"><p><strong>Key definition:</strong> A C string is not simply any group of characters. It must have a valid null terminator within the accessible array storage.</p></div>
+</section>
+
+<section>
+<h2>2. How a string literal is written</h2>
+<p>String literals use double quotation marks:</p>
+<pre>"Hello"
+"Computer"
+"C programming"
+"12345"</pre>
+<p>When a string literal is used to initialise a character array, its characters and the terminating null character are copied into that array if there is enough room.</p>
+<pre>char message[] = "Hi";</pre>
+<p>The array has three elements: <code>'H'</code>, <code>'i'</code>, and <code>'\0'</code>.</p>
+</section>
+
+<section>
+<h2>3. Visualising a string in memory</h2>
+<div class="diagram">
+<strong>String: "CODE"</strong>
+<div class="cells">
+<div class="cell">C<small>index 0</small></div><div class="cell">O<small>index 1</small></div><div class="cell">D<small>index 2</small></div><div class="cell">E<small>index 3</small></div><div class="cell">0<small>index 4</small></div>
+</div>
+<p>The last element stores the null character. It is represented by a zero value, not by the printable digit character <code>'0'</code>.</p>
+</div>
+<p>Each element has its own address. The elements are contiguous because the string is stored in a character array. The terminating character occupies one additional array element.</p>
+<p><strong>Hardware view:</strong> The CPU sees stored numeric values in memory. It does not inherently know that those values represent a word. The C library's string functions follow the convention of continuing through character elements until they encounter a zero-valued character.</p>
+</section>
+
+<section>
+<h2>4. Array size versus string length</h2>
+<p>Consider:</p>
+<pre>char name[10] = "Sam";</pre>
+<p>The array has ten elements, but the string contains three visible characters. The remaining elements are zero-initialised because the array was initialised with fewer values than its size.</p>
+<table>
+<tr><th>Expression</th><th>Meaning</th></tr>
+<tr><td><code>sizeof name</code></td><td>Total size of the array in C bytes: 10.</td></tr>
+<tr><td><code>strlen(name)</code></td><td>Number of characters before the terminator: 3.</td></tr>
+<tr><td><code>name[3]</code></td><td>The terminating null character.</td></tr>
+</table>
+<p><code>strlen</code> is declared in <code>&lt;string.h&gt;</code>. It counts characters until the first null character. It does not count the terminator itself.</p>
+</section>
+
+<section>
+<h2>5. The difference between character and string literals</h2>
+<pre>char letter = 'A';
+char word[] = "A";</pre>
+<p><code>'A'</code> is a character constant. <code>"A"</code> is a string literal containing the character <code>A</code> followed by a null character.</p>
+<p>They are not interchangeable. A character is one value; a string is a sequence that follows the null-termination convention.</p>
+</section>
+
+<section>
+<h2>6. String literals and arrays</h2>
+<p>A character array initialised from a string literal is modifiable:</p>
+<pre>char text[] = "CAT";
+text[0] = 'B';</pre>
+<p>After the assignment, the array contains the string <code>"BAT"</code>.</p>
+<p>A pointer to a string literal is different:</p>
+<pre>const char *text = "CAT";</pre>
+<p>The pointer refers to a string literal. Do not attempt to modify the literal through that pointer. Using <code>const</code> communicates that the characters should not be changed.</p>
+<div class="note"><p><strong>Memory distinction:</strong> The array declaration creates an array object that can be modified. A string literal has static storage duration, and attempting to modify it has undefined behavior. The compiler may place literal storage in a read-only memory region.</p></div>
+</section>
+
+<section>
+<h2>7. Escape sequences inside strings</h2>
+<p>Some characters are written using escape sequences because they have special meanings or are difficult to type directly.</p>
+<table>
+<tr><th>Sequence</th><th>Meaning</th></tr>
+<tr><td><code>\n</code></td><td>Newline</td></tr>
+<tr><td><code>\t</code></td><td>Horizontal tab</td></tr>
+<tr><td><code>\\</code></td><td>Backslash</td></tr>
+<tr><td><code>\"</code></td><td>Double quotation mark</td></tr>
+<tr><td><code>\0</code></td><td>Null character</td></tr>
+</table>
+<pre>printf("First line\nSecond line\n");
+printf("A\tB\tC\n");</pre>
+<p>The compiler interprets these sequences when it translates the source code into the program's string data.</p>
+</section>
+
+<section>
+<h2>8. Adjacent string literals</h2>
+<p>C joins adjacent string literals during translation:</p>
+<pre>char message[] =
+    "Learning "
+    "C programming";</pre>
+<p>This creates one combined string. The compiler places the resulting characters and one terminating null character into the array.</p>
+</section>
+
+<section>
+<h2>9. Reading and printing strings</h2>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char name[30];
+
+    printf("Enter one word: ");
+
+    if (scanf("%29s", name) == 1)
+        printf("Welcome, %s\n", name);
+
+    return 0;
+}</pre>
+<p>The <code>%s</code> conversion reads a sequence of non-whitespace characters and appends a null character. The width limit ensures space remains for that terminator.</p>
+<p>To read a line containing spaces, use <code>fgets</code>:</p>
+<pre>char sentence[100];
+
+if (fgets(sentence, sizeof sentence, stdin) != NULL)
+    printf("%s", sentence);</pre>
+</section>
+
+<section>
+<h2>10. How string output works inside a computer</h2>
+<p>When the program calls <code>printf("%s", text)</code>, the formatted-output library processes the string according to the <code>%s</code> conversion. It reads character values until it reaches the null terminator, then sends the resulting output through the program's output stream.</p>
+<p>At the hardware level, the processor performs memory reads and executes the library code. The operating system or runtime environment handles the connection to the terminal or output device. The screen's pixels are controlled by a separate graphics and display system.</p>
+</section>
+
+<section>
+<h2>11. Interactive string inspector</h2>
+<div class="diagram">
+<p>Choose a sample string to inspect its character count and array storage size.</p>
+<button onclick="inspect('CAT')">CAT</button><button onclick="inspect('HELLO')">HELLO</button><button onclick="inspect('C NOTES')">C NOTES</button>
+<div class="cells" id="stringCells"></div>
+<div class="output" id="stringInfo">Choose a string.</div>
+</div>
+</section>
+
+<section>
+<h2>12. Common mistakes</h2>
+<ul>
+<li>Forgetting that a string needs a terminating null character.</li>
+<li>Confusing <code>sizeof</code> with <code>strlen</code>.</li>
+<li>Trying to modify a string literal.</li>
+<li>Passing a non-terminated character array to a string function.</li>
+<li>Assuming <code>scanf("%s", ...)</code> reads spaces as part of one string.</li>
+</ul>
+</section>
+
+<div class="closing">
+<h2>A string is a convention built on character storage.</h2>
+<p>C strings become easier to understand when you picture the actual sequence of character elements and the final null character. That single marker is what allows standard string functions to know where the text ends.</p>
+</div>
+<div class="next-topic">
+<a href="character-arrays.html" target="topicFrame">← Character Arrays</a>
+<a href="null-terminators.html" target="topicFrame">Next: Null Terminators →</a>
+</div>
+</article></main>
+<script>
+function inspect(s){
+ const box=document.getElementById("stringCells");
+ box.innerHTML="";
+ for(let i=0;i<s.length;i++){
+  const c=document.createElement("div");c.className="cell";
+  c.textContent=s[i];
+  const small=document.createElement("small");small.textContent="index "+i;c.appendChild(small);box.appendChild(c);
+ }
+ const end=document.createElement("div");end.className="cell";end.textContent="0";
+ const small=document.createElement("small");small.textContent="\\0 terminator";end.appendChild(small);box.appendChild(end);
+ document.getElementById("stringInfo").textContent=
+ "Visible characters: "+s.length+". Required elements for this string: "+(s.length+1)+", including the null terminator.";
+}
+window.addEventListener("scroll",()=>{let m=document.documentElement.scrollHeight-innerHeight;document.getElementById("progress").style.width=(m>0?scrollY/m*100:0)+"%"});
+</script>
+</body>
+</html>

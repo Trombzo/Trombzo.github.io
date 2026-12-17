@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Structures | Trombzo C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--light:#83bdff;--border:rgba(145,174,211,.14);--panel:rgba(255,255,255,.025);--code:#080e19;--green:#72d6a0}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#285b91 #080b12}
+html{background:var(--bg);scroll-behavior:smooth}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{
+ background:
+ radial-gradient(ellipse at 50% 65%,rgba(57,152,255,.15),transparent 60%),
+ repeating-linear-gradient(90deg,rgba(57,152,255,.025) 0 1px,transparent 1px 12px),
+ linear-gradient(180deg,#080b12,#0a101c,#080b12);
+ border-left:1px solid var(--border)
+}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#83bdff,#245b96);border:3px solid #080b12;border-radius:20px}
+body{
+ margin:0;color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 85% 12%,rgba(57,152,255,.11),transparent 32%),
+ radial-gradient(ellipse at 12% 85%,rgba(57,152,255,.065),transparent 34%),
+ repeating-linear-gradient(0deg,rgba(57,152,255,.018) 0 1px,transparent 1px 32px),
+ repeating-linear-gradient(90deg,rgba(57,152,255,.014) 0 1px,transparent 1px 32px),
+ linear-gradient(145deg,#080b12,#0a101c 55%,#080b12)
+}
+.page{width:min(790px,calc(100% - 36px));margin:auto;padding:65px 0 85px}
+.eyebrow{color:var(--light);font-size:11px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.15;letter-spacing:-1.5px;background:linear-gradient(100deg,#fff,#83bdff);background-clip:text;color:transparent;margin:12px 0}
+.subtitle{color:var(--muted)}
+h2{font-size:25px;margin:46px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h3{color:var(--light);font-size:18px}
+p,li{color:#c3cedd}
+strong{color:white}
+.panel,.callout,.interactive{padding:21px;margin:20px 0;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.callout{background:rgba(57,152,255,.065);border-color:rgba(57,152,255,.2)}
+.note{border-left:3px solid var(--blue);padding:14px 17px;background:rgba(57,152,255,.07);border-radius:0 9px 9px 0}
+code{color:#91c8ff;font-family:Consolas,monospace}
+pre{overflow-x:auto;padding:18px;background:var(--code);border:1px solid var(--border);border-radius:10px;color:#dceaff;font:13px/1.75 Consolas,monospace}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
+th{color:var(--light);background:rgba(57,152,255,.07)}
+td{color:#c3cedd}
+input{width:100%;padding:11px;background:#080e19;color:var(--text);border:1px solid var(--border);border-radius:8px;margin:8px 0 14px;font:inherit}
+button{background:linear-gradient(120deg,#287ac7,#3998ff);border:0;border-radius:8px;padding:10px 16px;color:white;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+.result{padding:13px;margin-top:12px;border-radius:8px;background:#080e19;border:1px solid var(--border);color:var(--green);overflow-wrap:anywhere}
+.quiz{padding:17px;margin:17px 0;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+.quiz button{margin:5px}
+.feedback{margin-top:10px;color:var(--light)}
+.nav{display:flex;justify-content:space-between;gap:15px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+a{color:var(--light);text-decoration:none}
+a:hover{color:white}
+footer{text-align:center;color:#718198;font-size:12px;margin-top:40px}
+@media(max-width:600px){.page{padding-top:40px}.panel,.callout,.interactive{padding:15px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="page">
+
+<div class="eyebrow">C Programming · Data Representation · 10</div>
+<h1>Structures</h1>
+<p class="subtitle">Learn how C groups related variables into one user-defined type, how structures occupy memory, and how they are used in real programs.</p>
+
+<div class="callout">
+<strong>Core concept</strong>
+<p>A structure is a user-defined data type that groups multiple members, potentially of different types, into a single object. Each member has its own storage within the structure.</p>
+</div>
+
+<h2>01 · Why Do We Need Structures?</h2>
+<p>Imagine a program that stores information about a device. It needs the device ID, its temperature, its operating status, and its name.</p>
+<p>Without a structure, these values might be stored in separate variables. As the program grows, keeping related information together becomes difficult.</p>
+<pre><code>int device_id = 101;
+float temperature = 28.5f;
+char status = 'A';
+char device_name[30] = "Sensor";</code></pre>
+<p>A structure groups these related values into one object, making the program easier to organize and maintain.</p>
+
+<h2>02 · Declaring a Structure</h2>
+<p>The <code>struct</code> keyword defines a structure type.</p>
+<pre><code>struct Device
+{
+    int id;
+    float temperature;
+    char status;
+    char name[30];
+};</code></pre>
+<p>This declaration defines a type called <code>struct Device</code>. It does not, by itself, create a variable.</p>
+
+<h2>03 · Creating Structure Variables</h2>
+<p>After defining a structure type, declare variables of that type.</p>
+<pre><code>struct Device first_device;
+struct Device second_device;</code></pre>
+<p>Each structure variable has its own members and its own storage.</p>
+
+<h2>04 · Accessing Members with the Dot Operator</h2>
+<p>The dot operator accesses a member of a structure object.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Device
+{
+    int id;
+    float temperature;
+    char status;
+};
+
+int main(void)
+{
+    struct Device sensor;
+
+    sensor.id = 101;
+    sensor.temperature = 28.5f;
+    sensor.status = 'A';
+
+    printf("ID: %d\n", sensor.id);
+    printf("Temperature: %.1f\n",
+           sensor.temperature);
+    printf("Status: %c\n", sensor.status);
+
+    return 0;
+}</code></pre>
+
+<h2>05 · Initializing Structures</h2>
+<p>A structure can be initialized when it is declared.</p>
+<pre><code>struct Point
+{
+    int x;
+    int y;
+};
+
+int main(void)
+{
+    struct Point p1 = {10, 20};
+
+    struct Point p2 = {
+        .x = 5,
+        .y = 15
+    };
+
+    return 0;
+}</code></pre>
+<p>Designated initializers make it clear which member receives each value. They are especially helpful when a structure contains many members.</p>
+
+<h2>06 · Arrays of Structures</h2>
+<p>An array of structures stores multiple records of the same structure type.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Product
+{
+    int id;
+    float price;
+};
+
+int main(void)
+{
+    struct Product products[3] = {
+        {101, 25.50f},
+        {102, 49.99f},
+        {103, 12.75f}
+    };
+
+    for (int i = 0; i &lt; 3; i++)
+    {
+        printf("ID: %d, Price: %.2f\n",
+               products[i].id,
+               products[i].price);
+    }
+
+    return 0;
+}</code></pre>
+<p>Each array element is a complete structure object. The program uses an index to select a record and the dot operator to access its members.</p>
+
+<h2>07 · Pointers to Structures</h2>
+<p>A pointer can store the address of a structure object. This is useful when passing large structures to functions or working with dynamically allocated records.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Point
+{
+    int x;
+    int y;
+};
+
+int main(void)
+{
+    struct Point p = {10, 20};
+    struct Point *ptr = &amp;p;
+
+    printf("X = %d\n", ptr-&gt;x);
+    printf("Y = %d\n", ptr-&gt;y);
+
+    return 0;
+}</code></pre>
+<p>The arrow operator <code>-&gt;</code> accesses a member through a pointer. The expression <code>ptr-&gt;x</code> is equivalent to <code>(*ptr).x</code>.</p>
+
+<h2>08 · Passing Structures to Functions</h2>
+<p>A structure can be passed to a function by value. The function receives its own parameter object initialized from the argument.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Rectangle
+{
+    float width;
+    float height;
+};
+
+float area(struct Rectangle r)
+{
+    return r.width * r.height;
+}
+
+int main(void)
+{
+    struct Rectangle box = {5.0f, 3.0f};
+
+    printf("Area: %.2f\n", area(box));
+    return 0;
+}</code></pre>
+<p>Passing by value is convenient for small structures. For larger structures, passing a pointer to a constant structure can avoid copying the entire object when the function only needs to read it.</p>
+<pre><code>float area(const struct Rectangle *r)
+{
+    return r-&gt;width * r-&gt;height;
+}</code></pre>
+
+<h2>09 · Structures and Memory Layout</h2>
+<p>Structure members are stored in declaration order, with possible padding between members and after the final member. Padding supports alignment requirements.</p>
+<pre><code>struct Example
+{
+    char a;
+    int b;
+    char c;
+};</code></pre>
+<div class="panel">
+<h3>Conceptual layout</h3>
+<pre><code>+-------+-------------------+
+| char a| padding (possible)|
++-------+-------------------+
+|          int b            |
++---------------------------+
+| char c| padding (possible)|
++-------+-------------------+</code></pre>
+<p>This is an illustration, not a guaranteed byte layout. The compiler and target platform determine the actual padding and alignment.</p>
+</div>
+
+<h2>10 · Measuring Structure Members</h2>
+<p>The <code>sizeof</code> operator can measure the size of a structure and its individual members.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Record
+{
+    char code;
+    int value;
+    double measurement;
+};
+
+int main(void)
+{
+    struct Record r;
+
+    printf("Whole structure: %zu\n", sizeof r);
+    printf("code member: %zu\n", sizeof r.code);
+    printf("value member: %zu\n", sizeof r.value);
+    printf("measurement: %zu\n", sizeof r.measurement);
+
+    return 0;
+}</code></pre>
+<p>The sum of the member sizes may be smaller than the total structure size because of padding.</p>
+
+<h2>11 · Nested Structures</h2>
+<p>A structure can contain another structure as one of its members. This is called a nested structure.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Date
+{
+    int day;
+    int month;
+    int year;
+};
+
+struct Employee
+{
+    int id;
+    char name[30];
+    struct Date joining_date;
+};
+
+int main(void)
+{
+    struct Employee e = {
+        .id = 501,
+        .name = "Alex",
+        .joining_date = {
+            .day = 12,
+            .month = 6,
+            .year = 2025
+        }
+    };
+
+    printf("Employee ID: %d\n", e.id);
+    printf("Name: %s\n", e.name);
+    printf("Joining year: %d\n",
+           e.joining_date.year);
+
+    return 0;
+}</code></pre>
+<p>Nested structures help organize complex information into meaningful parts.</p>
+
+<h2>12 · Structures and Dynamic Memory</h2>
+<p>Structures can be allocated dynamically using functions such as <code>malloc()</code>. This is useful when the number of records is not known at compile time.</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+struct Node
+{
+    int data;
+    struct Node *next;
+};
+
+int main(void)
+{
+    struct Node *node = malloc(sizeof *node);
+
+    if (node == NULL)
+        return 1;
+
+    node-&gt;data = 42;
+    node-&gt;next = NULL;
+
+    printf("Data: %d\n", node-&gt;data);
+
+    free(node);
+    return 0;
+}</code></pre>
+<p>This is a basic building block of a linked list. The <code>next</code> pointer can refer to another node of the same structure type.</p>
+
+<h2>13 · Structure Versus Array</h2>
+<table>
+<tr><th>Array</th><th>Structure</th></tr>
+<tr><td>Stores elements of one type.</td><td>Can store members of different types.</td></tr>
+<tr><td>Accessed using an index.</td><td>Accessed using member names.</td></tr>
+<tr><td>Elements have the same type.</td><td>Members can have different types.</td></tr>
+<tr><td>Useful for collections of similar values.</td><td>Useful for grouped records.</td></tr>
+</table>
+
+<h2>14 · Structure Versus Union</h2>
+<table>
+<tr><th>Structure</th><th>Union</th></tr>
+<tr><td>Members have separate storage.</td><td>Members share storage.</td></tr>
+<tr><td>All members can hold values simultaneously.</td><td>One member is normally treated as active at a time.</td></tr>
+<tr><td>Size accounts for all members and padding.</td><td>Size accommodates the largest member and alignment.</td></tr>
+</table>
+
+<h2>15 · Structures in Real Applications</h2>
+<ul>
+<li><strong>Student records:</strong> Store IDs, marks, names, and other related fields.</li>
+<li><strong>Embedded systems:</strong> Represent sensor readings and application state.</li>
+<li><strong>Operating systems:</strong> Organize process, file, and device information.</li>
+<li><strong>Networking:</strong> Represent parsed protocol information using carefully defined fields.</li>
+<li><strong>Games:</strong> Store position, velocity, health, and other entity properties.</li>
+<li><strong>Data structures:</strong> Build linked lists, trees, queues, and graphs.</li>
+</ul>
+
+<h2>16 · Hardware Connection</h2>
+<p>Structures are a language-level way to group data. The compiler translates member access into memory operations using the actual layout of the object.</p>
+<ul>
+<li><strong>Memory addresses:</strong> Each member has an offset within its containing structure.</li>
+<li><strong>Alignment:</strong> The compiler may insert padding to satisfy alignment rules.</li>
+<li><strong>CPU instructions:</strong> Member access becomes loads and stores using calculated addresses.</li>
+<li><strong>Cache behavior:</strong> Grouping related fields can influence how data is accessed in memory.</li>
+<li><strong>Pointers:</strong> Structure pointers let programs refer to records without copying them.</li>
+</ul>
+
+<h2>17 · Interactive Structure Size Estimator</h2>
+<p>This simple demonstration estimates a structure's member-size total. It deliberately does not guess alignment or padding, because those depend on the implementation.</p>
+<div class="interactive">
+<label for="members">Enter member sizes in bytes, separated by commas</label>
+<input id="members" value="1,4,8,2">
+<button onclick="structureEstimate()">Estimate member total</button>
+<div class="result" id="structureResult">Member-size total: 15 bytes. Actual structure size may be larger due to padding.</div>
+</div>
+
+<h2>18 · Complete Mini Project: Product Records</h2>
+<p>This example combines structures, arrays, loops, functions, and formatted output into a small record-management program.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+#define PRODUCT_COUNT 3
+
+struct Product
+{
+    int id;
+    char name[30];
+    float price;
+};
+
+void display_product(struct Product p)
+{
+    printf("ID: %d\n", p.id);
+    printf("Name: %s\n", p.name);
+    printf("Price: %.2f\n\n", p.price);
+}
+
+int main(void)
+{
+    struct Product products[PRODUCT_COUNT] = {
+        {101, "Keyboard", 799.00f},
+        {102, "Mouse", 399.00f},
+        {103, "Monitor", 6500.00f}
+    };
+
+    for (int i = 0; i &lt; PRODUCT_COUNT; i++)
+    {
+        display_product(products[i]);
+    }
+
+    return 0;
+}</code></pre>
+<p>The array stores several product records. The function receives each record and displays its members. This approach is useful for inventory systems, student records, and other applications that manage collections of related information.</p>
+
+<h2>19 · Common Mistakes</h2>
+<ul>
+<li>Forgetting the semicolon after a structure definition.</li>
+<li>Using the dot operator on a pointer instead of the arrow operator.</li>
+<li>Assuming all structure members are stored without padding.</li>
+<li>Confusing a structure type declaration with the creation of a structure variable.</li>
+<li>Returning or passing large structures unnecessarily when a pointer would be more appropriate.</li>
+<li>Using uninitialized structure members before assigning values.</li>
+<li>Assuming a structure's raw memory layout is automatically portable between different systems.</li>
+</ul>
+
+<h2>20 · Knowledge Check</h2>
+<div class="quiz">
+<p><strong>1. Which keyword defines a structure?</strong></p>
+<button onclick="q(this,false)">union</button>
+<button onclick="q(this,true)">struct</button>
+<button onclick="q(this,false)">typedef</button>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz">
+<p><strong>2. Which operator accesses a member through a structure pointer?</strong></p>
+<button onclick="q(this,false)">.</button>
+<button onclick="q(this,true)">-&gt;</button>
+<button onclick="q(this,false)">::</button>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz">
+<p><strong>3. Can a structure contain another structure?</strong></p>
+<button onclick="q(this,true)">Yes</button>
+<button onclick="q(this,false)">No</button>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz">
+<p><strong>4. Why might a structure occupy more memory than its members' size total?</strong></p>
+<button onclick="q(this,true)">Alignment and padding</button>
+<button onclick="q(this,false)">The compiler stores every member twice</button>
+<div class="feedback"></div>
+</div>
+
+<h2>21 · Final Summary</h2>
+<div class="callout">
+<ul>
+<li>Structures group related members into one user-defined type.</li>
+<li>Members can have different data types.</li>
+<li>The dot operator accesses members directly.</li>
+<li>The arrow operator accesses members through pointers.</li>
+<li>Arrays of structures can store collections of records.</li>
+<li>Padding and alignment affect memory layout.</li>
+<li>Structures are fundamental to many real-world C data structures and applications.</li>
+</ul>
+</div>
+
+<div class="nav">
+<a href="unions.html" target="topicFrame">← Previous: Unions</a>
+<a href="bit-fields.html" target="topicFrame">Review: Bit Fields ↑</a>
+</div>
+
+<footer>Trombzo C Notes · Data Representation</footer>
+</main>
+
+<script>
+function structureEstimate(){
+ const raw=document.getElementById("members").value;
+ const out=document.getElementById("structureResult");
+ const sizes=raw.split(",").map(x=>Number(x.trim()));
+
+ if(!sizes.length || sizes.some(x=>!Number.isInteger(x)||x<1)){
+  out.textContent="Enter positive whole-number member sizes separated by commas.";
+  return;
+ }
+
+ const total=sizes.reduce((sum,n)=>sum+n,0);
+ out.textContent="Member-size total: "+total+
+ " bytes. Actual structure size may be larger due to alignment and padding.";
+}
+
+function q(button,correct){
+ const feedback=button.parentElement.querySelector(".feedback");
+ feedback.textContent=correct
+  ?"Correct! You understood the concept."
+  :"Not quite. Review the explanation and try again.";
+ feedback.style.color=correct?"#72d6a0":"#ff8585";
+}
+</script>
+</body>
+</html>

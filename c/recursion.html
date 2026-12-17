@@ -1,0 +1,1006 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Understand recursion in C, including base cases, recursive calls, stack frames, memory usage and hardware execution.">
+<title>Recursion | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --panel: #0d1625;
+    --panel-light: #111f32;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+    --green: #62d6a0;
+    --orange: #ffbd72;
+    --red: #ff8585;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #0b1423; }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(#3998ff, #385879);
+    border-radius: 10px;
+}
+
+/* Recursive-ring background */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 75% 18%, rgba(57,152,255,.13), transparent 27%),
+        radial-gradient(circle at 15% 75%, rgba(35,95,170,.11), transparent 30%),
+        linear-gradient(135deg, #080b12, #0a1220 55%, #080b12);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: .2;
+    background:
+        repeating-radial-gradient(
+            circle at 78% 20%,
+            transparent 0,
+            transparent 43px,
+            rgba(90,160,255,.12) 44px,
+            transparent 45px
+        );
+    mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 100;
+    background: rgba(255,255,255,.04);
+}
+
+#readingProgress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+}
+
+main {
+    width: 100%;
+    padding: 1px 22px;
+}
+
+article {
+    width: 100%;
+    max-width: 800px;
+    margin: auto;
+    padding: 76px 0 90px;
+}
+
+.chapter-label {
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+}
+
+h1 {
+    font-size: clamp(38px, 7vw, 62px);
+    letter-spacing: -2.7px;
+    line-height: 1.08;
+    margin-bottom: 19px;
+    background: linear-gradient(110deg, #fff 20%, #8fc5ff 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.intro {
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.85;
+    max-width: 700px;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.meta span {
+    color: #a9cfff;
+    background: rgba(57,152,255,.09);
+    border: 1px solid rgba(57,152,255,.18);
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 11px;
+    letter-spacing: .3px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 35px 0;
+}
+
+section {
+    margin: 39px 0;
+    scroll-margin-top: 30px;
+}
+
+h2 {
+    font-size: 25px;
+    letter-spacing: -.6px;
+    margin-bottom: 16px;
+}
+
+h3 {
+    font-size: 17px;
+    margin: 23px 0 10px;
+    color: #c9e2ff;
+}
+
+p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 12px 0;
+}
+
+strong { color: var(--text); }
+
+.highlight { color: var(--blue-light); font-weight: 650; }
+
+ul, ol {
+    margin: 14px 0 14px 22px;
+    color: var(--muted);
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+li { padding-left: 4px; margin: 5px 0; }
+
+.code-box {
+    position: relative;
+    margin: 17px 0;
+    border: 1px solid var(--border);
+    background: #070d17;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.code-title {
+    padding: 11px 15px;
+    color: #9fcaff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: rgba(57,152,255,.07);
+    border-bottom: 1px solid var(--border);
+}
+
+pre {
+    padding: 19px;
+    overflow-x: auto;
+    color: #d6e7fa;
+    font: 13px/1.9 "SFMono-Regular", Consolas, monospace;
+    white-space: pre;
+}
+
+.note {
+    border-left: 3px solid var(--blue);
+    padding: 15px 17px;
+    margin: 19px 0;
+    background: rgba(57,152,255,.065);
+    border-radius: 0 9px 9px 0;
+}
+
+.note p { margin: 0; font-size: 14px; }
+
+.warning {
+    border-left-color: var(--orange);
+    background: rgba(255,189,114,.06);
+}
+
+.hardware {
+    border: 1px solid rgba(57,152,255,.2);
+    background: linear-gradient(135deg, rgba(18,43,72,.7), rgba(10,18,30,.8));
+    padding: 19px;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+.hardware h3 {
+    margin-top: 0;
+    color: var(--blue-light);
+}
+
+.hardware p { font-size: 14px; }
+
+.flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 20px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(7,13,23,.75);
+    margin: 18px 0;
+}
+
+.flow-node {
+    padding: 12px 14px;
+    text-align: center;
+    border: 1px solid rgba(57,152,255,.3);
+    background: rgba(57,152,255,.1);
+    color: #c5e1ff;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.flow-arrow { color: var(--blue-light); font-size: 19px; }
+
+.interactive {
+    border: 1px solid var(--border);
+    background: rgba(13,22,37,.85);
+    border-radius: 13px;
+    padding: 19px;
+    margin: 22px 0;
+}
+
+.interactive h3 { margin-top: 0; }
+
+.control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+input, button {
+    font: inherit;
+}
+
+input[type="number"] {
+    width: 100px;
+    background: #080f1b;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px;
+    outline: none;
+}
+
+button {
+    background: linear-gradient(120deg, #287fdc, #3998ff);
+    border: 0;
+    color: white;
+    border-radius: 7px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 750;
+    transition: transform .15s, filter .15s;
+}
+
+button:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+button.secondary {
+    background: #17263a;
+    border: 1px solid var(--border);
+    color: #c8ddf5;
+}
+
+.output {
+    background: #070d17;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-height: 55px;
+    padding: 13px;
+    color: var(--green);
+    font: 13px/1.8 Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 15px;
+}
+
+.stack-frame {
+    padding: 11px 13px;
+    border: 1px solid rgba(57,152,255,.25);
+    background: rgba(57,152,255,.08);
+    border-radius: 7px;
+    color: #c8e2ff;
+    font: 12px Consolas, monospace;
+    animation: appear .25s ease both;
+}
+
+.stack-frame.returned {
+    border-color: rgba(98,214,160,.3);
+    background: rgba(98,214,160,.07);
+    color: var(--green);
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 510px;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+}
+
+th {
+    color: #bcdcff;
+    background: rgba(57,152,255,.08);
+}
+
+tr:last-child td { border-bottom: 0; }
+
+.quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin: 8px 0;
+    background: #101d2e;
+    border: 1px solid var(--border);
+    color: var(--muted);
+}
+
+.quiz-option.correct { border-color: var(--green); color: var(--green); }
+.quiz-option.incorrect { border-color: var(--red); color: var(--red); }
+
+#quizFeedback {
+    margin-top: 12px;
+    color: var(--blue-light);
+    font-size: 13px;
+}
+
+.closing {
+    border: 1px solid rgba(57,152,255,.2);
+    border-radius: 13px;
+    padding: 23px;
+    background: linear-gradient(130deg, rgba(57,152,255,.12), rgba(10,18,30,.65));
+    margin-top: 45px;
+}
+
+.closing h2 { font-size: 22px; }
+
+.next-topic {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 35px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.next-topic a {
+    color: var(--blue-light);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.next-topic a:hover { color: white; }
+
+@media(max-width:600px) {
+    article { padding-top: 55px; }
+    h1 { letter-spacing: -1.6px; }
+    .intro { font-size: 15px; }
+    h2 { font-size: 22px; }
+    pre { font-size: 12px; padding: 14px; }
+    main { padding: 1px 16px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="progress-track"><div id="readingProgress"></div></div>
+
+<main>
+<article>
+
+<div class="chapter-label">Functions and program flow</div>
+<h1>Recursion.</h1>
+
+<p class="intro">
+Recursion is a programming technique in which a function calls itself to solve a smaller version of the same problem. It is useful for problems that naturally divide into smaller, similar problems. To understand recursion properly, we must also understand how function calls use memory and how the processor manages them.
+</p>
+
+<div class="meta">
+    <span>Intermediate C</span>
+    <span>Functions</span>
+    <span>Call stack and memory</span>
+</div>
+
+<div class="divider"></div>
+
+<section>
+<h2>1. What is recursion?</h2>
+
+<p>
+A normal function performs its work and returns to the place where it was called. A recursive function does something different: during its execution, it calls itself again.
+</p>
+
+<p>
+Each call works with its own set of parameters and local variables. The new call handles a smaller part of the problem. Eventually, the function reaches a condition that tells it to stop calling itself.
+</p>
+
+<div class="note">
+<p><strong>Core idea:</strong> Recursion is not simply calling a function repeatedly. Each call must move towards a condition that allows the process to finish.</p>
+</div>
+
+<h3>The two essential parts</h3>
+
+<ul>
+<li><strong>Base case:</strong> The condition that stops further recursive calls.</li>
+<li><strong>Recursive case:</strong> The part where the function calls itself with a smaller or simpler problem.</li>
+</ul>
+
+<div class="flow">
+    <div class="flow-node">Function starts</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Check base case</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Smaller recursive call</div>
+    <div class="flow-arrow">↻</div>
+    <div class="flow-node">Return results</div>
+</div>
+</section>
+
+<section>
+<h2>2. Basic recursion syntax</h2>
+
+<div class="code-box">
+<div class="code-title">General structure</div>
+<pre><code>return_type function_name(parameters)
+{
+    if (base_condition)
+    {
+        return base_value;
+    }
+
+    return function_name(smaller_input);
+}</code></pre>
+</div>
+
+<p>
+The function first checks whether the problem has reached its simplest form. If it has, it returns a result. Otherwise, it calls itself with a smaller input.
+</p>
+
+<p>
+The smaller input is important. If the recursive call does not move towards the base case, the calls may continue until the program runs out of available stack space.
+</p>
+</section>
+
+<section>
+<h2>3. Your first recursive function</h2>
+
+<p>
+Consider a function that prints numbers from a given value down to one.
+</p>
+
+<div class="code-box">
+<div class="code-title">countdown.c</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+void countdown(int number)
+{
+    if (number == 0)
+    {
+        return;
+    }
+
+    printf("%d\n", number);
+
+    countdown(number - 1);
+}
+
+int main(void)
+{
+    countdown(5);
+    return 0;
+}</code></pre>
+</div>
+
+<h3>How each line works</h3>
+<ul>
+<li><strong>`#include &lt;stdio.h&gt;`:</strong> Provides the declaration of `printf`.</li>
+<li><strong>`void countdown(int number)`:</strong> Defines a function that accepts an integer and does not return a value.</li>
+<li><strong>`if (number == 0)`:</strong> Checks whether the stopping condition has been reached.</li>
+<li><strong>`return;`:</strong> Ends the current function call.</li>
+<li><strong>`printf`:</strong> Displays the current number.</li>
+<li><strong>`countdown(number - 1)`:</strong> Calls the same function with a smaller number.</li>
+<li><strong>`countdown(5)`:</strong> Starts the first call from `main`.</li>
+</ul>
+
+<div class="note">
+<p>Notice that the recursive call happens after `printf`. Therefore, the numbers are printed while the calls are moving deeper into recursion.</p>
+</div>
+</section>
+
+<section>
+<h2>4. Trace the recursive calls</h2>
+
+<p>
+When `countdown(5)` runs, it calls `countdown(4)`, which calls `countdown(3)`, and so on. The base case is reached when the argument becomes zero.
+</p>
+
+<div class="interactive">
+<h3>Interactive recursion trace</h3>
+<p>Press the buttons to watch the calls move deeper and then return.</p>
+
+<div class="control-row">
+<button id="traceNext">Next step</button>
+<button id="traceReset" class="secondary">Reset</button>
+</div>
+
+<div id="traceStatus" class="output">Ready. Start with countdown(5).</div>
+<div id="traceStack" class="stack"></div>
+</div>
+
+<p>
+The important detail is that the function calls do not disappear when a new call begins. Earlier calls are waiting for the deeper call to finish. They resume when the newer call returns.
+</p>
+</section>
+
+<section>
+<h2>5. The call stack: where recursion lives</h2>
+
+<p>
+The <strong>call stack</strong> is a memory structure used by a running program to manage active function calls. It follows the Last In, First Out principle: the most recently created active call is normally the first one to finish.
+</p>
+
+<p>
+When a function is called, the implementation may create a <strong>stack frame</strong> (also called an activation record). Depending on the platform and compiler, it can contain information such as:
+</p>
+
+<ul>
+<li>Function parameters and local variables that need storage.</li>
+<li>Return-address information.</li>
+<li>Saved registers required by the calling convention.</li>
+<li>Temporary values and bookkeeping information.</li>
+</ul>
+
+<div class="hardware">
+<h3>What happens in the processor?</h3>
+<p>
+At a conceptual level, a function call transfers execution to another section of machine code. The processor and compiler-generated code follow the platform's calling convention to preserve the information needed to return correctly.
+</p>
+<p>
+On many architectures, a call instruction or a sequence of instructions records a return location. The function may adjust the stack pointer, save registers, perform its work, restore required state and return to the saved location.
+</p>
+<p>
+The exact instructions and stack layout depend on the processor architecture, compiler, optimisation settings and application binary interface (ABI).
+</p>
+</div>
+
+<div class="flow">
+    <div class="flow-node">Call function</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Prepare call state</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Execute function</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">Return to caller</div>
+</div>
+
+<div class="note warning">
+<p><strong>Important:</strong> C does not require every local variable to be physically stored on the stack. A compiler may keep values in registers, remove unused values, or transform the code during optimisation. The stack-frame model is a useful way to understand typical function execution, not a guarantee about every variable's physical location.</p>
+</div>
+</section>
+
+<section>
+<h2>6. A recursive factorial function</h2>
+
+<p>
+Factorial is a classic example of recursion. The factorial of a positive integer is the product of all positive integers up to that number.
+</p>
+
+<p>
+For example, 5 factorial is 5 × 4 × 3 × 2 × 1, which equals 120. Mathematically, 0! is defined as 1.
+</p>
+
+<div class="code-box">
+<div class="code-title">factorial.c</div>
+<pre><code>#include &lt;stdio.h&gt;
+
+unsigned long long factorial(unsigned int n)
+{
+    if (n == 0)
+    {
+        return 1;
+    }
+
+    return n * factorial(n - 1);
+}
+
+int main(void)
+{
+    unsigned int number = 5;
+
+    printf("Factorial = %llu\n", factorial(number));
+
+    return 0;
+}</code></pre>
+</div>
+
+<h3>How the result is built</h3>
+
+<p>
+The function does not immediately multiply all the values. It first makes the smaller calls. When it reaches zero, the base case returns one. The waiting calls then multiply their own values by the returned result.
+</p>
+
+<div class="flow">
+    <div class="flow-node">5 × factorial(4)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">4 × factorial(3)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">3 × factorial(2)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">2 × factorial(1)</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">1 × factorial(0)</div>
+</div>
+
+<p>
+The return values travel back through the waiting calls. The final result is 120.
+</p>
+
+<div class="interactive">
+<h3>Try factorial yourself</h3>
+<p>Enter a small non-negative integer and see the multiplication chain.</p>
+<div class="control-row">
+<label for="factorialInput">Number:</label>
+<input id="factorialInput" type="number" min="0" max="18" value="5">
+<button id="factorialRun">Calculate</button>
+</div>
+<div id="factorialOutput" class="output">5! = 5 × 4 × 3 × 2 × 1 = 120</div>
+</div>
+
+<div class="note warning">
+<p>
+This example uses `unsigned long long`, which has a limited range. A factorial can exceed that range quickly. The input is restricted here to a small range so the demonstration remains within the type's capacity on common C implementations.
+</p>
+</div>
+</section>
+
+<section>
+<h2>7. Recursion versus iteration</h2>
+
+<p>
+Many problems can be solved using either recursion or loops. The best choice depends on how naturally the problem can be divided and how much memory or execution overhead is acceptable.
+</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Point</th><th>Recursion</th><th>Iteration</th></tr>
+</thead>
+<tbody>
+<tr><td>Repeating work</td><td>Function calls itself</td><td>Uses a loop</td></tr>
+<tr><td>Stopping condition</td><td>Base case</td><td>Loop condition</td></tr>
+<tr><td>State</td><td>Often kept across call frames</td><td>Often kept in loop variables</td></tr>
+<tr><td>Memory</td><td>Can use additional stack space per call</td><td>Often uses constant extra space</td></tr>
+<tr><td>Typical use</td><td>Trees, divide-and-conquer</td><td>Counting, scanning, repeated tasks</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Factorial using a loop</h3>
+
+<div class="code-box">
+<div class="code-title">Iterative factorial</div>
+<pre><code>unsigned long long factorial_loop(unsigned int n)
+{
+    unsigned long long result = 1;
+
+    for (unsigned int i = 1; i &lt;= n; i++)
+    {
+        result = result * i;
+    }
+
+    return result;
+}</code></pre>
+</div>
+
+<p>
+The loop version repeatedly updates one result variable. The recursive version creates a chain of function calls. A compiler may optimise either version, but you should not assume recursion is automatically faster or slower in every situation.
+</p>
+</section>
+
+<section>
+<h2>8. What happens at machine-code level?</h2>
+
+<p>
+C source code is not executed directly by the processor. A compiler translates it into machine instructions for a target architecture. The instructions depend on the compiler and its optimisation choices.
+</p>
+
+<p>
+A recursive function commonly involves operations conceptually similar to these:
+</p>
+
+<ol>
+<li>Evaluate the argument for the new call.</li>
+<li>Check the base-case condition.</li>
+<li>If the base case is false, prepare the next function call.</li>
+<li>Transfer control to the function's entry point.</li>
+<li>When the base case is reached, return a value or finish the call.</li>
+<li>Resume the waiting calls and complete their pending work.</li>
+</ol>
+
+<div class="hardware">
+<h3>Processor, registers and memory</h3>
+<p>
+The CPU executes comparisons, arithmetic operations, branches and function-call/return sequences. Registers hold values needed immediately by instructions. The stack pointer identifies the current stack position on systems that use a conventional stack-based calling convention.
+</p>
+<p>
+The compiler may pass some arguments in registers and others in memory. It may also inline or transform a recursive function in some circumstances. Therefore, the source-level call structure is a model of the program's logic, not a promise of an identical physical stack layout.
+</p>
+</div>
+</section>
+
+<section>
+<h2>9. Common recursion mistakes</h2>
+
+<h3>Missing base case</h3>
+<p>
+Without a stopping condition, the function can keep making calls until the program exceeds its available resources.
+</p>
+
+<h3>Base case that is never reached</h3>
+<p>
+A recursive argument must move towards the stopping condition. For example, repeatedly calling a function with the same value may prevent it from finishing.
+</p>
+
+<h3>Incorrect return expression</h3>
+<p>
+A recursive function that calculates a result must correctly use the result returned by the next call. Forgetting that returned value can produce an incorrect answer.
+</p>
+
+<h3>Excessive recursion depth</h3>
+<p>
+A very deep chain of calls may exhaust stack space. For large inputs, an iterative algorithm or a different algorithm may be more suitable.
+</p>
+</section>
+
+<section>
+<h2>10. Where recursion is useful</h2>
+
+<ul>
+<li><strong>Tree traversal:</strong> Processing nodes and their child nodes.</li>
+<li><strong>Divide and conquer:</strong> Breaking a problem into smaller subproblems.</li>
+<li><strong>Binary search:</strong> Repeatedly narrowing a sorted search range.</li>
+<li><strong>Backtracking:</strong> Exploring possible choices and returning when a path cannot work.</li>
+<li><strong>Mathematical definitions:</strong> Representing problems defined in terms of smaller versions of themselves.</li>
+</ul>
+
+<p>
+Recursion is especially useful when the structure of the problem is naturally recursive. It is not necessary to use recursion for every repeating operation.
+</p>
+</section>
+
+<section>
+<h2>11. Check your understanding</h2>
+
+<div class="interactive">
+<h3>Which part stops recursion?</h3>
+<button class="quiz-option" data-answer="wrong">The function name</button>
+<button class="quiz-option" data-answer="correct">The base case</button>
+<button class="quiz-option" data-answer="wrong">The return type</button>
+<button class="quiz-option" data-answer="wrong">The include statement</button>
+<div id="quizFeedback">Choose an answer.</div>
+</div>
+
+<div class="interactive">
+<h3>What is the main risk of very deep recursion?</h3>
+<button class="quiz-option" data-answer="wrong">The source file becomes shorter</button>
+<button class="quiz-option" data-answer="correct">The program may exhaust stack space</button>
+<button class="quiz-option" data-answer="wrong">The CPU stops supporting arithmetic</button>
+<div id="quizFeedback2">Choose an answer.</div>
+</div>
+</section>
+
+<div class="closing">
+<h2>Think in smaller problems.</h2>
+<p>
+Recursion becomes easier when you identify the smallest possible case, then define how each larger case depends on a smaller one. Always trace the calls, understand the return path, and consider the memory used by active calls.
+</p>
+</div>
+
+<div class="next-topic">
+<a href="loops.html" target="topicFrame">← Previous: Loops</a>
+<a href="scope-and-storage-classes.html" target="topicFrame">Next: Scope and Storage Classes →</a>
+</div>
+
+</article>
+</main>
+
+<script>
+const progress = document.getElementById("readingProgress");
+
+function updateProgress() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const percent = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+    progress.style.width = percent + "%";
+}
+
+window.addEventListener("scroll", updateProgress);
+updateProgress();
+
+/* Recursion call-stack demonstration */
+const traceSteps = [
+    { text: "Call countdown(5)", stack: ["countdown(5)"] },
+    { text: "countdown(5) calls countdown(4)", stack: ["countdown(5)", "countdown(4)"] },
+    { text: "countdown(4) calls countdown(3)", stack: ["countdown(5)", "countdown(4)", "countdown(3)"] },
+    { text: "countdown(3) calls countdown(2)", stack: ["countdown(5)", "countdown(4)", "countdown(3)", "countdown(2)"] },
+    { text: "countdown(2) calls countdown(1)", stack: ["countdown(5)", "countdown(4)", "countdown(3)", "countdown(2)", "countdown(1)"] },
+    { text: "countdown(1) calls countdown(0)", stack: ["countdown(5)", "countdown(4)", "countdown(3)", "countdown(2)", "countdown(1)", "countdown(0)"] },
+    { text: "Base case reached. countdown(0) returns.", stack: ["countdown(5)", "countdown(4)", "countdown(3)", "countdown(2)", "countdown(1)"] },
+    { text: "countdown(1) finishes and returns.", stack: ["countdown(5)", "countdown(4)", "countdown(3)", "countdown(2)"] },
+    { text: "countdown(2) finishes and returns.", stack: ["countdown(5)", "countdown(4)", "countdown(3)"] },
+    { text: "countdown(3) finishes and returns.", stack: ["countdown(5)", "countdown(4)"] },
+    { text: "countdown(4) finishes and returns.", stack: ["countdown(5)"] },
+    { text: "countdown(5) finishes. All calls have returned.", stack: [] }
+];
+
+let traceIndex = 0;
+const traceStatus = document.getElementById("traceStatus");
+const traceStack = document.getElementById("traceStack");
+
+function renderTrace() {
+    const step = traceSteps[traceIndex];
+    traceStatus.textContent = step.text;
+    traceStack.innerHTML = "";
+
+    step.stack.slice().reverse().forEach((frame, index) => {
+        const item = document.createElement("div");
+        item.className = "stack-frame";
+        item.textContent = (index === 0 ? "Top → " : "") + frame;
+        traceStack.appendChild(item);
+    });
+
+    if (step.stack.length === 0) {
+        traceStack.textContent = "Stack is empty. All calls have returned.";
+    }
+}
+
+document.getElementById("traceNext").addEventListener("click", () => {
+    if (traceIndex < traceSteps.length - 1) traceIndex++;
+    renderTrace();
+});
+
+document.getElementById("traceReset").addEventListener("click", () => {
+    traceIndex = 0;
+    renderTrace();
+});
+
+renderTrace();
+
+/* Factorial calculator */
+document.getElementById("factorialRun").addEventListener("click", () => {
+    const input = document.getElementById("factorialInput");
+    const output = document.getElementById("factorialOutput");
+    const n = Number(input.value);
+
+    if (!Number.isInteger(n) || n < 0 || n > 18) {
+        output.textContent = "Enter a whole number from 0 to 18.";
+        return;
+    }
+
+    let result = 1;
+    const parts = [];
+
+    for (let i = n; i >= 1; i--) {
+        parts.push(i);
+        result *= i;
+    }
+
+    output.textContent = n + "! = " +
+        (parts.length ? parts.join(" × ") : "1") +
+        " = " + result;
+});
+
+/* Quiz controls */
+function setupQuiz(buttonSelector, feedbackId) {
+    const buttons = document.querySelectorAll(buttonSelector);
+    const feedback = document.getElementById(feedbackId);
+
+    buttons.forEach(button => {
+        button.addEventListener("click", () => {
+            buttons.forEach(item => item.classList.remove("correct", "incorrect"));
+
+            if (button.dataset.answer === "correct") {
+                button.classList.add("correct");
+                feedback.textContent = "Correct! That's the right concept.";
+            } else {
+                button.classList.add("incorrect");
+                feedback.textContent = "Not quite. Review the explanation and try again.";
+            }
+        });
+    });
+}
+
+setupQuiz(".interactive:nth-of-type(1) .quiz-option", "quizFeedback");
+setupQuiz(".interactive:nth-of-type(2) .quiz-option", "quizFeedback2");
+</script>
+</body>
+</html>

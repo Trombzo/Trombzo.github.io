@@ -1,0 +1,773 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Learn C functions, prototypes, definitions, arguments, return values, scope, stack frames, and processor-level function calls.">
+<title>Functions | C Notes</title>
+<style>
+:root {
+    --bg:#080b12; --text:#e8eef7; --muted:#a1afc1;
+    --blue:#3998ff; --blue-light:#83bdff;
+    --border:rgba(145,174,211,.14);
+    --green:#70d6a1; --orange:#ffbd75;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 80% 12%,rgba(57,152,255,.16),transparent 32%),
+ radial-gradient(ellipse at 15% 48%,rgba(37,95,174,.13),transparent 36%),
+ radial-gradient(ellipse at 70% 95%,rgba(57,152,255,.08),transparent 35%);
+}
+body::after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.25;
+ background:
+ linear-gradient(90deg,transparent 0 12%,rgba(76,145,225,.12) 12.1% 12.25%,transparent 12.35% 100%),
+ linear-gradient(0deg,transparent 0 18%,rgba(76,145,225,.10) 18.1% 18.25%,transparent 18.35% 100%);
+ background-size:95px 75px;
+ mask-image:radial-gradient(ellipse at center,black,transparent 85%);
+}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(#3998ff,#244d78);border-radius:10px}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:2px;z-index:100}
+.progress-bar{height:100%;width:0;background:var(--blue);box-shadow:0 0 12px rgba(57,152,255,.7)}
+article{max-width:790px;margin:auto;padding:72px 28px 90px}
+.chapter-label{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:17px}
+h1{font-size:clamp(38px,7vw,57px);line-height:1.08;letter-spacing:-2px;margin-bottom:19px;background:linear-gradient(110deg,#fff 20%,#83bdff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro{color:var(--muted);font-size:16px;line-height:1.85}
+.metadata{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}
+.metadata span{font-size:11px;color:#b8c9df;border:1px solid var(--border);background:rgba(17,29,45,.65);border-radius:30px;padding:7px 11px}
+.divider{height:1px;background:var(--border);margin:35px 0 38px}
+section{margin-bottom:39px;scroll-margin-top:25px}
+h2{font-size:23px;letter-spacing:-.5px;margin-bottom:15px}
+h3{font-size:16px;color:var(--blue-light);margin:23px 0 10px}
+p{color:var(--muted);font-size:14.5px;line-height:1.9;margin-bottom:13px}
+strong{color:#e7f1ff}
+code{color:#9dccff;background:rgba(57,152,255,.10);padding:2px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:.92em}
+ul,ol{padding-left:22px;margin:12px 0 17px}
+li{color:var(--muted);font-size:14px;line-height:1.85;margin-bottom:6px;padding-left:4px}
+.code-card{background:#080f1b;border:1px solid rgba(93,151,211,.22);border-radius:11px;overflow:hidden;margin:17px 0;box-shadow:0 12px 35px rgba(0,0,0,.13)}
+.code-header{min-height:37px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--border);color:#91a7c2;font-size:11px}
+.code-header button{border:1px solid var(--border);color:#a9cfff;background:rgba(57,152,255,.08);border-radius:5px;padding:5px 9px;font-size:11px;cursor:pointer}
+pre{padding:17px;overflow-x:auto;color:#d8e8fa;font:13px/1.85 Consolas,monospace}
+.note{border-left:3px solid var(--blue);background:rgba(57,152,255,.07);padding:15px 17px;border-radius:0 8px 8px 0;margin:18px 0}
+.note p{margin:0}
+.warning{border-left-color:var(--orange);background:rgba(255,189,117,.06)}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.info-card{background:rgba(13,20,33,.85);border:1px solid var(--border);padding:15px;border-radius:9px}
+.info-card h3{margin:0 0 7px;font-size:14px}
+.info-card p{font-size:12.5px;line-height:1.7;margin:0}
+.table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--border);border-radius:9px}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:13px}
+th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--blue-light);background:rgba(57,152,255,.08)}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.flow{display:flex;flex-direction:column;align-items:center;gap:9px;margin:20px 0;padding:20px;background:rgba(13,20,33,.8);border:1px solid var(--border);border-radius:11px}
+.flow-box{width:min(100%,310px);text-align:center;padding:12px;border:1px solid rgba(91,155,255,.32);background:rgba(57,152,255,.09);border-radius:8px;color:#d9eaff;font:12px Consolas,monospace}
+.flow-arrow{color:var(--blue-light);font-size:19px}
+.memory-stack{display:grid;grid-template-columns:1fr;gap:8px;margin:18px 0}
+.memory-layer{border:1px solid var(--border);background:rgba(13,20,33,.86);border-radius:8px;padding:13px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.memory-layer strong{font-size:12px;color:var(--blue-light)}
+.memory-layer span{font-size:11px;color:var(--muted);text-align:right}
+.explorer{background:linear-gradient(145deg,rgba(16,29,47,.95),rgba(9,16,28,.95));border:1px solid rgba(91,155,255,.25);border-radius:12px;padding:19px;margin:20px 0}
+.explorer h3{margin:0 0 7px}
+.explorer button{border:1px solid var(--border);background:#0b1423;color:#b7c9df;border-radius:7px;padding:9px 12px;font-size:12px;cursor:pointer}
+.explorer button:hover{border-color:var(--blue);background:rgba(57,152,255,.14);color:white}
+.explorer input{width:100%;max-width:150px;padding:9px;background:#080f1b;color:white;border:1px solid var(--border);border-radius:7px;margin:7px 0 13px}
+.explorer-output{border:1px solid var(--border);border-radius:8px;background:rgba(3,9,17,.65);padding:15px;min-height:75px;color:var(--green);font:13px/1.8 Consolas,monospace;white-space:pre-wrap}
+.quiz{border:1px solid rgba(91,155,255,.24);background:rgba(13,20,33,.9);border-radius:11px;padding:18px;margin:18px 0}
+.quiz-question{color:#e8eef7;font-size:14px;line-height:1.7;margin-bottom:13px}
+.quiz-options{display:grid;gap:8px}
+.quiz-options button{text-align:left;background:#0a1320;border:1px solid var(--border);color:#b7c7db;border-radius:7px;padding:11px;cursor:pointer;font-size:12px}
+.quiz-feedback{min-height:20px;margin-top:12px;color:var(--blue-light);font-size:12px;line-height:1.6}
+.closing{margin-top:40px;padding:21px;border:1px solid rgba(57,152,255,.22);background:linear-gradient(120deg,rgba(57,152,255,.10),rgba(57,152,255,.02));border-radius:10px}
+.closing h2{font-size:19px;margin-bottom:8px}
+.closing p{margin:0;font-size:13px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:20px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:12px;border:1px solid var(--border);padding:10px 13px;border-radius:7px}
+.next-topic a:hover{background:rgba(57,152,255,.10);border-color:var(--blue)}
+@media(max-width:600px){article{padding:52px 19px 65px}h1{letter-spacing:-1.3px}.info-grid{grid-template-columns:1fr}.next-topic{flex-direction:column}.next-topic a{text-align:center}.memory-layer{align-items:flex-start;flex-direction:column}.memory-layer span{text-align:left}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<main><article>
+<div class="chapter-label">C FUNDAMENTALS · PROGRAM STRUCTURE</div>
+<h1>Functions.</h1>
+<p class="intro">
+Functions divide a program into smaller, reusable blocks of code. A function
+can receive information, perform a task, and return a result. Functions make
+programs easier to organize, understand, test, and maintain.
+</p>
+<div class="metadata">
+<span>Declarations</span><span>Parameters</span><span>Return values</span><span>Stack frames</span>
+</div>
+<div class="divider"></div>
+
+<section>
+<h2>1. What is a function?</h2>
+<p>
+A function is a named unit of program code that performs a particular task.
+Instead of writing the same instructions repeatedly, you can place them
+inside a function and call that function whenever needed.
+</p>
+<p>
+For example, a program that calculates the square of a number can use a
+function for the calculation. The same function can then be used with
+different input values.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Basic function example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+void displayMessage(void)
+{
+    printf("Welcome to C programming!\n");
+}
+
+int main(void)
+{
+    displayMessage();
+
+    return 0;
+}</pre>
+</div>
+<p>
+The function <code>displayMessage()</code> contains the output statement.
+When <code>main()</code> calls it, the program executes that function and
+then continues after the call.
+</p>
+</section>
+
+<section>
+<h2>2. Why are functions important?</h2>
+<div class="info-grid">
+<div class="info-card"><h3>Code reuse</h3><p>Write a task once and call it from different places.</p></div>
+<div class="info-card"><h3>Organization</h3><p>Divide a large program into smaller, understandable units.</p></div>
+<div class="info-card"><h3>Testing</h3><p>Individual functions can be tested separately with suitable inputs.</p></div>
+<div class="info-card"><h3>Maintenance</h3><p>A change to one function can update a task in one place rather than many repeated sections.</p></div>
+</div>
+<p>
+A well-designed function usually has a clear responsibility. For example,
+one function might calculate a total, another might display a menu, and
+another might validate an input value.
+</p>
+</section>
+
+<section>
+<h2>3. Function syntax</h2>
+<p>A typical C function definition has a return type, a name, parameters, and a body.</p>
+<div class="code-card">
+<div class="code-header"><span>General function syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>return_type function_name(parameter_list)
+{
+    // function statements
+
+    return value;
+}</pre>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Part</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Return type</td><td>Specifies the type of value returned by the function.</td></tr>
+<tr><td>Function name</td><td>Identifies the function.</td></tr>
+<tr><td>Parameter list</td><td>Defines the inputs received by the function.</td></tr>
+<tr><td>Function body</td><td>Contains the statements executed when called.</td></tr>
+<tr><td>return</td><td>Returns control to the caller and may provide a value.</td></tr>
+</tbody></table></div>
+<div class="note">
+<p><strong>Important:</strong> A function definition describes the actual implementation. A function call requests that the function execute. They are not the same thing.</p>
+</div>
+</section>
+
+<section>
+<h2>4. Function declaration or prototype</h2>
+<p>
+A function declaration tells the compiler about a function before it is
+called. It provides the function's name, return type, and parameter types.
+A declaration ending with a semicolon is commonly called a
+<strong>function prototype</strong>.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Function prototype</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int add(int a, int b);</pre>
+</div>
+<p>
+This tells the compiler that a function named <code>add</code> returns an
+integer and accepts two integer parameters.
+</p>
+<h3>Complete program with a prototype</h3>
+<div class="code-card">
+<div class="code-header"><span>Declaration, call, and definition</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int add(int a, int b);
+
+int main(void)
+{
+    int result;
+
+    result = add(10, 20);
+
+    printf("Result = %d\n", result);
+
+    return 0;
+}
+
+int add(int a, int b)
+{
+    return a + b;
+}</pre>
+</div>
+<h3>Three important stages</h3>
+<ol>
+<li><strong>Declaration:</strong> <code>int add(int a, int b);</code> informs the compiler about the function interface.</li>
+<li><strong>Call:</strong> <code>add(10, 20)</code> requests execution with the given arguments.</li>
+<li><strong>Definition:</strong> The function body contains the actual addition and return statement.</li>
+</ol>
+<div class="note">
+<p>A declaration does not perform the calculation. It tells the compiler how the function can be used. The definition supplies the implementation.</p>
+</div>
+</section>
+
+<section>
+<h2>5. Function parameters and arguments</h2>
+<p>
+Parameters are variables listed in a function definition or declaration.
+Arguments are the values or expressions supplied when the function is called.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Parameters and arguments</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int multiply(int x, int y)
+{
+    return x * y;
+}
+
+int main(void)
+{
+    int result = multiply(4, 5);
+    printf("%d\n", result);
+
+    return 0;
+}</pre>
+</div>
+<ul>
+<li><code>x</code> and <code>y</code> are parameters.</li>
+<li><code>4</code> and <code>5</code> are arguments in the function call.</li>
+<li>The function receives the argument values through its parameters.</li>
+<li>The multiplication result is returned to the caller.</li>
+</ul>
+</section>
+
+<section>
+<h2>6. Return values</h2>
+<p>
+A function can return a value to the code that called it. The return type
+specifies the type of value the function provides.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Function with a return value</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int square(int number)
+{
+    return number * number;
+}</pre>
+</div>
+<p>
+If the function is called with <code>square(6)</code>, it returns 36.
+The caller can store that value in a variable or use it in an expression.
+</p>
+<h3>Complete input and output example</h3>
+<div class="code-card">
+<div class="code-header"><span>Square calculator</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int square(int number);
+
+int main(void)
+{
+    int value;
+    int result;
+
+    printf("Enter an integer: ");
+
+    if (scanf("%d", &amp;value) != 1) {
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    result = square(value);
+
+    printf("Square = %d\n", result);
+
+    return 0;
+}
+
+int square(int number)
+{
+    return number * number;
+}</pre>
+</div>
+<h3>Understand the important lines</h3>
+<ul>
+<li><code>int square(int number);</code> declares a function that accepts an integer and returns an integer.</li>
+<li><code>scanf("%d", &amp;value)</code> reads an integer into the variable. Its return value is checked to detect unsuccessful input.</li>
+<li><code>result = square(value);</code> calls the function and stores its returned value.</li>
+<li><code>return number * number;</code> calculates the square and sends the result back to the caller.</li>
+<li><code>printf("Square = %d\n", result);</code> displays the returned value.</li>
+</ul>
+</section>
+
+<section>
+<h2>7. Functions with void</h2>
+<p>
+The keyword <code>void</code> has two common uses in function declarations.
+It can specify that a function does not return a value, or that it accepts
+no parameters.
+</p>
+<div class="info-grid">
+<div class="info-card"><h3>void return type</h3><p><code>void display(void)</code> means the function does not return a value.</p></div>
+<div class="info-card"><h3>void parameter list</h3><p><code>display(void)</code> explicitly means the function accepts no parameters.</p></div>
+</div>
+<div class="code-card">
+<div class="code-header"><span>Void function example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+void display(void)
+{
+    printf("This function returns no value.\n");
+}
+
+int main(void)
+{
+    display();
+
+    return 0;
+}</pre>
+</div>
+<p>
+A void function can use <code>return;</code> to exit early, but it does not
+return a value. Reaching its closing brace also ends the function.
+</p>
+</section>
+
+<section>
+<h2>8. Functions without parameters</h2>
+<p>
+A function does not always need to receive input. It can perform a task
+using values already available to it, or obtain input through another
+mechanism.
+</p>
+<div class="code-card">
+<div class="code-header"><span>No parameters</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>void showInformation(void)
+{
+    printf("C functions organize program code.\n");
+}</pre>
+</div>
+<p>
+In modern C, an empty parameter list in a function declaration has a
+different meaning from <code>(void)</code>. Writing <code>void</code>
+inside the parentheses explicitly states that the function accepts no
+arguments.
+</p>
+</section>
+
+<section>
+<h2>9. Functions with multiple parameters</h2>
+<p>
+A function can accept multiple parameters of the same or different types.
+The arguments must be compatible with the declared parameter types.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Multiple parameters</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+float calculateArea(float length, float width)
+{
+    return length * width;
+}
+
+int main(void)
+{
+    float length, width, area;
+
+    printf("Enter length and width: ");
+
+    if (scanf("%f %f", &amp;length, &amp;width) != 2) {
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    area = calculateArea(length, width);
+
+    printf("Area = %.2f\n", area);
+
+    return 0;
+}</pre>
+</div>
+<p>
+Here, <code>float</code> is the return type and the type of both parameters.
+The format specifier <code>%f</code> is used to read a <code>float</code>
+with <code>scanf()</code>. The format <code>%.2f</code> displays a
+floating-point value with two digits after the decimal point in
+<code>printf()</code>.
+</p>
+</section>
+
+<section>
+<h2>10. Pass by value</h2>
+<p>
+In C, function arguments are passed by value. This means a function
+parameter receives a value derived from the argument. Modifying an ordinary
+parameter does not directly modify the caller's original variable.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Pass by value example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+void changeValue(int number)
+{
+    number = 100;
+}
+
+int main(void)
+{
+    int value = 10;
+
+    changeValue(value);
+
+    printf("Value = %d\n", value);
+
+    return 0;
+}</pre>
+</div>
+<p>Output:</p>
+<div class="code-card"><pre>Value = 10</pre></div>
+<p>
+The function receives a copy of the value 10. It changes its local
+parameter to 100, but the original variable in <code>main()</code>
+remains 10.
+</p>
+<div class="note">
+<p>C does not have a separate pass-by-reference parameter mechanism. A function can receive a pointer by value and use that pointer to access or modify an object belonging to the caller. Pointers are covered in a later topic.</p>
+</div>
+</section>
+
+<section>
+<h2>11. Local and global variables</h2>
+<p>
+Variables declared inside a function or block have a scope limited to
+that region. A variable declared outside all functions has file scope
+and may be accessible to functions in that source file according to
+its declaration and linkage.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Local and global variables</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int globalCount = 10;
+
+void display(void)
+{
+    int localCount = 5;
+
+    printf("Local = %d\n", localCount);
+    printf("Global = %d\n", globalCount);
+}
+
+int main(void)
+{
+    display();
+
+    return 0;
+}</pre>
+</div>
+<div class="info-grid">
+<div class="info-card"><h3>Local variable</h3><p>Declared inside a function or block. Its name is visible within its scope.</p></div>
+<div class="info-card"><h3>File-scope variable</h3><p>Declared outside functions. Its name has file scope, with linkage depending on its declaration.</p></div>
+</div>
+<div class="note warning">
+<p>Scope and storage duration are different ideas. A local automatic variable usually exists for the execution of its block, while a file-scope object generally has static storage duration. These concepts will be explored further in Scope and Storage Classes.</p>
+</div>
+</section>
+
+<section>
+<h2>12. How a function call works inside the computer</h2>
+<p>
+When a program calls a function, the processor must transfer execution to
+the function's code and later return to the calling code. The compiler
+generates instructions that follow the target platform's calling
+convention and application binary interface.
+</p>
+<h3>Conceptual function call sequence</h3>
+<div class="flow">
+<div class="flow-box">Caller prepares arguments</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Call instruction transfers control</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Function begins execution</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Function performs its task</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Return value and control go back to caller</div>
+</div>
+<h3>What happens at processor level?</h3>
+<div class="info-grid">
+<div class="info-card"><h3>Instruction pointer</h3><p>The processor tracks the address of the next instruction. A call transfers execution to the function's entry point.</p></div>
+<div class="info-card"><h3>Arguments</h3><p>Depending on the calling convention, arguments may be passed in registers, on the stack, or through other defined mechanisms.</p></div>
+<div class="info-card"><h3>Return address</h3><p>The processor or generated instructions preserve where execution should continue after the function finishes.</p></div>
+<div class="info-card"><h3>Return value</h3><p>A return value is commonly placed in a designated register, according to the platform's calling convention.</p></div>
+</div>
+<p>
+The exact process is platform-dependent. Different processors and
+compilers can use different registers, stack arrangements, and call
+instructions. The C language itself does not require one particular
+hardware implementation.
+</p>
+</section>
+
+<section>
+<h2>13. What is a stack frame?</h2>
+<p>
+A function may need storage for local variables, saved registers, temporary
+values, and other information required by the calling convention. This
+storage is often organized using a region of memory called the
+<strong>call stack</strong>.
+</p>
+<p>
+A function's portion of that storage is commonly called its
+<strong>stack frame</strong>. Not every function needs a separate physical
+stack frame; compilers can optimize functions and keep values in registers
+or eliminate unnecessary storage.
+</p>
+<div class="memory-stack">
+<div class="memory-layer"><strong>Function C frame</strong><span>Most recent call in this example</span></div>
+<div class="memory-layer"><strong>Function B frame</strong><span>Caller of function C</span></div>
+<div class="memory-layer"><strong>Function A frame</strong><span>Caller of function B</span></div>
+<div class="memory-layer"><strong>main() frame</strong><span>Initial application-level caller</span></div>
+</div>
+<p>
+This diagram represents a conceptual call stack. When a function calls
+another function, another call context may be created. When a function
+returns, its call context is no longer active.
+</p>
+<div class="note">
+<p>Do not assume every variable is always stored on the stack. A compiler may place variables in registers, optimize them away, or use other storage based on their lifetime, address use, and the target architecture.</p>
+</div>
+</section>
+
+<section>
+<h2>14. Function calls on microcontrollers</h2>
+<p>
+Functions are also important in embedded C programming. A microcontroller
+program can use functions to separate sensor reading, calculations,
+communication, and output control into different tasks.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Embedded-style structure</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int readSensor(void)
+{
+    /* Demonstration value.
+       Real firmware reads a hardware peripheral. */
+    return 650;
+}
+
+int isAboveLimit(int value)
+{
+    return value &gt; 600;
+}
+
+void reportStatus(int status)
+{
+    if (status) {
+        printf("Threshold exceeded\n");
+    } else {
+        printf("Value is normal\n");
+    }
+}
+
+int main(void)
+{
+    int sensorValue;
+    int status;
+
+    sensorValue = readSensor();
+    status = isAboveLimit(sensorValue);
+
+    reportStatus(status);
+
+    return 0;
+}</pre>
+</div>
+<p>
+This example uses a simulated sensor value. A real embedded application
+would obtain the value through a hardware peripheral, sensor driver, or
+communication interface. The separate functions make each task easier
+to understand and test.
+</p>
+<h3>Why functions are useful in firmware</h3>
+<ul>
+<li>Separate hardware initialization from application logic.</li>
+<li>Keep sensor-reading operations separate from calculations.</li>
+<li>Organize communication routines and peripheral handling.</li>
+<li>Reuse common operations in multiple parts of the program.</li>
+<li>Make code easier to test and maintain.</li>
+</ul>
+<div class="note warning">
+<p>On a small microcontroller, function calls use processor time and may require stack space. Deep call chains and large local objects need careful consideration when memory is limited. A compiler may inline some functions, but that is an optimization decision rather than a guarantee.</p>
+</div>
+</section>
+
+<section>
+<h2>15. Function call versus function definition</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Function definition</th><th>Function call</th></tr></thead>
+<tbody>
+<tr><td>Contains the function implementation.</td><td>Requests the function to execute.</td></tr>
+<tr><td>Defines its body.</td><td>Uses its name and supplies arguments.</td></tr>
+<tr><td>Usually written once for a function.</td><td>Can appear many times.</td></tr>
+<tr><td>Example: <code>int add(...) { ... }</code></td><td>Example: <code>add(2, 3)</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2>16. Common function mistakes</h2>
+<div class="info-grid">
+<div class="info-card"><h3>Missing declaration</h3><p>Make sure a function is declared before a call when its definition is not already visible.</p></div>
+<div class="info-card"><h3>Wrong return type</h3><p>Use a return type compatible with the value the function is intended to provide.</p></div>
+<div class="info-card"><h3>Missing return value</h3><p>A non-void function must not reach its closing brace if its value is used by the caller.</p></div>
+<div class="info-card"><h3>Wrong arguments</h3><p>Pass the correct number and compatible types of arguments.</p></div>
+</div>
+<div class="note warning">
+<p>Returning a value from a void function, or using a non-void function's result when it has no valid returned value, can cause errors or undefined behaviour. Match the function body to its declared return type.</p>
+</div>
+</section>
+
+<section>
+<h2>17. Interactive function-call explorer</h2>
+<p>
+Enter two numbers and step through a simple function call. Observe how
+arguments reach the function and how the result returns to the caller.
+</p>
+<div class="explorer">
+<h3>Function call simulator</h3>
+<label for="functionA" style="font-size:12px;color:#a1afc1">First number</label><br>
+<input id="functionA" type="number" value="10"><br>
+<label for="functionB" style="font-size:12px;color:#a1afc1">Second number</label><br>
+<input id="functionB" type="number" value="20">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button id="functionStep">Next step</button>
+<button id="functionReset">Reset</button>
+</div>
+<div class="explorer-output" id="functionOutput">Ready to call add(a, b).</div>
+</div>
+</section>
+
+<section>
+<h2>18. Quick knowledge check</h2>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 1:</strong> What does a function prototype provide?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">The complete machine code</button>
+<button onclick="answerQuiz(this,true)">The function's name, return type, and parameter types</button>
+<button onclick="answerQuiz(this,false)">The output of the function</button>
+</div><div class="quiz-feedback"></div></div>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 2:</strong> What does pass by value mean in C?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,true)">The parameter receives a value derived from the argument</button>
+<button onclick="answerQuiz(this,false)">The function automatically modifies the original variable</button>
+<button onclick="answerQuiz(this,false)">The function receives a variable name only</button>
+</div><div class="quiz-feedback"></div></div>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 3:</strong> What is a stack frame commonly associated with?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">The screen output</button>
+<button onclick="answerQuiz(this,true)">A function's call context and associated storage</button>
+<button onclick="answerQuiz(this,false)">The source file extension</button>
+</div><div class="quiz-feedback"></div></div>
+</section>
+
+<div class="closing">
+<h2>Functions organize the program.</h2>
+<p>You now know how C functions are declared, defined, called, and executed. You have also seen how function calls relate to processor control flow, registers, return addresses, and stack storage.</p>
+</div>
+
+<div class="next-topic">
+<a href="loops.html" target="topicFrame">← Loops</a>
+<a href="recursion.html" target="topicFrame">Recursion →</a>
+</div>
+</article></main>
+
+<script>
+const progressBar=document.getElementById("progressBar");
+function updateProgress(){
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ progressBar.style.width=(max>0?window.scrollY/max*100:0)+"%";
+}
+window.addEventListener("scroll",updateProgress);
+window.addEventListener("resize",updateProgress);
+updateProgress();
+
+function copyCode(button){
+ const code=button.closest(".code-card").querySelector("pre").innerText;
+ if(!navigator.clipboard){button.textContent="Unavailable";return;}
+ navigator.clipboard.writeText(code).then(()=>{
+  button.textContent="Copied!";
+  setTimeout(()=>button.textContent="Copy code",1400);
+ }).catch(()=>button.textContent="Copy failed");
+}
+
+function answerQuiz(button,correct){
+ const quiz=button.closest(".quiz");
+ const feedback=quiz.querySelector(".quiz-feedback");
+ quiz.querySelectorAll("button").forEach(item=>item.disabled=true);
+ button.style.borderColor=correct?"#70d6a1":"#ffbd75";
+ feedback.textContent=correct?"Correct! You understood the concept.":"Not quite. Review the explanation and try again.";
+ feedback.style.color=correct?"#70d6a1":"#ffbd75";
+}
+
+let functionStage=0;
+let functionA=10;
+let functionB=20;
+const functionOutput=document.getElementById("functionOutput");
+
+function showFunctionStep(){
+ if(functionStage===0){
+  functionA=Number(document.getElementById("functionA").value);
+  functionB=Number(document.getElementById("functionB").value);
+  if(!Number.isFinite(functionA)||!Number.isFinite(functionB)){
+   functionOutput.textContent="Please enter valid numbers.";
+   return;
+  }
+ }
+ const stages=[
+  ()=>`1. CALLER\nmain() is preparing the call:\nadd(${functionA}, ${functionB})`,
+  ()=>`2. ARGUMENTS\nThe values ${functionA} and ${functionB} are supplied to the parameters a and b.`,
+  ()=>`3. FUNCTION EXECUTION\nInside add(a, b):\nreturn a + b;\n${functionA} + ${functionB} = ${functionA+functionB}`,
+  ()=>`4. RETURN\nThe function returns ${functionA+functionB} to the caller.`,
+  ()=>`5. CALLER CONTINUES\nThe returned value is assigned to result.\nresult = ${functionA+functionB}\nFunction call complete.`
+ ];
+ functionOutput.textContent=stages[functionStage]();
+ functionStage++;
+ if(functionStage>=stages.length)functionStage=0;
+}
+document.getElementById("functionStep").addEventListener("click",showFunctionStep);
+document.getElementById("functionReset").addEventListener("click",()=>{
+ functionStage=0;
+ functionOutput.textContent="Ready to call add(a, b).";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitwise AND | C Notes</title>
+<style>
+:root{--bg:#080b12;--panel:#101a2b;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--cyan:#55e0dc;--border:rgba(145,174,211,.16)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.75;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#55e0dc);border:2px solid #0b1423;border-radius:20px}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));z-index:10}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#174b7a44,transparent 42%),radial-gradient(ellipse at 90% 70%,#087d8340,transparent 40%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#7abfff08 1px,transparent 1px),linear-gradient(90deg,#7abfff08 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+main{position:relative;z-index:1;max-width:790px;margin:auto;padding:68px 25px 90px}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.12;margin:12px 0 18px;letter-spacing:-1.5px}
+h1 span{color:var(--blue)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:690px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 34px}
+.meta span{font-size:.78rem;color:#a9cfff;background:#12243a;border:1px solid var(--border);padding:5px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:34px 0}
+h2{font-size:1.45rem;margin-bottom:12px}
+h3{font-size:1.08rem;margin:20px 0 8px;color:#9dcaff}
+p{margin:10px 0;color:#c2ccda}
+strong{color:#fff}
+ul,ol{padding-left:24px;color:#c2ccda;margin:12px 0}
+li{margin:7px 0}
+.code{background:#080f1b;border:1px solid #24415f;border-radius:13px;padding:18px;margin:16px 0;overflow-x:auto;white-space:pre;font: .9rem/1.7 "Cascadia Code",Consolas,monospace;color:#b9dcff}
+.note{background:#10243a;border-left:3px solid var(--blue);padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#d4e5f8}
+.warning{background:#2b2115;border-left:3px solid #ffbd59;padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#f4dfbd}
+.panel{background:linear-gradient(145deg,#111f32,#0c1421);border:1px solid var(--border);padding:20px;border-radius:16px;margin:18px 0}
+button{background:linear-gradient(110deg,#247ee0,#19aeb5);border:0;color:white;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin:6px 5px 6px 0}
+.output{background:#070d16;border:1px solid var(--border);border-radius:9px;padding:12px;color:#8ce9d5;font-family:monospace;min-height:42px;margin-top:12px}
+.memory{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.cell{flex:1;min-width:90px;background:#132b43;border:1px solid #37658e;border-radius:9px;text-align:center;padding:12px 5px}
+.cell b{display:block;color:#70c4ff;font-size:.78rem}
+.cell strong{font:1.2rem monospace}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+.next a{color:#8fc8ff;text-decoration:none}
+input{background:#080f1b;color:#e8eef7;border:1px solid #37658e;border-radius:8px;padding:10px;width:100%;margin:6px 0 12px;font:inherit}
+label{display:block;color:#9dcaff;font-weight:700}
+@media(max-width:600px){main{padding:45px 17px 65px}.code{font-size:.8rem}.next{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="eyebrow">Bitwise Programming · Binary operations</div>
+<h1>Bitwise <span>AND.</span></h1>
+<p class="lead">Bitwise AND compares corresponding bits of two integer operands. A result bit becomes 1 only when both corresponding input bits are 1. This operation is fundamental to masks, flags, binary extraction and embedded programming.</p>
+<div class="meta"><span>Intermediate concept</span><span>Binary logic</span><span>C11 / C17</span></div>
+
+<section>
+<h2>1. Understanding Bitwise AND</h2>
+<p>The bitwise AND operator in C is represented by a single ampersand: <code>&amp;</code>. It compares two integer values at the binary level rather than comparing their decimal digits.</p>
+<p>Every integer is represented using bits. Each bit can hold either 0 or 1. The AND operation examines matching bit positions and decides the result independently for each position.</p>
+<div class="code">unsigned int a = 12;
+unsigned int b = 10;
+
+unsigned int result = a &amp; b;</div>
+<p>The decimal values are converted into binary:</p>
+<div class="memory">
+<div class="cell"><b>Operand A</b><strong>1100</strong></div>
+<div class="cell"><b>Operand B</b><strong>1010</strong></div>
+<div class="cell"><b>Result</b><strong>1000</strong></div>
+</div>
+<div class="code">    1100
+AND 1010
+--------
+    1000</div>
+<p>The binary result <code>1000</code> represents decimal 8. Only the leftmost position has a 1 in both operands.</p>
+<div class="note"><strong>Main rule:</strong> Both bits must be 1 to produce 1. If either bit is zero, the result is zero.</div>
+</section>
+
+<section>
+<h2>2. Complete truth table</h2>
+<p>A single bit has only two possible states. Therefore, there are four possible input combinations for an AND operation.</p>
+<div class="panel">
+<div class="memory">
+<div class="cell"><b>A = 0</b><strong>B = 0</strong></div>
+<div class="cell"><b>Output</b><strong>0</strong></div>
+</div>
+<div class="memory">
+<div class="cell"><b>A = 0</b><strong>B = 1</strong></div>
+<div class="cell"><b>Output</b><strong>0</strong></div>
+</div>
+<div class="memory">
+<div class="cell"><b>A = 1</b><strong>B = 0</strong></div>
+<div class="cell"><b>Output</b><strong>0</strong></div>
+</div>
+<div class="memory">
+<div class="cell"><b>A = 1</b><strong>B = 1</strong></div>
+<div class="cell"><b>Output</b><strong>1</strong></div>
+</div>
+</div>
+<div class="code">A   B   A &amp; B
+0   0     0
+0   1     0
+1   0     0
+1   1     1</div>
+<p>This behavior is identical to the truth table of a digital AND gate. When several bits are processed, the same rule is applied independently to every corresponding position.</p>
+</section>
+
+<section>
+<h2>3. Step-by-step binary calculation</h2>
+<p>Consider two 8-bit values: 150 and 90. Convert each value to binary before applying the operator.</p>
+<div class="code">150 = 10010110
+ 90 = 01011010
+
+      10010110
+AND   01011010
+--------------
+      00010010</div>
+<p>The result is <code>00010010</code>, which is decimal 18.</p>
+<p>Notice that only positions containing 1 in both operands survive. All other positions become zero.</p>
+<h3>Understanding each position</h3>
+<ul>
+<li>Bit 7: 1 AND 0 gives 0.</li>
+<li>Bit 6: 0 AND 1 gives 0.</li>
+<li>Bit 5: 0 AND 0 gives 0.</li>
+<li>Bit 4: 1 AND 1 gives 1.</li>
+<li>Bit 3: 0 AND 1 gives 0.</li>
+<li>Bit 2: 1 AND 0 gives 0.</li>
+<li>Bit 1: 1 AND 1 gives 1.</li>
+<li>Bit 0: 0 AND 0 gives 0.</li>
+</ul>
+<div class="note"><strong>Hardware connection:</strong> A processor can perform this operation on register values using its integer execution hardware. The compiler selects appropriate machine instructions for the target processor.</div>
+</section>
+
+<section>
+<h2>4. Writing a complete C program</h2>
+<p>This program reads two unsigned integers, applies bitwise AND and displays the result.</p>
+<div class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    unsigned int first;
+    unsigned int second;
+
+    printf("Enter first number: ");
+    if (scanf("%u", &amp;first) != 1)
+        return 1;
+
+    printf("Enter second number: ");
+    if (scanf("%u", &amp;second) != 1)
+        return 1;
+
+    unsigned int result = first &amp; second;
+
+    printf("AND result = %u\n", result);
+
+    return 0;
+}</div>
+<h3>Sample execution</h3>
+<div class="code">Enter first number: 12
+Enter second number: 10
+AND result = 8</div>
+<p><strong>Input variables:</strong> The program stores the operands in unsigned integer variables.</p>
+<p><strong>Input validation:</strong> The return value of <code>scanf()</code> is checked to ensure that both conversions succeed.</p>
+<p><strong>Calculation:</strong> The expression <code>first &amp; second</code> calculates the bitwise result.</p>
+<p><strong>Output:</strong> The result is printed in decimal form.</p>
+</section>
+
+<section>
+<h2>5. Interactive binary AND laboratory</h2>
+<p>Enter two values from 0 to 255. The simulator displays their binary representations, performs AND and highlights the resulting set bits.</p>
+<div class="panel">
+<label for="a">First operand</label>
+<input id="a" type="number" min="0" max="255" value="12">
+<label for="b">Second operand</label>
+<input id="b" type="number" min="0" max="255" value="10">
+<button onclick="calculate()">Calculate AND</button>
+<button onclick="resetCalc()">Reset</button>
+<div class="code" id="calculation">  00001100
+&amp; 00001010
+-----------
+  00001000</div>
+<div class="output" id="result">Decimal result: 8</div>
+<div class="memory" id="bitDisplay"></div>
+<p id="explanation">Only bit 3 is set in both operands.</p>
+</div>
+</section>
+
+<section>
+<h2>6. Using AND as a bit mask</h2>
+<p>A bit mask is a binary pattern used to select specific bits. AND is especially useful because a mask containing 1 preserves the matching original bit, while a mask containing 0 clears it.</p>
+<div class="code">Original:  11010110
+Mask:      00001111
+           --------
+Result:    00000110</div>
+<p>The mask preserves the lower four bits and clears the upper four bits. The original variable is not changed unless the result is assigned back to it.</p>
+<div class="code">unsigned int value = 214;
+unsigned int mask = 15;
+
+unsigned int lower = value &amp; mask;</div>
+<p>Here, <code>mask</code> is decimal 15, or binary <code>00001111</code>. The result contains only the lower four bits of the original value.</p>
+</section>
+
+<section>
+<h2>7. Checking a particular bit</h2>
+<p>To check whether bit position 2 is set, create a mask with only bit 2 enabled.</p>
+<div class="code">unsigned int value = 10;
+unsigned int mask = 1u &lt;&lt; 2;
+
+if ((value &amp; mask) != 0)
+{
+    printf("Bit 2 is set\n");
+}
+else
+{
+    printf("Bit 2 is clear\n");
+}</div>
+<p>The expression <code>1u &lt;&lt; 2</code> produces binary <code>0100</code>. AND compares this mask with the original value. A non-zero result means the selected bit was set.</p>
+<div class="warning"><strong>Important:</strong> The shift count must be smaller than the width of the promoted left operand. Do not shift by an invalid count.</div>
+</section>
+
+<section>
+<h2>8. Extracting fields from a value</h2>
+<p>Bitwise AND can extract a particular group of bits from a packed integer. This is useful in file formats, communication packets and hardware data registers.</p>
+<div class="code">unsigned int packet = 0xAB;
+
+unsigned int lower = packet &amp; 0x0F;
+unsigned int upper = (packet &gt;&gt; 4) &amp; 0x0F;
+
+printf("Lower: %X\n", lower);
+printf("Upper: %X\n", upper);</div>
+<p>The hexadecimal mask <code>0x0F</code> represents four binary ones. It selects the lowest four bits.</p>
+<div class="code">Packet:       10101011
+Mask:         00001111
+              --------
+Lower result: 00001011</div>
+<p>The lower nibble is B and the upper nibble is A.</p>
+</section>
+
+<section>
+<h2>9. Bitwise AND and logical AND</h2>
+<p>Although they look similar, these operators serve different purposes.</p>
+<h3>Bitwise AND</h3>
+<div class="code">unsigned int x = 12;
+unsigned int y = 10;
+
+printf("%u", x &amp; y);</div>
+<p>It compares individual bits and produces an integer bit pattern.</p>
+<h3>Logical AND</h3>
+<div class="code">int age = 20;
+int verified = 1;
+
+if (age &gt;= 18 &amp;&amp; verified)
+{
+    printf("Accepted");
+}</div>
+<p>Logical AND combines conditions and produces a Boolean-style result of 0 or 1. It also uses short-circuit evaluation.</p>
+<div class="note"><strong>Remember:</strong> A single <code>&amp;</code> is a bitwise operator. A double <code>&amp;&amp;</code> is a logical operator.</div>
+</section>
+
+<section>
+<h2>10. Bitwise AND in embedded systems</h2>
+<p>Microcontrollers frequently use registers containing multiple status flags. A program can read a register and use AND to isolate one flag.</p>
+<div class="code">#define READY_MASK (1u &lt;&lt; 2)
+
+unsigned int status = 0x05;
+
+if ((status &amp; READY_MASK) != 0)
+{
+    printf("Ready flag is set\n");
+}</div>
+<p>This example uses a hypothetical register value. The mask selects bit 2 and checks whether it is set.</p>
+<h3>How the operation connects to hardware</h3>
+<ol>
+<li>A peripheral maintains status information.</li>
+<li>The processor reads the relevant register.</li>
+<li>The program creates a mask for the flag it needs.</li>
+<li>The processor performs the AND operation on the register value.</li>
+<li>The program uses the result to make a decision.</li>
+</ol>
+<p>Similar techniques are used when reading GPIO status, timer flags and communication peripheral status. Actual register access must follow the specific microcontroller's documentation.</p>
+</section>
+
+<section>
+<h2>11. Useful properties</h2>
+<p>Bitwise AND has several mathematical properties that make it predictable and useful in expression simplification.</p>
+<ul>
+<li><strong>Identity:</strong> AND with an all-ones mask preserves the value.</li>
+<li><strong>Zero:</strong> AND with zero always produces zero.</li>
+<li><strong>Idempotent:</strong> A value ANDed with itself remains unchanged.</li>
+<li><strong>Commutative:</strong> Reversing the operands does not change the result.</li>
+<li><strong>Associative:</strong> Grouping multiple AND operations differently does not change the result.</li>
+</ul>
+<div class="code">A &amp; all_ones = A
+A &amp; 0 = 0
+A &amp; A = A
+A &amp; B = B &amp; A
+(A &amp; B) &amp; C = A &amp; (B &amp; C)</div>
+</section>
+
+<section>
+<h2>12. Operator precedence</h2>
+<p>Bitwise AND has lower precedence than equality comparisons. Therefore, parentheses are important when using it in a condition.</p>
+<div class="warning"><strong>Incorrect grouping:</strong> <code>if (value &amp; mask == 0)</code> does not group the operation as intended.</div>
+<div class="code">if ((value &amp; mask) == 0)
+{
+    printf("Selected bits are clear\n");
+}</div>
+<p>Always group the bitwise expression explicitly when comparing its result with zero or another value.</p>
+</section>
+
+<section>
+<h2>13. Common mistakes</h2>
+<ul>
+<li>Using <code>&amp;&amp;</code> when the intention is bitwise AND.</li>
+<li>Counting bit positions from one instead of zero.</li>
+<li>Creating a mask for the wrong bit position.</li>
+<li>Forgetting parentheses in conditional expressions.</li>
+<li>Using invalid shift counts when generating masks.</li>
+<li>Assuming every integer type has the same number of bits.</li>
+<li>Assuming a non-zero AND result means every selected bit is set. It only means at least one selected bit is set.</li>
+</ul>
+</section>
+
+<section>
+<h2>14. Practice calculations</h2>
+<div class="panel">
+<h3>Question 1: 14 AND 6</h3>
+<p>14 is 1110 and 6 is 0110. Reveal the result.</p>
+<button onclick="reveal(1)">Reveal answer</button>
+<div class="output" id="answer1">Answer hidden.</div>
+<h3>Question 2: 9 AND 5</h3>
+<p>9 is 1001 and 5 is 0101.</p>
+<button onclick="reveal(2)">Reveal answer</button>
+<div class="output" id="answer2">Answer hidden.</div>
+<h3>Question 3: 15 AND 7</h3>
+<p>15 is 1111 and 7 is 0111.</p>
+<button onclick="reveal(3)">Reveal answer</button>
+<div class="output" id="answer3">Answer hidden.</div>
+</div>
+</section>
+
+<section>
+<h2>15. Quick knowledge check</h2>
+<div class="panel">
+<p>When does a bitwise AND operation produce 1?</p>
+<button onclick="quiz(1)">When both bits are 1</button>
+<button onclick="quiz(2)">When either bit is 1</button>
+<button onclick="quiz(3)">When both bits are 0</button>
+<div class="output" id="quizOutput">Choose an answer.</div>
+</div>
+</section>
+
+<section>
+<h2>16. Key takeaways</h2>
+<p>Bitwise AND is one of the most frequently used operations in low-level C programming. It provides a direct way to inspect and filter binary information.</p>
+<ul>
+<li>The operator is <code>&amp;</code>.</li>
+<li>Both corresponding bits must be 1 to produce 1.</li>
+<li>AND masks preserve selected bits and clear others.</li>
+<li>It can test flags and extract packed fields.</li>
+<li>It is useful in embedded systems and hardware register programming.</li>
+<li>Parentheses help prevent precedence mistakes.</li>
+</ul>
+<div class="note"><strong>Core idea:</strong> AND acts like a binary filter. Ones in the mask allow bits to pass; zeros clear them.</div>
+</section>
+
+<div class="next"><a href="checking-bits.html" target="topicFrame">← Previous: Checking Bits</a><a href="bitwise-or.html" target="topicFrame">Next: Bitwise OR →</a></div>
+</main>
+<script>
+const progress=document.getElementById("progress");
+addEventListener("scroll",()=>{
+const max=document.documentElement.scrollHeight-innerHeight;
+progress.style.width=(max>0?scrollY/max*100:0)+"%";
+});
+
+function binary8(n){return n.toString(2).padStart(8,"0")}
+
+function calculate(){
+const av=document.getElementById("a").value;
+const bv=document.getElementById("b").value;
+const a=Number(av),b=Number(bv);
+const result=document.getElementById("result");
+
+if(av.trim()===""||bv.trim()===""||!Number.isInteger(a)||!Number.isInteger(b)||a<0||a>255||b<0||b>255){
+result.textContent="Enter two whole numbers from 0 to 255.";
+return;
+}
+
+const r=a&b;
+document.getElementById("calculation").textContent=
+"  "+binary8(a)+"\n"+
+"& "+binary8(b)+"\n"+
+"-----------\n"+
+"  "+binary8(r);
+
+result.textContent="Decimal result: "+r+" | Hexadecimal: 0x"+r.toString(16).toUpperCase();
+
+const display=document.getElementById("bitDisplay");
+display.innerHTML="";
+for(let i=7;i>=0;i--){
+const cell=document.createElement("div");
+cell.className="cell";
+const label=document.createElement("b");
+label.textContent="Bit "+i;
+const value=document.createElement("strong");
+value.textContent=(r>>i)&1;
+cell.appendChild(label);
+cell.appendChild(value);
+if((r&(1<<i))!==0)cell.style.borderColor="#55e0dc";
+display.appendChild(cell);
+}
+const positions=[];
+for(let i=0;i<8;i++)if((r&(1<<i))!==0)positions.push(i);
+document.getElementById("explanation").textContent=
+positions.length?"Result bits set at positions: "+positions.join(", ")+".":"No corresponding bits are set in both operands.";
+}
+
+function resetCalc(){
+document.getElementById("a").value=12;
+document.getElementById("b").value=10;
+calculate();
+}
+
+function reveal(n){
+const answers={
+1:"1110 AND 0110 = 0110. Decimal result: 6.",
+2:"1001 AND 0101 = 0001. Decimal result: 1.",
+3:"1111 AND 0111 = 0111. Decimal result: 7."
+};
+document.getElementById("answer"+n).textContent=answers[n];
+}
+
+function quiz(choice){
+document.getElementById("quizOutput").textContent=
+choice===1?"Correct! Both corresponding bits must be 1.":"Try again. AND produces 1 only when both input bits are 1.";
+}
+calculate();
+</script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Binary and Hexadecimal | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 15% 5%,rgba(57,152,255,.10),transparent 34%),radial-gradient(ellipse at 90% 65%,rgba(57,152,255,.06),transparent 35%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(57,152,255,.045) 1px,transparent 1.5px);background-size:34px 34px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080b12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff);box-shadow:0 0 12px rgba(57,152,255,.5)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}
+h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}
+strong{color:var(--text)}
+.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}
+.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}
+section{margin:42px 0;scroll-margin-top:25px}
+.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}
+.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}
+.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}
+.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}
+.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}
+.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}
+.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.cell{flex:1;min-width:65px;padding:12px 5px;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c;text-align:center}
+.cell.active{background:#3998ff30;border-color:var(--blue-light)}
+.cell b{display:block;color:var(--text);font:14px Consolas}
+.cell small{color:var(--muted);font-size:10px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}
+summary{cursor:pointer;color:#dceaff;font-weight:650}
+details p{font-size:13px}
+.quiz-question{font-weight:650;margin-bottom:12px}
+.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}
+.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}
+.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}
+.closing h2{font-size:20px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Data Representation</div>
+<h1>Binary and Hexadecimal</h1>
+<p class="intro">Computers represent information using patterns of bits. Binary and hexadecimal are two number systems used to describe these patterns. Understanding them makes it easier to read memory values, work with bitwise operators, inspect bytes, and understand how C data is represented.</p>
+<div class="meta"><span>Base 2</span><span>Base 10</span><span>Base 16</span><span>Bits and bytes</span></div>
+<hr>
+
+<section>
+<span class="number">01 / NUMBER SYSTEMS</span>
+<h2>What Is a Number System?</h2>
+<p>A number system defines the symbols used to represent values and the rules for interpreting their positions. The base, or radix, tells us how many different digit values are available.</p>
+<div class="grid">
+<div class="tile"><b>Binary · Base 2</b><p>Uses only two digits: 0 and 1.</p></div>
+<div class="tile"><b>Decimal · Base 10</b><p>Uses digits from 0 through 9.</p></div>
+<div class="tile"><b>Hexadecimal · Base 16</b><p>Uses digits 0–9 and letters A–F.</p></div>
+<div class="tile"><b>Octal · Base 8</b><p>Uses digits from 0 through 7.</p></div>
+</div>
+<p>Computers operate on binary data at the hardware level. Programmers often use hexadecimal because it provides a compact way to write long binary patterns.</p>
+</section>
+
+<section>
+<span class="number">02 / BINARY</span>
+<h2>Understanding Binary Numbers</h2>
+<p>Binary is a positional number system with base 2. Each position represents a power of two, starting from \(2^0\) at the rightmost position.</p>
+<p>For example, binary <code>1011</code> represents:</p>
+<div class="visual">
+<div class="visual-title">Binary place values</div>
+<div class="visual-row">
+<div class="cell"><small>2³</small><b>8</b></div>
+<div class="cell"><small>2²</small><b>4</b></div>
+<div class="cell"><small>2¹</small><b>2</b></div>
+<div class="cell"><small>2⁰</small><b>1</b></div>
+</div>
+<div class="visual-row">
+<div class="cell active"><small>Bit</small><b>1</b></div>
+<div class="cell"><small>Bit</small><b>0</b></div>
+<div class="cell active"><small>Bit</small><b>1</b></div>
+<div class="cell active"><small>Bit</small><b>1</b></div>
+</div>
+<p class="feedback">8 + 0 + 2 + 1 = 11 in decimal.</p>
+</div>
+<p>Only positions containing a 1 contribute to the total. Positions containing a 0 contribute nothing.</p>
+</section>
+
+<section>
+<span class="number">03 / HEXADECIMAL</span>
+<h2>Understanding Hexadecimal</h2>
+<p>Hexadecimal uses sixteen symbols. After the digits 0 through 9, the letters A through F represent values from ten through fifteen.</p>
+<div class="grid">
+<div class="tile"><b>0–9</b><p>Represent decimal values zero through nine.</p></div>
+<div class="tile"><b>A–F</b><p>Represent decimal values ten through fifteen.</p></div>
+</div>
+<div class="visual">
+<div class="visual-title">Hexadecimal digit values</div>
+<div class="visual-row" id="hexCells">
+<div class="cell active"><small>Hex</small><b>A</b></div>
+<div class="cell"><small>Hex</small><b>B</b></div>
+<div class="cell"><small>Hex</small><b>C</b></div>
+<div class="cell"><small>Hex</small><b>D</b></div>
+<div class="cell"><small>Hex</small><b>E</b></div>
+<div class="cell"><small>Hex</small><b>F</b></div>
+</div>
+<p class="feedback" id="hexInfo">A represents decimal 10.</p>
+<div class="controls">
+<button class="control-btn" id="hexPrev">← Previous</button>
+<button class="control-btn" id="hexNext">Next digit →</button>
+</div>
+</div>
+</section>
+
+<section>
+<span class="number">04 / CONVERSION</span>
+<h2>Converting Binary to Decimal</h2>
+<p>To convert a binary number into decimal, multiply each bit by its positional power of two and add the results.</p>
+<div class="code-card">
+<div class="code-head"><span>Example calculation</span></div>
+<pre><code>Binary:  1101
+
+1 × 8 = 8
+1 × 4 = 4
+0 × 2 = 0
+1 × 1 = 1
+
+Total = 13</code></pre>
+<div class="output">1101₂ = 13₁₀</div>
+</div>
+<p>The same method works for longer binary values. Each position from right to left represents the next power of two.</p>
+</section>
+
+<section>
+<span class="number">05 / CONVERSION</span>
+<h2>Converting Decimal to Binary</h2>
+<p>A common manual method is repeated division by two. Record the remainder at each step, then read the remainders from bottom to top.</p>
+<div class="code-card">
+<div class="code-head"><span>Decimal 13 to binary</span></div>
+<pre><code>13 ÷ 2 = 6 remainder 1
+ 6 ÷ 2 = 3 remainder 0
+ 3 ÷ 2 = 1 remainder 1
+ 1 ÷ 2 = 0 remainder 1
+
+Read remainders upward:
+
+1101</code></pre>
+<div class="output">13₁₀ = 1101₂</div>
+</div>
+</section>
+
+<section>
+<span class="number">06 / HEX AND BINARY</span>
+<h2>Why One Hex Digit Represents Four Bits</h2>
+<p>Four binary bits can represent sixteen different patterns, from <code>0000</code> to <code>1111</code>. Hexadecimal also has sixteen possible digit values, so each hexadecimal digit corresponds exactly to a group of four bits.</p>
+<div class="visual">
+<div class="visual-title">Binary nibble to hexadecimal</div>
+<div class="visual-row">
+<div class="cell"><small>Binary</small><b>0000</b></div>
+<div class="cell active"><small>Hex</small><b>0</b></div>
+</div>
+<div class="visual-row">
+<div class="cell"><small>Binary</small><b>1010</b></div>
+<div class="cell active"><small>Hex</small><b>A</b></div>
+</div>
+<div class="visual-row">
+<div class="cell"><small>Binary</small><b>1111</b></div>
+<div class="cell active"><small>Hex</small><b>F</b></div>
+</div>
+</div>
+<p>This relationship makes hexadecimal especially useful when inspecting bytes, addresses, and bit patterns.</p>
+</section>
+
+<section>
+<span class="number">07 / C PROGRAMMING</span>
+<h2>Using Hexadecimal Constants in C</h2>
+<p>C allows integer constants to be written in hexadecimal using the <code>0x</code> or <code>0X</code> prefix. These constants are useful when working with bit masks, hardware registers, and raw values.</p>
+<div class="code-card">
+<div class="code-head"><span>hexadecimal.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int decimal = 255;
+    int hexadecimal = 0xFF;
+
+    printf("Decimal: %d\n", decimal);
+    printf("Hexadecimal: %X\n", hexadecimal);
+    printf("Both values equal: %d\n",
+           decimal == hexadecimal);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Decimal: 255
+Hexadecimal: FF
+Both values equal: 1</div>
+</div>
+<p>The two integer constants represent the same numeric value. The <code>%X</code> format specifier displays an unsigned integer in uppercase hexadecimal. Use a matching argument type for formatted output.</p>
+</section>
+
+<section>
+<span class="number">08 / HARDWARE CONNECTION</span>
+<h2>How Binary and Hexadecimal Relate to Hardware</h2>
+<p>Digital circuits represent information using physical states that are interpreted as binary values. Logic gates and storage elements operate on signals that represent logical zero and one.</p>
+<p>Memory contents, instruction encodings, register values, and addresses are often displayed in hexadecimal because it is much shorter than writing every bit separately.</p>
+<div class="grid">
+<div class="tile"><b>Logic gates</b><p>Perform operations on binary input signals.</p></div>
+<div class="tile"><b>Registers</b><p>Store bit patterns used by the processor.</p></div>
+<div class="tile"><b>Memory</b><p>Stores program data as sequences of bits.</p></div>
+<div class="tile"><b>Debugging tools</b><p>Often display memory bytes and addresses in hexadecimal.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">09 / COMMON MISTAKES</span>
+<h2>Errors to Avoid</h2>
+<details><summary>Thinking hexadecimal is a different physical storage format</summary><p>Hexadecimal is a notation for writing values. It does not change how the processor physically stores the underlying bits.</p></details>
+<details><summary>Forgetting that A through F represent values 10 through 15</summary><p>Hexadecimal continues after 9 using letters. For example, hexadecimal A is decimal 10 and hexadecimal F is decimal 15.</p></details>
+<details><summary>Confusing a bit with a byte</summary><p>A bit is one binary digit. A C byte is the size of a <code>char</code> object and contains <code>CHAR_BIT</code> bits. It is commonly eight bits, but the C standard does not require that in every implementation.</p></details>
+<details><summary>Assuming hexadecimal digits are individual bytes</summary><p>One hexadecimal digit represents four bits. Two hexadecimal digits commonly represent one eight-bit byte.</p></details>
+</section>
+
+<section>
+<span class="number">10 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="2" data-explanation="Hexadecimal uses sixteen symbols: 0–9 and A–F.">
+<p class="quiz-question">Which digits are used by hexadecimal?</p>
+<button class="quiz-option">A. Only 0 and 1</button>
+<button class="quiz-option">B. 0 through 7</button>
+<button class="quiz-option">C. 0 through 9 and A through F</button>
+<button class="quiz-option">D. A through Z</button>
+<p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="1" data-explanation="Four binary bits can represent sixteen possible values, matching one hexadecimal digit.">
+<p class="quiz-question">How many binary bits correspond to one hexadecimal digit?</p>
+<button class="quiz-option">A. Two bits</button>
+<button class="quiz-option">B. Four bits</button>
+<button class="quiz-option">C. Six bits</button>
+<button class="quiz-option">D. Eight bits</button>
+<p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing">
+<h2>What You Should Remember</h2>
+<p>Binary uses base 2, decimal uses base 10, and hexadecimal uses base 16. Four binary bits correspond to one hexadecimal digit. These number systems help programmers understand values, memory contents, bit patterns, and low-level computer operations.</p>
+</div>
+
+<div class="next-topic">
+<a href="memory-fragmentation.html" target="topicFrame">← Previous Folder: Memory Fragmentation</a>
+<a href="integer-representation.html" target="topicFrame">Next: Integer Representation →</a>
+</div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");
+function update(){let max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"}
+addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+
+document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}
+catch{b.textContent="Unavailable";setTimeout(()=>b.textContent="Copy code",1300)}
+}));
+
+let index=0;
+const hexValues=["A","B","C","D","E","F"];
+const hexNumbers=[10,11,12,13,14,15];
+const cells=[...document.querySelectorAll("#hexCells .cell")];
+function renderHex(){
+cells.forEach((c,i)=>c.classList.toggle("active",i===index));
+document.getElementById("hexInfo").textContent=`${hexValues[index]} represents decimal ${hexNumbers[index]}.`;
+document.getElementById("hexPrev").disabled=index===0;
+document.getElementById("hexNext").disabled=index===5;
+}
+document.getElementById("hexPrev").onclick=()=>{if(index>0){index--;renderHex()}};
+document.getElementById("hexNext").onclick=()=>{if(index<5){index++;renderHex()}};
+renderHex();
+
+document.querySelectorAll(".quiz").forEach(q=>{
+let done=false;
+q.querySelectorAll(".quiz-option").forEach((b,i)=>b.onclick=()=>{
+if(done)return;
+done=true;
+const good=i===Number(q.dataset.answer);
+b.classList.add(good?"correct":"wrong");
+if(!good)q.querySelectorAll(".quiz-option")[Number(q.dataset.answer)].classList.add("correct");
+q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation;
+});
+});
+</script>
+</body>
+</html>

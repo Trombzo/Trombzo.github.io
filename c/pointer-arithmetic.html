@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pointer Arithmetic | C Notes</title>
+<style>
+:root{--bg:#080b12;--panel:#101a2b;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--cyan:#55e0dc;--border:rgba(145,174,211,.16)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.75;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#55e0dc);border:2px solid #0b1423;border-radius:20px}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));z-index:10}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#174b7a44,transparent 42%),radial-gradient(ellipse at 90% 70%,#087d8340,transparent 40%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#7abfff08 1px,transparent 1px),linear-gradient(90deg,#7abfff08 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+main{position:relative;z-index:1;max-width:790px;margin:auto;padding:68px 25px 90px}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.12;margin:12px 0 18px;letter-spacing:-1.5px}
+h1 span{color:var(--blue)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:690px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 34px}
+.meta span{font-size:.78rem;color:#a9cfff;background:#12243a;border:1px solid var(--border);padding:5px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:34px 0}
+h2{font-size:1.45rem;margin-bottom:12px}
+h3{font-size:1.08rem;margin:20px 0 8px;color:#9dcaff}
+p{margin:10px 0;color:#c2ccda}
+strong{color:#fff}
+ul,ol{padding-left:24px;color:#c2ccda;margin:12px 0}
+li{margin:7px 0}
+.code{background:#080f1b;border:1px solid #24415f;border-radius:13px;padding:18px;margin:16px 0;overflow-x:auto;white-space:pre;font: .9rem/1.7 "Cascadia Code",Consolas,monospace;color:#b9dcff}
+.note{background:#10243a;border-left:3px solid var(--blue);padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#d4e5f8}
+.warning{background:#2b2115;border-left:3px solid #ffbd59;padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#f4dfbd}
+.panel{background:linear-gradient(145deg,#111f32,#0c1421);border:1px solid var(--border);padding:20px;border-radius:16px;margin:18px 0}
+button{background:linear-gradient(110deg,#247ee0,#19aeb5);border:0;color:white;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin:6px 5px 6px 0}
+.output{background:#070d16;border:1px solid var(--border);border-radius:9px;padding:12px;color:#8ce9d5;font-family:monospace;min-height:42px;margin-top:12px}
+.memory{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.cell{flex:1;min-width:90px;background:#132b43;border:1px solid #37658e;border-radius:9px;text-align:center;padding:12px 5px}
+.cell b{display:block;color:#70c4ff;font-size:.78rem}
+.cell strong{font:1.2rem monospace}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+.next a{color:#8fc8ff;text-decoration:none}
+@media(max-width:600px){main{padding:45px 17px 65px}.code{font-size:.8rem}.next{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="eyebrow">Pointers · Memory navigation</div>
+<h1>Pointer <span>Arithmetic.</span></h1>
+<p class="lead">Pointer arithmetic lets a program move between elements of an array using typed addresses. The movement is based on the size of the pointed-to type, not simply on adding one byte.</p>
+<div class="meta"><span>Intermediate concept</span><span>Arrays and addresses</span><span>C11 / C17</span></div>
+
+<section>
+<h2>1. What does pointer arithmetic mean?</h2>
+<p>A pointer stores the location of an object. If a pointer refers to an element of an array, arithmetic can move it to another element of that same array.</p>
+<div class="code">int values[] = {10, 20, 30, 40};
+int *p = values;
+
+printf("%d\n", *p);       // 10
+printf("%d\n", *(p + 1)); // 20
+printf("%d\n", *(p + 2)); // 30</div>
+<p><strong>Line 1:</strong> Creates four consecutive array elements. Each element has type <code>int</code>.</p>
+<p><strong>Line 2:</strong> In this expression, the array name converts to a pointer to its first element.</p>
+<p><strong>Line 3:</strong> <code>*p</code> accesses the integer stored at the current pointer location.</p>
+<p><strong>Line 4:</strong> <code>p + 1</code> points to the next <code>int</code> element. Dereferencing it reads that element.</p>
+<div class="note"><strong>Important:</strong> In C, <code>p + 1</code> advances by one element of the pointed-to type. It does not necessarily advance by one byte.</div>
+</section>
+
+<section>
+<h2>2. How far does the pointer move?</h2>
+<p>If an implementation uses four bytes for <code>int</code>, advancing an <code>int *</code> by one element moves its address by four bytes. The C language does not require every implementation to use that size.</p>
+<div class="code">int numbers[3] = {5, 15, 25};
+int *p = numbers;
+
+p = p + 2;
+printf("%d\n", *p); // 25</div>
+<p>The assignment moves the pointer from element zero to element two. The final expression reads the value at that element.</p>
+<div class="panel">
+<strong>Pointer movement simulator</strong>
+<p>Move the pointer through a three-element array:</p>
+<div class="memory" id="cells">
+<div class="cell"><b>Element 0</b><strong>5</strong></div>
+<div class="cell"><b>Element 1</b><strong>15</strong></div>
+<div class="cell"><b>Element 2</b><strong>25</strong></div>
+</div>
+<p id="position">Current position: element 0</p>
+<button onclick="move(-1)">Previous</button>
+<button onclick="move(1)">Next</button>
+<div class="output" id="simOutput">Value at pointer: 5</div>
+</div>
+</section>
+
+<section>
+<h2>3. The main pointer arithmetic operations</h2>
+<h3>Addition</h3>
+<p><code>p + n</code> produces a pointer advanced by <code>n</code> elements.</p>
+<h3>Subtraction by an integer</h3>
+<p><code>p - n</code> produces a pointer moved backwards by <code>n</code> elements.</p>
+<h3>Increment and decrement</h3>
+<p><code>p++</code> advances the pointer after its current value is used. <code>--p</code> moves it backwards before its value is used.</p>
+<h3>Subtracting two pointers</h3>
+<p>Subtracting two pointers into the same array gives the number of elements between them. The result type is <code>ptrdiff_t</code>, declared in <code>&lt;stddef.h&gt;</code>.</p>
+<div class="code">#include &lt;stdio.h&gt;
+#include &lt;stddef.h&gt;
+
+int main(void)
+{
+    int data[] = {4, 8, 12, 16, 20};
+
+    int *first = &amp;data[1];
+    int *last  = &amp;data[4];
+
+    ptrdiff_t distance = last - first;
+
+    printf("%td\n", distance);
+    return 0;
+}</div>
+<p><strong>Hardware perspective:</strong> A compiler may translate pointer movement into address calculations using the element size. A processor can perform the calculation in registers; the value is loaded from memory when the program dereferences the resulting pointer. The exact instructions depend on the compiler and processor.</p>
+</section>
+
+<section>
+<h2>4. Pointer arithmetic and array boundaries</h2>
+<p>C permits a pointer to refer to an array element or to the position immediately after the final element. That one-past pointer is useful for loop boundaries, but it must not be dereferenced.</p>
+<div class="code">int data[] = {11, 22, 33};
+int *begin = data;
+int *end = data + 3;
+
+while (begin &lt; end)
+{
+    printf("%d\n", *begin);
+    begin++;
+}</div>
+<p><strong><code>end = data + 3</code>:</strong> Creates the one-past pointer. It marks the end; it does not point to a fourth array value.</p>
+<p><strong><code>begin &lt; end</code>:</strong> Checks whether the traversal has reached the boundary.</p>
+<p><strong><code>*begin</code>:</strong> Reads the current valid element.</p>
+<p><strong><code>begin++</code>:</strong> Advances to the next element.</p>
+<div class="warning"><strong>Common mistake:</strong> Writing <code>printf("%d", *end);</code> is invalid. The one-past pointer cannot be dereferenced.</div>
+</section>
+
+<section>
+<h2>5. Common mistakes</h2>
+<ul>
+<li><strong>Adding bytes mentally:</strong> <code>p + 1</code> moves one pointed-to element, not one byte.</li>
+<li><strong>Going outside the array:</strong> Pointer arithmetic must stay within the same array or reach its one-past position.</li>
+<li><strong>Dereferencing one-past:</strong> It is a boundary marker, not a valid element.</li>
+<li><strong>Subtracting unrelated pointers:</strong> Pointer subtraction is only defined for positions within the same array object, including its one-past position.</li>
+<li><strong>Using an uninitialized pointer:</strong> Give the pointer a valid target before using it.</li>
+</ul>
+</section>
+
+<section>
+<h2>6. Quick knowledge check</h2>
+<div class="panel">
+<p>If <code>int *p</code> points to the first element of an integer array, what does <code>*(p + 2)</code> access?</p>
+<button onclick="check(true)">The third element</button>
+<button onclick="check(false)">The second byte</button>
+<div class="output" id="quiz">Choose an answer.</div>
+</div>
+</section>
+
+<section>
+<h2>7. Key idea</h2>
+<p>Pointer arithmetic is typed array navigation. The pointer's type determines the element size used for movement, while array boundaries determine which pointer operations are valid.</p>
+</section>
+<div class="next"><a href="pointers-and-arrays.html" target="topicFrame">Next: Pointers and Arrays →</a><a href="address-and-dereferencing.html" target="topicFrame">← Previous: Address and Dereferencing</a></div>
+</main>
+<script>
+const progress=document.getElementById("progress");
+addEventListener("scroll",()=>{let max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+"%"});
+let pos=0;
+function move(n){pos=Math.max(0,Math.min(2,pos+n));document.getElementById("position").textContent="Current position: element "+pos;document.getElementById("simOutput").textContent="Value at pointer: "+[5,15,25][pos];document.querySelectorAll(".cell").forEach((c,i)=>c.style.outline=i===pos?"2px solid #55e0dc":"none")}
+function check(ok){document.getElementById("quiz").textContent=ok?"Correct. Pointer arithmetic counts elements, so p + 2 points to element index 2.":"Not quite. Pointer arithmetic advances by elements of the pointed-to type."}
+</script>
+</body>
+</html>

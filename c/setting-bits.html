@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setting Bits | C Notes</title>
+<style>
+:root{--bg:#080b12;--panel:#101a2b;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--cyan:#55e0dc;--border:rgba(145,174,211,.16)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.75;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#55e0dc);border:2px solid #0b1423;border-radius:20px}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));z-index:10}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#174b7a44,transparent 42%),radial-gradient(ellipse at 90% 70%,#087d8340,transparent 40%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#7abfff08 1px,transparent 1px),linear-gradient(90deg,#7abfff08 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+main{position:relative;z-index:1;max-width:790px;margin:auto;padding:68px 25px 90px}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.12;margin:12px 0 18px;letter-spacing:-1.5px}
+h1 span{color:var(--blue)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:690px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 34px}
+.meta span{font-size:.78rem;color:#a9cfff;background:#12243a;border:1px solid var(--border);padding:5px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:34px 0}
+h2{font-size:1.45rem;margin-bottom:12px}
+h3{font-size:1.08rem;margin:20px 0 8px;color:#9dcaff}
+p{margin:10px 0;color:#c2ccda}
+strong{color:#fff}
+ul,ol{padding-left:24px;color:#c2ccda;margin:12px 0}
+li{margin:7px 0}
+.code{background:#080f1b;border:1px solid #24415f;border-radius:13px;padding:18px;margin:16px 0;overflow-x:auto;white-space:pre;font: .9rem/1.7 "Cascadia Code",Consolas,monospace;color:#b9dcff}
+.note{background:#10243a;border-left:3px solid var(--blue);padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#d4e5f8}
+.warning{background:#2b2115;border-left:3px solid #ffbd59;padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#f4dfbd}
+.panel{background:linear-gradient(145deg,#111f32,#0c1421);border:1px solid var(--border);padding:20px;border-radius:16px;margin:18px 0}
+button{background:linear-gradient(110deg,#247ee0,#19aeb5);border:0;color:white;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin:6px 5px 6px 0}
+.output{background:#070d16;border:1px solid var(--border);border-radius:9px;padding:12px;color:#8ce9d5;font-family:monospace;min-height:42px;margin-top:12px}
+.memory{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.cell{flex:1;min-width:90px;background:#132b43;border:1px solid #37658e;border-radius:9px;text-align:center;padding:12px 5px}
+.cell b{display:block;color:#70c4ff;font-size:.78rem}
+.cell strong{font:1.2rem monospace}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+.next a{color:#8fc8ff;text-decoration:none}
+input{background:#080f1b;color:#e8eef7;border:1px solid #37658e;border-radius:8px;padding:10px;width:100%;margin:6px 0 12px;font:inherit}
+label{display:block;color:#9dcaff;font-weight:700}
+@media(max-width:600px){main{padding:45px 17px 65px}.code{font-size:.8rem}.next{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="eyebrow">Bitwise Programming · Enabling bit positions</div>
+<h1>Setting <span>Bits.</span></h1>
+<p class="lead">Setting a bit means changing a selected bit position to 1 while preserving the other bits. In C, bitwise OR and a correctly constructed mask provide a simple and reliable way to enable individual flags.</p>
+<div class="meta"><span>Practical concept</span><span>Bit manipulation</span><span>C11 / C17</span></div>
+
+<section>
+<h2>1. What does setting a bit mean?</h2>
+<p>Every bit in an integer can represent an independent state. A bit may be clear (0) or set (1). Setting a bit means ensuring that its value becomes 1.</p>
+<p>Suppose a byte contains the pattern <code>00001000</code>. If the program needs to set bit 2, the result should become <code>00001100</code>.</p>
+<div class="code">Before: 00001000
+Mask:   00000100
+        --------
+After:  00001100</div>
+<p>The other positions remain unchanged. This is important when a single integer contains several independent flags.</p>
+<div class="note"><strong>Main rule:</strong> Use bitwise OR with a mask to set selected positions.</div>
+</section>
+
+<section>
+<h2>2. Why OR sets a bit</h2>
+<p>The OR truth table explains why this technique works.</p>
+<div class="code">0 | 0 = 0
+0 | 1 = 1
+1 | 0 = 1
+1 | 1 = 1</div>
+<p>If the mask contains 1 at a selected position, the result at that position is always 1, regardless of its previous state.</p>
+<p>If the mask contains 0, the original bit is preserved because:</p>
+<div class="code">0 | 0 = 0
+1 | 0 = 1</div>
+<p>Therefore, the mask can enable a particular bit without disturbing unrelated positions.</p>
+</section>
+
+<section>
+<h2>3. Creating a mask for one bit</h2>
+<p>The expression <code>1u &lt;&lt; position</code> creates a mask with one set bit at the requested position, provided the shift count is valid.</p>
+<div class="code">unsigned int mask0 = 1u &lt;&lt; 0;
+unsigned int mask1 = 1u &lt;&lt; 1;
+unsigned int mask2 = 1u &lt;&lt; 2;
+unsigned int mask3 = 1u &lt;&lt; 3;</div>
+<div class="code">Bit 0: 00000001
+Bit 1: 00000010
+Bit 2: 00000100
+Bit 3: 00001000</div>
+<p>Bit numbering starts at zero from the least significant bit on the right.</p>
+</section>
+
+<section>
+<h2>4. Setting a bit in C</h2>
+<p>Here is the standard expression for setting bit position 3.</p>
+<div class="code">unsigned int value = 8u;
+unsigned int mask = 1u &lt;&lt; 3;
+
+value = value | mask;</div>
+<p>The same operation can be written using the compound assignment operator:</p>
+<div class="code">value |= mask;</div>
+<p>The compound form means: calculate the bitwise OR of the existing value and the mask, then store the result back in the variable.</p>
+</section>
+
+<section>
+<h2>5. Complete C program</h2>
+<p>This program asks for an unsigned value and a bit position, then sets that position. The example uses a checked position within the width of <code>unsigned int</code>.</p>
+<div class="code">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    unsigned int value;
+    unsigned int position;
+
+    printf("Enter value: ");
+    if (scanf("%u", &amp;value) != 1)
+        return 1;
+
+    printf("Enter bit position: ");
+    if (scanf("%u", &amp;position) != 1)
+        return 1;
+
+    if (position &gt;= sizeof(value) * CHAR_BIT)
+    {
+        printf("Invalid bit position\n");
+        return 1;
+    }
+
+    unsigned int mask = 1u &lt;&lt; position;
+    value |= mask;
+
+    printf("Updated value: %u\n", value);
+
+    return 0;
+}</div>
+<p>The program checks the position before shifting. This prevents an invalid shift count.</p>
+</section>
+
+<section>
+<h2>6. Interactive bit-setting simulator</h2>
+<p>Enter an 8-bit value and choose a position. The simulator sets that bit and shows the before-and-after patterns.</p>
+<div class="panel">
+<label for="setValue">Original value (0–255)</label>
+<input id="setValue" type="number" min="0" max="255" value="8">
+<label for="setPosition">Bit position (0–7)</label>
+<input id="setPosition" type="number" min="0" max="7" value="2">
+<button onclick="setBit()">Set bit</button>
+<button onclick="resetSet()">Reset</button>
+<div class="code" id="setCalculation">Before: 00001000
+Mask:   00000100
+After:  00001100</div>
+<div class="output" id="setResult">Updated value: 12</div>
+<div class="memory" id="setCells"></div>
+</div>
+</section>
+
+<section>
+<h2>7. Setting multiple bits together</h2>
+<p>OR can combine several masks before applying them to the original value.</p>
+<div class="code">unsigned int bit1 = 1u &lt;&lt; 1;
+unsigned int bit3 = 1u &lt;&lt; 3;
+unsigned int bit5 = 1u &lt;&lt; 5;
+
+unsigned int mask = bit1 | bit3 | bit5;
+
+unsigned int flags = 0u;
+flags |= mask;</div>
+<p>The final value has bits 1, 3 and 5 set. This is more concise than writing a separate update for every position.</p>
+<div class="code">Combined mask: 00101010
+Initial value: 00000000
+              --------
+Final value:   00101010</div>
+</section>
+
+<section>
+<h2>8. Setting named flags</h2>
+<p>Named constants make bit manipulation easier to read and maintain. Instead of writing unexplained shift expressions throughout a program, define each flag once.</p>
+<div class="code">#define FLAG_CONNECTED (1u &lt;&lt; 0)
+#define FLAG_ACTIVE    (1u &lt;&lt; 1)
+#define FLAG_WARNING   (1u &lt;&lt; 2)
+
+unsigned int status = 0u;
+
+status |= FLAG_CONNECTED;
+status |= FLAG_ACTIVE;</div>
+<p>The names explain the purpose of each bit. This is especially useful when the flags represent communication states, device modes or application settings.</p>
+</section>
+
+<section>
+<h2>9. Setting bits in embedded programming</h2>
+<p>Embedded programs often configure hardware through control registers. A register may contain several settings, each assigned to a different bit position.</p>
+<div class="code">#define OUTPUT_ENABLE (1u &lt;&lt; 3)
+
+unsigned int control = 0u;
+
+control |= OUTPUT_ENABLE;</div>
+<p>This illustrates the masking technique using an ordinary variable. Actual peripheral registers require the correct register definition and access method from the microcontroller documentation.</p>
+<h3>Hardware relationship</h3>
+<ol>
+<li>The program identifies the control bit.</li>
+<li>A mask is constructed for that bit.</li>
+<li>OR combines the mask with the current value.</li>
+<li>The updated value represents the new configuration.</li>
+</ol>
+<div class="warning"><strong>Register caution:</strong> Some hardware registers have special write semantics. A read-modify-write sequence is not universally safe for every register.</div>
+</section>
+
+<section>
+<h2>10. Setting an already-set bit</h2>
+<p>Setting a bit is idempotent: applying the same setting operation again does not change the result.</p>
+<div class="code">unsigned int value = 12u;
+unsigned int mask = 4u;
+
+value |= mask;
+value |= mask;</div>
+<p>Once the selected bit is 1, applying the same OR mask again leaves it at 1.</p>
+<div class="note">This makes OR useful for enabling a feature without needing to check whether it was already enabled.</div>
+</section>
+
+<section>
+<h2>11. Common mistakes</h2>
+<ul>
+<li>Using XOR when the intention is to set a bit. XOR toggles the bit instead.</li>
+<li>Using AND directly with a one-bit mask. AND selects a bit but does not set a zero bit.</li>
+<li>Forgetting that bit numbering starts at zero.</li>
+<li>Shifting by a position outside the integer width.</li>
+<li>Replacing an entire value with a mask and accidentally losing other flags.</li>
+<li>Assuming every hardware register can safely be updated with a normal read-modify-write expression.</li>
+</ul>
+</section>
+
+<section>
+<h2>12. Knowledge check</h2>
+<div class="panel">
+<p>Which operator is normally used to set a selected bit?</p>
+<button onclick="setQuiz(1)">AND</button>
+<button onclick="setQuiz(2)">OR</button>
+<button onclick="setQuiz(3)">NOT</button>
+<div class="output" id="setQuizOutput">Choose an answer.</div>
+<p>If bit 2 is set in <code>00001000</code>, what is the result?</p>
+<button onclick="setQuiz2(1)">00001000</button>
+<button onclick="setQuiz2(2)">00001100</button>
+<button onclick="setQuiz2(3)">00000000</button>
+<div class="output" id="setQuizOutput2">Choose an answer.</div>
+</div>
+</section>
+
+<section>
+<h2>13. Key takeaways</h2>
+<ul>
+<li>Setting a bit means making its value 1.</li>
+<li>OR with a one-bit mask sets that position.</li>
+<li><code>value |= mask</code> is the common compact form.</li>
+<li>Several masks can be combined using OR.</li>
+<li>Named flags make programs easier to understand.</li>
+<li>Validate shift positions before constructing masks.</li>
+</ul>
+<div class="note"><strong>Core idea:</strong> OR is the standard tool for enabling selected bits while preserving other positions.</div>
+</section>
+
+<div class="next"><a href="bit-masking.html" target="topicFrame">← Previous: Bit Masking</a><a href="clearing-bits.html" target="topicFrame">Next: Clearing Bits →</a></div>
+</main>
+<script>
+const progress=document.getElementById("progress");
+addEventListener("scroll",()=>{
+const max=document.documentElement.scrollHeight-innerHeight;
+progress.style.width=(max>0?scrollY/max*100:0)+"%";
+});
+function bin(n){return (n&255).toString(2).padStart(8,"0")}
+function setBit(){
+const raw=document.getElementById("setValue").value;
+const pos=Number(document.getElementById("setPosition").value);
+const value=Number(raw);
+if(raw.trim()===""||!Number.isInteger(value)||value<0||value>255||!Number.isInteger(pos)||pos<0||pos>7){
+document.getElementById("setResult").textContent="Enter a value from 0–255 and a position from 0–7.";
+return;
+}
+const mask=1<<pos;
+const result=value|mask;
+document.getElementById("setCalculation").textContent=
+"Before: "+bin(value)+"\nMask:   "+bin(mask)+"\nAfter:  "+bin(result);
+document.getElementById("setResult").textContent="Updated value: "+result;
+const cells=document.getElementById("setCells");
+cells.innerHTML="";
+for(let i=7;i>=0;i--){
+const cell=document.createElement("div");
+cell.className="cell";
+const b=document.createElement("b");b.textContent="Bit "+i;
+const s=document.createElement("strong");s.textContent=(result>>i)&1;
+cell.appendChild(b);cell.appendChild(s);
+if(i===pos)cell.style.borderColor="#55e0dc";
+cells.appendChild(cell);
+}
+}
+function resetSet(){
+document.getElementById("setValue").value=8;
+document.getElementById("setPosition").value=2;
+setBit();
+}
+function setQuiz(n){
+document.getElementById("setQuizOutput").textContent=n===2?"Correct! OR with a mask sets the selected bit.":"Try again. Which operator guarantees a selected result bit becomes 1?";
+}
+function setQuiz2(n){
+document.getElementById("setQuizOutput2").textContent=n===2?"Correct! 00001000 OR 00000100 = 00001100.":"Try again. Setting bit 2 adds a 1 at the third position from the right.";
+}
+setBit();
+</script>
+</body>
+</html>

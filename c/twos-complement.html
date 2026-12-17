@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two's Complement | Trombzo C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --surface: rgba(255,255,255,.025);
+    --surface-blue: rgba(57,152,255,.065);
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+    --code: #080e19;
+    --green: #72d6a0;
+    --yellow: #e9c46a;
+    --red: #ff8585;
+}
+
+* {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #285b91 #080b12;
+}
+
+html {
+    min-height: 100%;
+    background: var(--bg);
+    scroll-behavior: smooth;
+}
+
+/* THEMED SCROLLBAR */
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background:
+        radial-gradient(ellipse at 50% 15%, rgba(57,152,255,.12), transparent 65%),
+        repeating-linear-gradient(
+            135deg,
+            rgba(57,152,255,.025) 0px,
+            rgba(57,152,255,.025) 1px,
+            transparent 1px,
+            transparent 7px
+        ),
+        linear-gradient(180deg, #080b12, #0a101c, #080b12);
+    border-left: 1px solid rgba(145,174,211,.12);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #3998ff, #245b96);
+    border: 3px solid #080b12;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #83bdff, #3998ff);
+}
+
+::-webkit-scrollbar-corner {
+    background: #080b12;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font: 15px/1.8 "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(ellipse at 15% 5%, rgba(57,152,255,.10), transparent 34%),
+        radial-gradient(ellipse at 90% 45%, rgba(57,152,255,.055), transparent 35%),
+        repeating-linear-gradient(
+            135deg,
+            rgba(57,152,255,.018) 0px,
+            rgba(57,152,255,.018) 1px,
+            transparent 1px,
+            transparent 8px
+        ),
+        linear-gradient(145deg, #080b12, #0a101c 55%, #080b12);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 80% 20%, rgba(57,152,255,.045), transparent 28%),
+        radial-gradient(circle at 10% 80%, rgba(57,152,255,.035), transparent 30%);
+    z-index: 0;
+}
+
+.page {
+    position: relative;
+    z-index: 1;
+    width: min(790px, calc(100% - 40px));
+    margin: auto;
+    padding: 65px 0 85px;
+}
+
+.eyebrow {
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 12px 0;
+    font-size: clamp(34px, 6vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -1.8px;
+    background: linear-gradient(100deg, #fff, #83bdff 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 680px;
+}
+
+h2 {
+    margin: 48px 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 25px;
+    letter-spacing: -.5px;
+}
+
+h3 {
+    margin: 26px 0 8px;
+    color: var(--blue-light);
+    font-size: 18px;
+}
+
+p {
+    color: #c3cedd;
+    margin: 12px 0;
+}
+
+strong {
+    color: #fff;
+}
+
+.panel {
+    margin: 20px 0;
+    padding: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.blue-panel {
+    background: var(--surface-blue);
+    border: 1px solid rgba(57,152,255,.2);
+    border-radius: 13px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.note {
+    padding: 15px 18px;
+    margin: 20px 0;
+    border-left: 3px solid var(--blue);
+    background: rgba(57,152,255,.07);
+    border-radius: 0 9px 9px 0;
+    color: #c8d8ec;
+}
+
+.warning {
+    border-left-color: var(--yellow);
+    background: rgba(233,196,106,.07);
+}
+
+code {
+    color: #91c8ff;
+    font-family: "Consolas", "Courier New", monospace;
+}
+
+pre {
+    overflow-x: auto;
+    padding: 20px;
+    background: var(--code);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: #dceaff;
+    line-height: 1.7;
+    font-size: 13px;
+}
+
+pre code {
+    color: inherit;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+th {
+    color: var(--blue-light);
+    background: rgba(57,152,255,.07);
+}
+
+td {
+    color: #c3cedd;
+}
+
+.formula {
+    padding: 18px;
+    text-align: center;
+    font-family: Consolas, monospace;
+    font-size: 17px;
+    color: var(--blue-light);
+    background: #080e19;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 18px 0;
+}
+
+.interactive {
+    padding: 22px;
+    border: 1px solid rgba(57,152,255,.23);
+    background: rgba(57,152,255,.045);
+    border-radius: 14px;
+    margin: 22px 0;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 14px;
+    color: var(--text);
+    background: #080e19;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+}
+
+button {
+    padding: 10px 17px;
+    border: 0;
+    border-radius: 8px;
+    color: white;
+    background: linear-gradient(120deg, #287ac7, #3998ff);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+.result {
+    margin-top: 14px;
+    padding: 13px;
+    background: #080e19;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--green);
+    overflow-wrap: anywhere;
+}
+
+.quiz {
+    margin: 18px 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+}
+
+.quiz button {
+    margin: 6px 5px 0 0;
+}
+
+.feedback {
+    margin-top: 10px;
+    color: var(--blue-light);
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.navigation a {
+    color: var(--blue-light);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.navigation a:hover {
+    color: white;
+}
+
+footer {
+    margin-top: 40px;
+    color: #718198;
+    font-size: 12px;
+    text-align: center;
+}
+
+@media(max-width:600px) {
+    .page {
+        width: calc(100% - 28px);
+        padding-top: 40px;
+    }
+
+    .panel, .blue-panel, .interactive {
+        padding: 16px;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 8px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<div class="eyebrow">C Programming · Data Representation · 04</div>
+
+<h1>Two's Complement</h1>
+
+<p class="subtitle">
+How computers represent negative integers using binary digits, and how processors perform signed arithmetic using the same addition circuitry.
+</p>
+
+<div class="blue-panel">
+    <strong>Core idea</strong>
+    <p>
+        Two's complement is a binary representation used by modern computers to store signed integers. It represents positive and negative values in a way that allows ordinary binary addition hardware to perform signed addition and subtraction.
+    </p>
+</div>
+
+<h2>01 · Why Do We Need It?</h2>
+
+<p>
+A binary number naturally represents a non-negative value when every bit is interpreted as part of a positional number system. For example, the 8-bit pattern <code>00000101</code> represents decimal 5.
+</p>
+
+<p>
+But programming languages also need negative values. A variable such as <code>int temperature = -5;</code> must be represented using bits in memory.
+</p>
+
+<p>
+Computers therefore need a consistent method to represent both positive and negative integers. Two's complement provides that method.
+</p>
+
+<div class="panel">
+    <h3>Three common approaches</h3>
+    <ul>
+        <li><strong>Sign-magnitude:</strong> The highest bit indicates the sign, and the remaining bits represent the magnitude.</li>
+        <li><strong>One's complement:</strong> Negative values are formed by inverting every bit of the positive value.</li>
+        <li><strong>Two's complement:</strong> Negative values are formed by inverting every bit and adding one.</li>
+    </ul>
+</div>
+
+<h2>02 · Understanding the Bit Pattern</h2>
+
+<p>
+In an 8-bit signed two's complement number, the leftmost bit has a negative positional weight. The remaining bits have ordinary positive weights.
+</p>
+
+<table>
+<tr><th>Bit position</th><th>Weight</th></tr>
+<tr><td>Bit 7</td><td>−128</td></tr>
+<tr><td>Bit 6</td><td>64</td></tr>
+<tr><td>Bit 5</td><td>32</td></tr>
+<tr><td>Bit 4</td><td>16</td></tr>
+<tr><td>Bit 3</td><td>8</td></tr>
+<tr><td>Bit 2</td><td>4</td></tr>
+<tr><td>Bit 1</td><td>2</td></tr>
+<tr><td>Bit 0</td><td>1</td></tr>
+</table>
+
+<div class="formula">
+Value = −128b₇ + 64b₆ + 32b₅ + ... + 2b₁ + b₀
+</div>
+
+<p>
+For example, consider <code>11111101</code>.
+</p>
+
+<p>
+Its value is:
+</p>
+
+<div class="formula">
+−128 + 64 + 32 + 16 + 8 + 4 + 0 + 1 = −3
+</div>
+
+<p>
+This is why the same bit pattern can have different meanings depending on whether it is interpreted as signed or unsigned.
+</p>
+
+<h2>03 · How to Find the Negative Representation</h2>
+
+<p>
+To represent a negative integer using two's complement:
+</p>
+
+<ol>
+<li>Write the positive number in binary using the required number of bits.</li>
+<li>Invert every bit: change 0 to 1 and 1 to 0.</li>
+<li>Add 1 to the inverted result.</li>
+</ol>
+
+<div class="panel">
+<h3>Example: Represent −5 using 8 bits</h3>
+
+<p><strong>Step 1 — Positive five</strong></p>
+<pre><code>00000101</code></pre>
+
+<p><strong>Step 2 — Invert every bit</strong></p>
+<pre><code>11111010</code></pre>
+
+<p><strong>Step 3 — Add one</strong></p>
+<pre><code>  11111010
++ 00000001
+-----------
+  11111011</code></pre>
+
+<p>
+Therefore, the 8-bit two's complement representation of −5 is:
+</p>
+<div class="formula">11111011</div>
+</div>
+
+<h2>04 · Understanding the Range</h2>
+
+<p>
+For an n-bit signed two's complement number, the representable range is:
+</p>
+
+<div class="formula">
+−2⁽ⁿ⁻¹⁾ to 2⁽ⁿ⁻¹⁾ − 1
+</div>
+
+<table>
+<tr><th>Bit width</th><th>Minimum</th><th>Maximum</th></tr>
+<tr><td>4-bit</td><td>−8</td><td>7</td></tr>
+<tr><td>8-bit</td><td>−128</td><td>127</td></tr>
+<tr><td>16-bit</td><td>−32,768</td><td>32,767</td></tr>
+<tr><td>32-bit</td><td>−2,147,483,648</td><td>2,147,483,647</td></tr>
+</table>
+
+<div class="note">
+The number of possible bit patterns is always 2ⁿ. In an n-bit signed representation, half represent negative values and half represent zero or positive values.
+</div>
+
+<h2>05 · Addition Using Two's Complement</h2>
+
+<p>
+One of the biggest advantages of two's complement is that signed addition can use ordinary binary addition circuitry.
+</p>
+
+<div class="panel">
+<h3>Example: 5 + (−3)</h3>
+<pre><code>  00000101   (+5)
++ 11111101   (−3)
+-----------
+1 00000010</code></pre>
+
+<p>
+The extra carry beyond the 8-bit result is discarded. The remaining bit pattern is:
+</p>
+<div class="formula">00000010 = +2</div>
+</div>
+
+<p>
+The processor does not need a completely separate arithmetic system for negative numbers. The representation makes the same binary adder useful for both positive and negative operands.
+</p>
+
+<h2>06 · Subtraction</h2>
+
+<p>
+Subtraction can be performed by adding the two's complement of the second operand.
+</p>
+
+<div class="formula">
+A − B = A + (two's complement of B)
+</div>
+
+<p>
+For example, to calculate 7 − 3, the processor can add 7 and the two's complement representation of −3.
+</p>
+
+<pre><code>  00000111   (+7)
++ 11111101   (−3)
+-----------
+1 00000100
+
+Result: 00000100 = 4</code></pre>
+
+<h2>07 · Interactive 8-bit Converter</h2>
+
+<p>
+Enter an integer to see its 8-bit two's complement representation. This demonstration accepts values from −128 to 127.
+</p>
+
+<div class="interactive">
+<label for="decimalInput"><strong>Decimal integer</strong></label>
+<input id="decimalInput" type="number" min="-128" max="127" value="-5">
+<button onclick="convertNumber()">Convert to binary</button>
+<div class="result" id="binaryResult">11111011</div>
+</div>
+
+<h2>08 · Interactive Binary Decoder</h2>
+
+<p>
+Enter an 8-bit binary pattern to calculate its signed decimal value.
+</p>
+
+<div class="interactive">
+<label for="binaryInput"><strong>8-bit binary number</strong></label>
+<input id="binaryInput" maxlength="8" value="11111011" placeholder="Example: 11111011">
+<button onclick="decodeBinary()">Decode binary</button>
+<div class="result" id="decimalResult">−5</div>
+</div>
+
+<h2>09 · Overflow</h2>
+
+<p>
+An 8-bit signed integer cannot represent values outside the range −128 to 127. If an arithmetic operation produces a mathematical result outside this range, signed overflow occurs.
+</p>
+
+<div class="panel">
+<h3>Example: 100 + 50</h3>
+<pre><code>  01100100   (100)
++ 00110010   (50)
+-----------
+  10010110</code></pre>
+
+<p>
+The mathematical result is 150, but the 8-bit signed range ends at 127. The bit pattern therefore cannot represent the expected mathematical result as an 8-bit signed value.
+</p>
+</div>
+
+<div class="note warning">
+In C, signed integer overflow is undefined behavior. Do not rely on it wrapping around to a particular result.
+</div>
+
+<h2>10 · Two's Complement in C</h2>
+
+<p>
+C provides signed integer types such as <code>signed char</code>, <code>short</code>, <code>int</code>, and <code>long</code>. Their exact sizes and ranges depend on the implementation.
+</p>
+
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int temperature = -5;
+    int difference = 10;
+
+    printf("Temperature: %d\n", temperature);
+    printf("Difference: %d\n", difference);
+
+    return 0;
+}</code></pre>
+
+<p>
+The C program expresses values using signed integer types. The compiler and target implementation determine how those values are represented and how operations are carried out.
+</p>
+
+<h3>Bitwise complement is not the same as negation</h3>
+
+<pre><code>int x = 5;
+
+printf("%d", ~x);</code></pre>
+
+<p>
+The <code>~</code> operator performs bitwise complement: it inverts each bit of the integer representation. It is not a general replacement for the arithmetic negation operator.
+</p>
+
+<h2>11 · What Happens Inside the CPU?</h2>
+
+<p>
+A processor's arithmetic logic unit (ALU) performs arithmetic and logical operations. Binary adders are built from logic gates and connected so that carries can move between bit positions.
+</p>
+
+<div class="panel">
+<h3>Conceptual hardware flow</h3>
+<pre><code>Register A ─────┐
+                │
+                ▼
+          Binary Adder ───► Result Register
+                ▲
+                │
+Register B ─────┘</code></pre>
+
+<p>
+The processor reads operands from registers, sends their bit patterns through arithmetic circuitry, and stores the resulting bit pattern. The two's complement representation allows the adder to handle signed addition without first converting negative numbers into a separate magnitude format.
+</p>
+</div>
+
+<h2>12 · Where Is It Used?</h2>
+
+<ul>
+<li><strong>General-purpose processors:</strong> Signed integer arithmetic in CPU registers.</li>
+<li><strong>Embedded systems:</strong> Sensor readings that can be positive or negative.</li>
+<li><strong>Digital signal processing:</strong> Signed samples and arithmetic operations.</li>
+<li><strong>Control systems:</strong> Differences between target values and measured values.</li>
+<li><strong>Compilers:</strong> Mapping signed integer operations to machine instructions.</li>
+</ul>
+
+<h2>13 · Common Mistakes</h2>
+
+<div class="panel">
+<p><strong>1. Forgetting to add one</strong></p>
+<p>Inverting the bits alone produces one's complement, not two's complement.</p>
+
+<p><strong>2. Ignoring bit width</strong></p>
+<p>The representation depends on the number of bits. An 8-bit result and a 16-bit result have different patterns.</p>
+
+<p><strong>3. Confusing signed and unsigned values</strong></p>
+<p>The same binary pattern can represent different decimal values depending on its interpretation.</p>
+
+<p><strong>4. Assuming overflow is harmless</strong></p>
+<p>In C, signed integer overflow is undefined behavior.</p>
+</div>
+
+<h2>14 · Quick Knowledge Check</h2>
+
+<div class="quiz">
+<p><strong>Question 1:</strong> What is the first step in finding the two's complement of a positive number?</p>
+<button onclick="answer(this, false)">Add one</button>
+<button onclick="answer(this, true)">Write its binary form</button>
+<button onclick="answer(this, false)">Remove the sign bit</button>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz">
+<p><strong>Question 2:</strong> What is the 8-bit two's complement representation of −1?</p>
+<button onclick="answer(this, false)">00000001</button>
+<button onclick="answer(this, true)">11111111</button>
+<button onclick="answer(this, false)">10000001</button>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz">
+<p><strong>Question 3:</strong> What is the minimum value of an 8-bit signed two's complement integer?</p>
+<button onclick="answer(this, true)">−128</button>
+<button onclick="answer(this, false)">−127</button>
+<button onclick="answer(this, false)">−255</button>
+<div class="feedback"></div>
+</div>
+
+<div class="quiz">
+<p><strong>Question 4:</strong> Why is two's complement useful in processors?</p>
+<button onclick="answer(this, false)">It removes the need for binary</button>
+<button onclick="answer(this, true)">It allows signed addition using ordinary binary addition circuitry</button>
+<button onclick="answer(this, false)">It stores every number as text</button>
+<div class="feedback"></div>
+</div>
+
+<h2>15 · Key Takeaways</h2>
+
+<div class="blue-panel">
+<ul>
+<li>Two's complement represents signed binary integers.</li>
+<li>Negative values are formed by inverting the bits and adding one.</li>
+<li>An n-bit signed value has a range from −2⁽ⁿ⁻¹⁾ to 2⁽ⁿ⁻¹⁾ − 1.</li>
+<li>The same binary adder can perform signed addition.</li>
+<li>Bit width and signed interpretation matter when reading binary values.</li>
+</ul>
+</div>
+
+<div class="navigation">
+<a href="signed-and-unsigned-types.html" target="topicFrame">← Previous: Signed Types</a>
+<a href="endianness.html" target="topicFrame">Next: Endianness →</a>
+</div>
+
+<footer>
+Trombzo C Notes · Data Representation
+</footer>
+
+</main>
+
+<script>
+function convertNumber() {
+    const input = document.getElementById("decimalInput");
+    const output = document.getElementById("binaryResult");
+    const value = Number(input.value);
+
+    if (!Number.isInteger(value) || value < -128 || value > 127) {
+        output.textContent = "Enter a whole number from −128 to 127.";
+        return;
+    }
+
+    output.textContent =
+        (value & 255).toString(2).padStart(8, "0");
+}
+
+function decodeBinary() {
+    const input = document.getElementById("binaryInput");
+    const output = document.getElementById("decimalResult");
+    const binary = input.value.trim();
+
+    if (!/^[01]{8}$/.test(binary)) {
+        output.textContent = "Enter exactly 8 binary digits.";
+        return;
+    }
+
+    const unsignedValue = parseInt(binary, 2);
+    const signedValue =
+        unsignedValue >= 128 ? unsignedValue - 256 : unsignedValue;
+
+    output.textContent = signedValue;
+}
+
+function answer(button, correct) {
+    const feedback = button.parentElement.querySelector(".feedback");
+
+    if (correct) {
+        feedback.textContent = "Correct! Good understanding.";
+        feedback.style.color = "#72d6a0";
+    } else {
+        feedback.textContent = "Not quite. Review the explanation and try again.";
+        feedback.style.color = "#ff8585";
+    }
+}
+</script>
+
+</body>
+</html>

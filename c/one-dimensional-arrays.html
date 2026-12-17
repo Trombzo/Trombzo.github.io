@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One-Dimensional Arrays | C Notes</title>
+<style>
+:root {
+    --bg:#080b12; --text:#e8eef7; --muted:#a1afc1;
+    --blue:#3998ff; --blue-light:#83bdff;
+    --border:rgba(145,174,211,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 15% 12%,rgba(35,112,220,.19),transparent 36%),radial-gradient(ellipse at 85% 70%,rgba(0,190,255,.10),transparent 34%),#080b12}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;background-image:linear-gradient(90deg,rgba(90,160,255,.12) 1px,transparent 1px),linear-gradient(rgba(90,160,255,.12) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:#0b1423}::-webkit-scrollbar-thumb{background:#385879;border-radius:10px}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:transparent;z-index:20}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+article{width:min(790px,calc(100% - 40px));margin:auto;padding:72px 0 90px}
+.eyebrow{color:var(--blue-light);font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}
+h1{font-size:clamp(38px,7vw,62px);letter-spacing:-2px;line-height:1.06;margin:17px 0;background:linear-gradient(110deg,#fff,#83bdff 75%);color:transparent;background-clip:text}
+.intro{font-size:18px;line-height:1.8;color:#b8c7da;max-width:710px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 28px}
+.meta span{font-size:12px;color:#a9c9ed;border:1px solid var(--border);background:#101b2b;padding:7px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:38px 0}
+h2{font-size:25px;letter-spacing:-.5px;margin-bottom:15px}
+h3{font-size:18px;margin:22px 0 10px;color:#dceaff}
+p,li{font-size:15.5px;line-height:1.85;color:var(--muted)}
+p{margin:11px 0}ul,ol{padding-left:23px;margin:12px 0}
+strong{color:#eaf3ff}
+code{font-family:Consolas,monospace;color:#9dccff}
+pre{white-space:pre-wrap;overflow:auto;background:#07111f;border:1px solid rgba(91,155,255,.22);border-radius:13px;padding:19px;margin:16px 0;color:#c9e2ff;font:14px/1.8 Consolas,monospace}
+.note{padding:17px 19px;margin:18px 0;background:rgba(35,105,190,.09);border:1px solid rgba(80,155,255,.2);border-left:3px solid var(--blue);border-radius:10px}
+.note p{margin:0}
+.diagram{margin:20px 0;padding:20px;background:rgba(11,24,41,.85);border:1px solid var(--border);border-radius:15px}
+.cells{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:15px}
+.cell{background:#10243a;border:1px solid #28517a;border-radius:9px;padding:12px 4px;text-align:center;min-width:0}
+.cell b{display:block;color:#d9edff;font:18px Consolas}
+.cell small{display:block;color:#8faac6;margin-top:6px;font-size:11px}
+.cell.active{background:#174a78;border-color:#79bdff;box-shadow:0 0 18px #3998ff55}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+button{background:#142d49;color:#d9edff;border:1px solid #315b83;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:700}
+button:hover{background:#1c4771}
+.output{background:#050a12;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:13px;color:#9dccff;font:14px/1.7 Consolas,monospace;min-height:45px}
+.quiz-option{display:block;width:100%;text-align:left;margin:8px 0}
+.feedback{min-height:25px;color:#9dccff;font-size:14px;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+th,td{padding:12px;border:1px solid var(--border);text-align:left;color:var(--muted)}
+th{color:#dceaff;background:#122239}
+.closing{margin-top:45px;padding:23px;border:1px solid rgba(80,155,255,.25);border-radius:15px;background:linear-gradient(120deg,rgba(24,75,130,.25),rgba(10,20,35,.6))}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px}
+.next-topic a{color:#9dccff;text-decoration:none;border:1px solid var(--border);padding:12px 15px;border-radius:9px}
+a:hover{color:white}
+@media(max-width:600px){article{padding-top:48px}.cells{grid-template-columns:repeat(3,1fr)}.next-topic{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div id="progress"></div></div>
+<main><article>
+<div class="eyebrow">Arrays · Foundations</div>
+<h1>One-Dimensional Arrays.</h1>
+<p class="intro">An array lets a program store a collection of values under one name. Instead of creating a separate variable for every measurement, score, or reading, you can organise related values into a continuous sequence of memory elements.</p>
+<div class="meta"><span>Beginner friendly</span><span>Memory and indexing</span><span>Interactive examples</span></div>
+<hr>
+
+<section>
+<h2>1. Why do arrays exist?</h2>
+<p>Imagine you need to store five temperature readings. Without an array, you might create five separate variables. That works for a tiny example, but becomes difficult when the number of values grows.</p>
+<pre>int reading1 = 24;
+int reading2 = 26;
+int reading3 = 25;
+int reading4 = 28;
+int reading5 = 27;</pre>
+<p>An array groups these values under one identifier. Each value has a numbered position called an <strong>index</strong>.</p>
+<pre>int readings[5] = {24, 26, 25, 28, 27};</pre>
+<div class="note"><p><strong>Hardware view:</strong> The compiler reserves enough storage for five consecutive <code>int</code> elements, subject to the implementation's alignment rules. The CPU can calculate the address of an element from the array's starting address and its index.</p></div>
+</section>
+
+<section>
+<h2>2. Declaring an array</h2>
+<p>The general declaration is:</p>
+<pre>data_type array_name[number_of_elements];</pre>
+<p>For example:</p>
+<pre>int marks[5];
+float voltage[10];
+char symbols[8];</pre>
+<p>The data type determines the kind of value each element stores. The number in square brackets determines the array's element count when it is a fixed-size array declaration.</p>
+<p>In an ordinary local array declaration, the elements are not automatically given useful values. Initialise them before reading them.</p>
+<h3>What does the compiler arrange?</h3>
+<p>For <code>int marks[5];</code>, the compiler knows that the object contains five adjacent integer elements. If an <code>int</code> occupies four bytes on a particular system, the array occupies 20 bytes. The C language does not require every system to use four-byte integers.</p>
+</section>
+
+<section>
+<h2>3. Initialising an array</h2>
+<pre>int marks[5] = {72, 85, 91, 68, 79};</pre>
+<p>Values are assigned in order, beginning at index zero. You can also let the compiler count the elements:</p>
+<pre>int marks[] = {72, 85, 91, 68, 79};</pre>
+<p>This creates an array with five elements. If fewer initialisers are supplied than the declared size, the remaining elements are initialised to zero:</p>
+<pre>int values[5] = {10, 20};</pre>
+<p>The elements become <code>10, 20, 0, 0, 0</code>. This rule applies to initialisation; it does not mean every uninitialised local array automatically starts at zero.</p>
+<div class="note"><p><strong>Silicon connection:</strong> Initial values may be placed into the program's data image by the compiler and loader, or written during program startup. The CPU eventually reads the values from memory when the program uses them.</p></div>
+</section>
+
+<section>
+<h2>4. Indexing: accessing an element</h2>
+<p>C array indexing starts at <strong>zero</strong>. For an array containing five elements, the valid indexes are 0, 1, 2, 3, and 4.</p>
+<pre>int marks[5] = {72, 85, 91, 68, 79};
+
+printf("%d", marks[0]);  // 72
+printf("%d", marks[2]);  // 91
+printf("%d", marks[4]);  // 79</pre>
+<p>The expression <code>marks[2]</code> accesses the third element, not the second. An index is a position measured from zero.</p>
+<div class="diagram">
+<strong>Explore the array in memory</strong>
+<p>Select an index to see the corresponding element and a simplified address calculation.</p>
+<div class="cells" id="arrayCells">
+<div class="cell"><b>72</b><small>index 0</small></div><div class="cell"><b>85</b><small>index 1</small></div><div class="cell"><b>91</b><small>index 2</small></div><div class="cell"><b>68</b><small>index 3</small></div><div class="cell"><b>79</b><small>index 4</small></div>
+</div>
+<div class="controls">
+<button onclick="selectCell(0)">Index 0</button><button onclick="selectCell(1)">Index 1</button><button onclick="selectCell(2)">Index 2</button><button onclick="selectCell(3)">Index 3</button><button onclick="selectCell(4)">Index 4</button>
+</div>
+<div class="output" id="addressOutput">Select an index to inspect its location.</div>
+</div>
+<p>Conceptually, the address is calculated as:</p>
+<pre>address of element = base address + index × sizeof(element)</pre>
+<p>If the first element begins at an illustrative address of 1000 and each element occupies four bytes, element 3 begins at 1012. These are example addresses, not guaranteed real addresses.</p>
+<div class="note"><p><strong>Inside the CPU:</strong> The processor can multiply the index by the element size, add the result to the base address, and issue a memory load or store. Some instruction sets combine parts of this address calculation into one addressing mode.</p></div>
+</section>
+
+<section>
+<h2>5. Updating an array element</h2>
+<pre>int scores[3] = {40, 50, 60};
+
+scores[1] = 95;</pre>
+<p>The second element is replaced with 95. The other elements remain unchanged.</p>
+<p>A normal assignment to an array element is a store operation. The CPU calculates the element's address and writes the new value there.</p>
+</section>
+
+<section>
+<h2>6. Traversing an array with a loop</h2>
+<p>Traversal means visiting array elements one by one. A <code>for</code> loop is commonly used because the index changes in a predictable sequence.</p>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int values[5] = {12, 24, 36, 48, 60};
+    int i;
+
+    for (i = 0; i &lt; 5; i++)
+    {
+        printf("%d\n", values[i]);
+    }
+
+    return 0;
+}</pre>
+<p>At each iteration, the loop checks the condition, accesses the current element, prints it, and advances the index.</p>
+<h3>What happens at hardware level?</h3>
+<ul>
+<li>The loop index is maintained as a value, often in a CPU register.</li>
+<li>The comparison produces a condition used to control program flow.</li>
+<li>The element address is calculated from the base address and index.</li>
+<li>The processor loads the element's value and passes it to the output routine.</li>
+<li>The index is incremented and the loop condition is checked again.</li>
+</ul>
+</section>
+
+<section>
+<h2>7. Reading values into an array</h2>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int values[5];
+    int i;
+
+    for (i = 0; i &lt; 5; i++)
+    {
+        printf("Enter value %d: ", i);
+        if (scanf("%d", &amp;values[i]) != 1)
+            return 1;
+    }
+
+    for (i = 0; i &lt; 5; i++)
+        printf("%d ", values[i]);
+
+    return 0;
+}</pre>
+<p><code>&amp;values[i]</code> obtains the address of the selected element. <code>scanf</code> needs an address so it can store the converted input value into that memory location. The return value check ensures the expected conversion succeeded.</p>
+<div class="note"><p><strong>Important:</strong> Always ensure the index remains within the array's valid range. C does not automatically check array bounds for you.</p></div>
+</section>
+
+<section>
+<h2>8. Finding the size of an array</h2>
+<pre>int values[] = {5, 10, 15, 20};
+
+int count = sizeof(values) / sizeof(values[0]);</pre>
+<p><code>sizeof(values)</code> gives the total size of the array in bytes. <code>sizeof(values[0])</code> gives the size of one element. Dividing them gives the element count.</p>
+<p>This works where <code>values</code> is still an actual array. When an array is passed to a function, its parameter is adjusted to a pointer, so this technique does not calculate the original array length inside that function.</p>
+</section>
+
+<section>
+<h2>9. Arrays and functions</h2>
+<p>Arrays are commonly passed to functions so a function can process a sequence of values.</p>
+<pre>#include &lt;stdio.h&gt;
+
+void display(const int values[], int count)
+{
+    int i;
+
+    for (i = 0; i &lt; count; i++)
+        printf("%d ", values[i]);
+}
+
+int main(void)
+{
+    int data[] = {3, 6, 9, 12};
+    display(data, 4);
+    return 0;
+}</pre>
+<p>The function receives access to the first element through a pointer parameter. The element count is passed separately because the function cannot discover the original array length from that pointer alone.</p>
+<div class="note"><p><strong>Hardware view:</strong> A pointer is an address-sized value on the target system. The function receives that address and uses offsets to access elements. The actual values remain in the array's storage.</p></div>
+</section>
+
+<section>
+<h2>10. Arrays are not pointers</h2>
+<p>Arrays and pointers are closely related in expressions, but they are different C language objects. An array reserves storage for its elements. A pointer stores an address.</p>
+<pre>int data[4] = {2, 4, 6, 8};
+int *ptr = data;</pre>
+<p>In many expressions, the array name is converted to a pointer to its first element. However, <code>sizeof(data)</code> measures the entire array, while <code>sizeof(ptr)</code> measures the pointer object.</p>
+</section>
+
+<section>
+<h2>11. Common mistakes</h2>
+<ul>
+<li><strong>Using an invalid index:</strong> accessing <code>data[5]</code> in a five-element array is out of bounds.</li>
+<li><strong>Forgetting initialisation:</strong> reading an uninitialised automatic array element gives an indeterminate value.</li>
+<li><strong>Confusing count and last index:</strong> a five-element array ends at index four.</li>
+<li><strong>Using sizeof on a pointer:</strong> it does not reveal the size of the original array.</li>
+<li><strong>Assuming arrays grow automatically:</strong> ordinary fixed-size arrays do not resize themselves.</li>
+</ul>
+</section>
+
+<section>
+<h2>12. Quick knowledge check</h2>
+<div class="diagram" id="quiz">
+<p><strong>For <code>int a[6];</code>, what is the last valid index?</strong></p>
+<button class="quiz-option" onclick="answer(false)">6</button>
+<button class="quiz-option" onclick="answer(true)">5</button>
+<button class="quiz-option" onclick="answer(false)">7</button>
+<div class="feedback" id="feedback"></div>
+</div>
+</section>
+
+<div class="closing">
+<h2>Think in memory, not just in variables.</h2>
+<p>An array is a structured region of memory. Its index tells the program which element to access, and the element type determines the spacing between consecutive elements. Once this relationship becomes clear, arrays become much easier to understand.</p>
+</div>
+<div class="next-topic">
+<a href="getting-started.html" target="topicFrame">← Getting Started</a>
+<a href="multidimensional-arrays.html" target="topicFrame">Next: Multidimensional Arrays →</a>
+</div>
+</article></main>
+<script>
+function selectCell(index){
+ document.querySelectorAll(".cell").forEach((c,i)=>c.classList.toggle("active",i===index));
+ document.getElementById("addressOutput").textContent=
+ "Selected values["+index+"] = "+[72,85,91,68,79][index]+
+ ". Illustrative address: 1000 + ("+index+" × 4) = "+(1000+index*4)+".";
+}
+function answer(correct){
+ document.getElementById("feedback").textContent=correct?
+ "Correct. The valid indexes are 0 through 5.":"Not quite. Six elements begin at index 0, so the final index is 5.";
+}
+window.addEventListener("scroll",()=>{
+ const max=document.documentElement.scrollHeight-innerHeight;
+ document.getElementById("progress").style.width=(max>0?scrollY/max*100:0)+"%";
+});
+</script>
+</body>
+</html>

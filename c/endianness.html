@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Endianness | Trombzo C Notes</title>
+<style>
+:root {
+ --bg:#080b12; --text:#e8eef7; --muted:#a1afc1;
+ --blue:#3998ff; --light:#83bdff;
+ --border:rgba(145,174,211,.14);
+ --panel:rgba(255,255,255,.025);
+ --code:#080e19; --green:#72d6a0;
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#285b91 #080b12}
+html{background:var(--bg);scroll-behavior:smooth}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{
+ background:
+ radial-gradient(ellipse at 50% 20%,rgba(57,152,255,.15),transparent 65%),
+ repeating-linear-gradient(0deg,rgba(57,152,255,.035) 0 1px,transparent 1px 8px),
+ linear-gradient(180deg,#080b12,#0a101c,#080b12);
+ border-left:1px solid var(--border)
+}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#83bdff,#245b96);border:3px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#3998ff}
+body{
+ margin:0;color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 12% 8%,rgba(57,152,255,.11),transparent 32%),
+ radial-gradient(ellipse at 90% 65%,rgba(57,152,255,.055),transparent 35%),
+ repeating-linear-gradient(90deg,rgba(57,152,255,.018) 0 1px,transparent 1px 38px),
+ linear-gradient(145deg,#080b12,#0a101c 55%,#080b12)
+}
+.page{width:min(790px,calc(100% - 36px));margin:auto;padding:65px 0 85px}
+.eyebrow{color:var(--light);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.15;letter-spacing:-1.5px;background:linear-gradient(100deg,#fff,#83bdff);background-clip:text;color:transparent;margin:12px 0}
+.subtitle{color:var(--muted);font-size:16px}
+h2{font-size:25px;margin:46px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h3{color:var(--light);font-size:18px;margin:25px 0 8px}
+p,li{color:#c3cedd}
+strong{color:#fff}
+.panel,.callout,.interactive{padding:21px;margin:20px 0;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.callout{background:rgba(57,152,255,.065);border-color:rgba(57,152,255,.2)}
+.note{border-left:3px solid var(--blue);padding:14px 17px;background:rgba(57,152,255,.07);border-radius:0 9px 9px 0;margin:20px 0;color:#c8d8ec}
+code{color:#91c8ff;font-family:Consolas,monospace}
+pre{overflow-x:auto;padding:18px;background:var(--code);border:1px solid var(--border);border-radius:10px;color:#dceaff;font:13px/1.75 Consolas,monospace}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
+th{color:var(--light);background:rgba(57,152,255,.07)}
+td{color:#c3cedd}
+input,select{width:100%;padding:11px;background:#080e19;color:var(--text);border:1px solid var(--border);border-radius:8px;margin:8px 0 14px;font:inherit}
+button{background:linear-gradient(120deg,#287ac7,#3998ff);border:0;border-radius:8px;padding:10px 16px;color:white;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+.result{padding:13px;margin-top:12px;border-radius:8px;background:#080e19;border:1px solid var(--border);color:var(--green);overflow-wrap:anywhere}
+.quiz{padding:17px;margin:17px 0;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+.quiz button{margin:5px}
+.feedback{margin-top:10px;color:var(--light)}
+.nav{display:flex;justify-content:space-between;gap:15px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+a{color:var(--light);text-decoration:none}
+a:hover{color:white}
+footer{text-align:center;color:#718198;font-size:12px;margin-top:40px}
+@media(max-width:600px){.page{padding-top:40px}.panel,.callout,.interactive{padding:15px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="page">
+<div class="eyebrow">C Programming · Data Representation · 05</div>
+<h1>Endianness</h1>
+<p class="subtitle">How multi-byte values are arranged in memory, why byte order matters, and how C programs can inspect memory layout.</p>
+
+<div class="callout">
+<strong>Core concept</strong>
+<p>Endianness describes the order in which the bytes of a multi-byte value are stored in memory. The two common byte orders are little-endian and big-endian.</p>
+</div>
+
+<h2>01 · Why Does Byte Order Matter?</h2>
+<p>A computer stores information as bits. Memory is commonly addressed one byte at a time. When an integer occupies multiple bytes, the computer must decide which byte is placed at the lowest memory address.</p>
+<p>Consider the hexadecimal value <code>0x12345678</code>. It contains four bytes:</p>
+<pre><code>0x12    0x34    0x56    0x78
+Byte 1  Byte 2  Byte 3  Byte 4</code></pre>
+<p>Both little-endian and big-endian systems store the same numerical value. They differ only in the order of these bytes in memory.</p>
+
+<h2>02 · Little-Endian</h2>
+<p>In little-endian storage, the least significant byte is stored at the lowest memory address.</p>
+<div class="panel">
+<h3>Example: 0x12345678</h3>
+<table>
+<tr><th>Memory address</th><th>Stored byte</th></tr>
+<tr><td>1000</td><td>0x78</td></tr>
+<tr><td>1001</td><td>0x56</td></tr>
+<tr><td>1002</td><td>0x34</td></tr>
+<tr><td>1003</td><td>0x12</td></tr>
+</table>
+<pre><code>Low address                 High address
+    |                           |
+    v                           v
++------+------+------+------+
+|  78  |  56  |  34  |  12  |
++------+------+------+------+
+   LSB                  MSB</code></pre>
+<p>The least significant byte comes first in memory. This is why the format is called little-endian.</p>
+</div>
+
+<h2>03 · Big-Endian</h2>
+<p>In big-endian storage, the most significant byte is stored at the lowest memory address.</p>
+<div class="panel">
+<h3>Example: 0x12345678</h3>
+<table>
+<tr><th>Memory address</th><th>Stored byte</th></tr>
+<tr><td>1000</td><td>0x12</td></tr>
+<tr><td>1001</td><td>0x34</td></tr>
+<tr><td>1002</td><td>0x56</td></tr>
+<tr><td>1003</td><td>0x78</td></tr>
+</table>
+<pre><code>Low address                 High address
+    |                           |
+    v                           v
++------+------+------+------+
+|  12  |  34  |  56  |  78  |
++------+------+------+------+
+   MSB                  LSB</code></pre>
+</div>
+
+<h2>04 · Compare Both Formats</h2>
+<table>
+<tr><th>Feature</th><th>Little-endian</th><th>Big-endian</th></tr>
+<tr><td>First byte</td><td>Least significant</td><td>Most significant</td></tr>
+<tr><td>Lowest address</td><td>LSB</td><td>MSB</td></tr>
+<tr><td>Common use</td><td>Many desktop CPUs</td><td>Some network formats</td></tr>
+<tr><td>Numeric value</td><td>Unchanged</td><td>Unchanged</td></tr>
+</table>
+<div class="note">Endianness does not change the mathematical value. It changes how the bytes are arranged in memory.</div>
+
+<h2>05 · Inspecting Byte Order in C</h2>
+<p>A pointer to an object's character representation can be used to inspect its individual bytes. C allows an object's representation to be accessed through a character pointer.</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void)
+{
+    uint32_t number = 0x12345678;
+    unsigned char *bytes =
+        (unsigned char *)&amp;number;
+
+    printf("Value: 0x%08X\n", number);
+
+    for (size_t i = 0; i &lt; sizeof number; i++)
+    {
+        printf("Byte %zu: 0x%02X\n",
+               i, bytes[i]);
+    }
+
+    return 0;
+}</code></pre>
+<p>This program prints the bytes in increasing memory-address order. Its output reveals the byte order used by the machine running the program.</p>
+
+<h2>06 · A Safer Endianness Detection Example</h2>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+
+int main(void)
+{
+    uint32_t value = 1;
+    unsigned char *first =
+        (unsigned char *)&amp;value;
+
+    if (first[0] == 1)
+        puts("Little-endian");
+    else
+        puts("Big-endian or another layout");
+
+    return 0;
+}</code></pre>
+<p>This checks the first byte of a 32-bit value. It is a simple runtime test for the common little-endian and big-endian layouts.</p>
+
+<h2>07 · Endianness and Hardware</h2>
+<ul>
+<li><strong>CPU:</strong> The processor architecture defines or supports particular memory byte-order behavior.</li>
+<li><strong>Memory:</strong> RAM stores bytes at addresses. The program interprets those bytes as larger values.</li>
+<li><strong>Registers:</strong> A register holds a value as a bit pattern; endianness becomes especially relevant when that value is represented across memory bytes.</li>
+<li><strong>Data transfer:</strong> Different machines may need to agree on byte order when exchanging binary data.</li>
+</ul>
+
+<h2>08 · Network Byte Order</h2>
+<p>Network protocols commonly define a standard byte order so that machines with different native byte orders can communicate consistently. The traditional network byte order is big-endian.</p>
+<p>On POSIX-style systems, functions such as <code>htons()</code>, <code>htonl()</code>, <code>ntohs()</code>, and <code>ntohl()</code> convert between host and network byte order.</p>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;arpa/inet.h&gt;
+
+int main(void)
+{
+    uint32_t host_value = 0x12345678;
+    uint32_t network_value = htonl(host_value);
+
+    printf("Host value:    0x%08X\n", host_value);
+    printf("Network value: 0x%08X\n", network_value);
+
+    return 0;
+}</code></pre>
+<p><strong>Note:</strong> <code>arpa/inet.h</code> is available on many POSIX systems. It is not a standard C header and may not be available on every platform.</p>
+
+<h2>09 · Interactive Byte-Order Viewer</h2>
+<p>Enter a 32-bit hexadecimal value to see its four bytes in both common storage orders.</p>
+<div class="interactive">
+<label for="hexValue">Hexadecimal value</label>
+<input id="hexValue" value="12345678" maxlength="8">
+<button onclick="showBytes()">Show byte order</button>
+<div class="result" id="byteResult">Little-endian: 78 56 34 12<br>Big-endian: 12 34 56 78</div>
+</div>
+
+<h2>10 · Common Mistakes</h2>
+<ul>
+<li>Thinking that little-endian reverses the bits inside each byte. It reverses byte order, not bit order.</li>
+<li>Assuming every processor uses the same byte order.</li>
+<li>Reading a binary file without checking its documented format.</li>
+<li>Sending raw C structures over a network without defining field layout and byte order.</li>
+<li>Confusing a hexadecimal number's written order with its memory order.</li>
+</ul>
+
+<h2>11 · Knowledge Check</h2>
+<div class="quiz">
+<p><strong>1. In little-endian storage, which byte comes first?</strong></p>
+<button onclick="quiz(this,false)">Most significant byte</button>
+<button onclick="quiz(this,true)">Least significant byte</button>
+<div class="feedback"></div>
+</div>
+<div class="quiz">
+<p><strong>2. Does endianness change the numerical value?</strong></p>
+<button onclick="quiz(this,false)">Yes, always</button>
+<button onclick="quiz(this,true)">No, only the byte arrangement changes</button>
+<div class="feedback"></div>
+</div>
+<div class="quiz">
+<p><strong>3. What is the usual network byte order?</strong></p>
+<button onclick="quiz(this,true)">Big-endian</button>
+<button onclick="quiz(this,false)">Little-endian</button>
+<div class="feedback"></div>
+</div>
+
+<h2>12 · Summary</h2>
+<div class="callout">
+<ul>
+<li>Endianness defines the order of bytes in multi-byte values.</li>
+<li>Little-endian places the least significant byte first.</li>
+<li>Big-endian places the most significant byte first.</li>
+<li>C programs can inspect bytes using character pointers.</li>
+<li>Portable binary communication requires a defined byte order.</li>
+</ul>
+</div>
+
+<div class="nav">
+<a href="twos-complement.html" target="topicFrame">← Previous: Two's Complement</a>
+<a href="type-sizes.html" target="topicFrame">Next: Type Sizes →</a>
+</div>
+<footer>Trombzo C Notes · Data Representation</footer>
+</main>
+<script>
+function showBytes(){
+ const raw=document.getElementById("hexValue").value.trim().replace(/^0x/i,"");
+ const out=document.getElementById("byteResult");
+ if(!/^[0-9a-fA-F]{1,8}$/.test(raw)){
+  out.textContent="Enter a valid hexadecimal value with up to 8 digits.";
+  return;
+ }
+ const hex=raw.padStart(8,"0").toUpperCase();
+ const bytes=hex.match(/../g);
+ out.innerHTML="Little-endian: "+[...bytes].reverse().join(" ")+"<br>Big-endian: "+bytes.join(" ");
+}
+function quiz(btn,ok){
+ const f=btn.parentElement.querySelector(".feedback");
+ f.textContent=ok?"Correct!":"Not quite. Review the section and try again.";
+ f.style.color=ok?"#72d6a0":"#ff8585";
+}
+</script>
+</body>
+</html>

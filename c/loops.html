@@ -1,0 +1,715 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Learn C loops in detail, including for, while, do-while, nested loops, break, continue, and processor execution.">
+<title>Loops | C Notes</title>
+<style>
+:root {
+    --bg:#080b12; --text:#e8eef7; --muted:#a1afc1;
+    --blue:#3998ff; --blue-light:#83bdff;
+    --border:rgba(145,174,211,.14);
+    --green:#70d6a1; --orange:#ffbd75;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 15% 10%,rgba(57,152,255,.16),transparent 34%),
+ radial-gradient(ellipse at 88% 45%,rgba(42,103,190,.12),transparent 37%),
+ radial-gradient(ellipse at 40% 100%,rgba(57,152,255,.08),transparent 35%);
+}
+body::after{
+ content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.24;
+ background:
+ repeating-radial-gradient(ellipse at 20% 30%,transparent 0 48px,rgba(72,145,225,.16) 49px 50px,transparent 51px 95px),
+ repeating-linear-gradient(125deg,transparent 0 75px,rgba(72,145,225,.08) 76px 77px,transparent 78px 150px);
+ transform:rotate(-8deg);
+}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(#3998ff,#244d78);border-radius:10px}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:2px;z-index:100}
+.progress-bar{height:100%;width:0;background:var(--blue);box-shadow:0 0 12px rgba(57,152,255,.7)}
+article{max-width:790px;margin:auto;padding:72px 28px 90px}
+.chapter-label{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:17px}
+h1{font-size:clamp(38px,7vw,57px);line-height:1.08;letter-spacing:-2px;margin-bottom:19px;background:linear-gradient(110deg,#fff 20%,#83bdff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro{color:var(--muted);font-size:16px;line-height:1.85}
+.metadata{display:flex;flex-wrap:wrap;gap:9px;margin-top:23px}
+.metadata span{font-size:11px;color:#b8c9df;border:1px solid var(--border);background:rgba(17,29,45,.65);border-radius:30px;padding:7px 11px}
+.divider{height:1px;background:var(--border);margin:35px 0 38px}
+section{margin-bottom:39px;scroll-margin-top:25px}
+h2{font-size:23px;letter-spacing:-.5px;margin-bottom:15px}
+h3{font-size:16px;color:var(--blue-light);margin:23px 0 10px}
+p{color:var(--muted);font-size:14.5px;line-height:1.9;margin-bottom:13px}
+strong{color:#e7f1ff}
+code{color:#9dccff;background:rgba(57,152,255,.10);padding:2px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:.92em}
+ul,ol{padding-left:22px;margin:12px 0 17px}
+li{color:var(--muted);font-size:14px;line-height:1.85;margin-bottom:6px;padding-left:4px}
+.code-card{background:#080f1b;border:1px solid rgba(93,151,211,.22);border-radius:11px;overflow:hidden;margin:17px 0;box-shadow:0 12px 35px rgba(0,0,0,.13)}
+.code-header{min-height:37px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--border);color:#91a7c2;font-size:11px}
+.code-header button{border:1px solid var(--border);color:#a9cfff;background:rgba(57,152,255,.08);border-radius:5px;padding:5px 9px;font-size:11px;cursor:pointer}
+pre{padding:17px;overflow-x:auto;color:#d8e8fa;font:13px/1.85 Consolas,monospace}
+.note{border-left:3px solid var(--blue);background:rgba(57,152,255,.07);padding:15px 17px;border-radius:0 8px 8px 0;margin:18px 0}
+.note p{margin:0}
+.warning{border-left-color:var(--orange);background:rgba(255,189,117,.06)}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.info-card{background:rgba(13,20,33,.85);border:1px solid var(--border);padding:15px;border-radius:9px}
+.info-card h3{margin:0 0 7px;font-size:14px}
+.info-card p{font-size:12.5px;line-height:1.7;margin:0}
+.table-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--border);border-radius:9px}
+table{border-collapse:collapse;width:100%;min-width:500px;font-size:13px}
+th,td{padding:12px 13px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--blue-light);background:rgba(57,152,255,.08)}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.flow{display:flex;flex-direction:column;align-items:center;gap:9px;margin:20px 0;padding:20px;background:rgba(13,20,33,.8);border:1px solid var(--border);border-radius:11px}
+.flow-box{width:min(100%,310px);text-align:center;padding:12px;border:1px solid rgba(91,155,255,.32);background:rgba(57,152,255,.09);border-radius:8px;color:#d9eaff;font:12px Consolas,monospace}
+.flow-arrow{color:var(--blue-light);font-size:19px}
+.explorer{background:linear-gradient(145deg,rgba(16,29,47,.95),rgba(9,16,28,.95));border:1px solid rgba(91,155,255,.25);border-radius:12px;padding:19px;margin:20px 0}
+.explorer h3{margin:0 0 7px}
+.explorer button{border:1px solid var(--border);background:#0b1423;color:#b7c9df;border-radius:7px;padding:9px 12px;font-size:12px;cursor:pointer}
+.explorer button:hover{border-color:var(--blue);background:rgba(57,152,255,.14);color:white}
+.explorer input{width:100%;max-width:150px;padding:9px;background:#080f1b;color:white;border:1px solid var(--border);border-radius:7px;margin:7px 0 13px}
+.explorer-output{border:1px solid var(--border);border-radius:8px;background:rgba(3,9,17,.65);padding:15px;min-height:75px;color:var(--green);font:13px/1.8 Consolas,monospace;white-space:pre-wrap}
+.quiz{border:1px solid rgba(91,155,255,.24);background:rgba(13,20,33,.9);border-radius:11px;padding:18px;margin:18px 0}
+.quiz-question{color:#e8eef7;font-size:14px;line-height:1.7;margin-bottom:13px}
+.quiz-options{display:grid;gap:8px}
+.quiz-options button{text-align:left;background:#0a1320;border:1px solid var(--border);color:#b7c7db;border-radius:7px;padding:11px;cursor:pointer;font-size:12px}
+.quiz-feedback{min-height:20px;margin-top:12px;color:var(--blue-light);font-size:12px;line-height:1.6}
+.closing{margin-top:40px;padding:21px;border:1px solid rgba(57,152,255,.22);background:linear-gradient(120deg,rgba(57,152,255,.10),rgba(57,152,255,.02));border-radius:10px}
+.closing h2{font-size:19px;margin-bottom:8px}
+.closing p{margin:0;font-size:13px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:20px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:12px;border:1px solid var(--border);padding:10px 13px;border-radius:7px}
+.next-topic a:hover{background:rgba(57,152,255,.10);border-color:var(--blue)}
+@media(max-width:600px){article{padding:52px 19px 65px}h1{letter-spacing:-1.3px}.info-grid{grid-template-columns:1fr}.next-topic{flex-direction:column}.next-topic a{text-align:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+<main><article>
+<div class="chapter-label">C FUNDAMENTALS · REPETITION</div>
+<h1>Loops.</h1>
+<p class="intro">
+Loops allow a C program to execute a block of statements repeatedly while a
+condition is satisfied. Instead of writing the same instructions many times,
+we write the instructions once and control how many times they execute.
+</p>
+<div class="metadata">
+<span>while</span><span>do-while</span><span>for</span><span>Nested loops</span><span>Control flow</span>
+</div>
+<div class="divider"></div>
+
+<section>
+<h2>1. Why do we need loops?</h2>
+<p>
+Imagine that you need to display the numbers from 1 to 100. Without a loop,
+you could write 100 separate output statements. That would make the program
+long, repetitive, and difficult to modify.
+</p>
+<p>
+A loop solves this problem. You write one output statement and let the
+program repeat it while a condition remains true.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Without a loop</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>printf("1\n");
+printf("2\n");
+printf("3\n");
+printf("4\n");
+printf("5\n");</pre>
+</div>
+<div class="code-card">
+<div class="code-header"><span>With a loop</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>int i = 1;
+
+while (i &lt;= 5) {
+    printf("%d\n", i);
+    i++;
+}</pre>
+</div>
+<p>
+Both examples display the numbers from 1 to 5. The loop version is shorter,
+easier to expand, and more convenient to maintain.
+</p>
+</section>
+
+<section>
+<h2>2. What is a loop?</h2>
+<p>
+A loop is a control-flow structure that repeatedly executes a statement or
+block of statements. Most loops involve three important ideas:
+</p>
+<div class="info-grid">
+<div class="info-card"><h3>Initialization</h3><p>Establishes the starting value of a loop-control variable.</p></div>
+<div class="info-card"><h3>Condition</h3><p>Determines whether another iteration should execute.</p></div>
+<div class="info-card"><h3>Loop body</h3><p>Contains the statements repeated during each iteration.</p></div>
+<div class="info-card"><h3>Update</h3><p>Changes the loop-control variable so the loop can eventually finish.</p></div>
+</div>
+<p>
+One complete execution of the loop body is called an <strong>iteration</strong>.
+A loop may execute zero times, one time, or many times depending on its
+type and condition.
+</p>
+</section>
+
+<section>
+<h2>3. The while loop</h2>
+<p>
+The <code>while</code> loop checks its condition before executing the loop
+body. If the condition is true, the body executes. After the body finishes,
+the condition is checked again.
+</p>
+<h3>Syntax</h3>
+<div class="code-card">
+<div class="code-header"><span>while syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>while (condition) {
+    // statements to repeat
+}</pre>
+</div>
+<h3>Example: print numbers from 1 to 5</h3>
+<div class="code-card">
+<div class="code-header"><span>while loop program</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int i = 1;
+
+    while (i &lt;= 5) {
+        printf("%d\n", i);
+        i++;
+    }
+
+    return 0;
+}</pre>
+</div>
+<h3>Understand every important line</h3>
+<ul>
+<li><code>#include &lt;stdio.h&gt;</code> provides the declarations for standard input/output functions such as <code>printf()</code>.</li>
+<li><code>int i = 1;</code> creates an integer variable and initializes it to 1.</li>
+<li><code>while (i &lt;= 5)</code> checks whether the current value of <code>i</code> is less than or equal to 5.</li>
+<li><code>printf("%d\n", i);</code> displays the current integer value. <code>%d</code> formats an integer and <code>\n</code> moves to a new line.</li>
+<li><code>i++;</code> increases the value of <code>i</code> by one.</li>
+<li><code>return 0;</code> indicates successful completion of the hosted program's <code>main()</code> function.</li>
+</ul>
+<h3>How the loop executes</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Iteration</th><th>i at condition</th><th>Condition</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>True</td><td>Print 1, then increment</td></tr>
+<tr><td>2</td><td>2</td><td>True</td><td>Print 2, then increment</td></tr>
+<tr><td>3</td><td>3</td><td>True</td><td>Print 3, then increment</td></tr>
+<tr><td>4</td><td>4</td><td>True</td><td>Print 4, then increment</td></tr>
+<tr><td>5</td><td>5</td><td>True</td><td>Print 5, then increment</td></tr>
+<tr><td>End</td><td>6</td><td>False</td><td>Exit the loop</td></tr>
+</tbody></table></div>
+<div class="note">
+<p><strong>Important:</strong> A while loop may execute zero times. If its condition is false during the first check, the body is skipped completely.</p>
+</div>
+</section>
+
+<section>
+<h2>4. Reading input inside a while loop</h2>
+<p>
+Loops are especially useful when a program needs to process repeated user
+input. For example, a program can read five numbers and calculate their sum.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Sum of five numbers</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number;
+    int sum = 0;
+    int count = 1;
+
+    while (count &lt;= 5) {
+        printf("Enter number %d: ", count);
+        scanf("%d", &amp;number);
+
+        sum = sum + number;
+        count++;
+    }
+
+    printf("Total = %d\n", sum);
+
+    return 0;
+}</pre>
+</div>
+<h3>How the program works</h3>
+<ul>
+<li><code>number</code> stores the latest input.</li>
+<li><code>sum = 0</code> establishes the initial total.</li>
+<li><code>count = 1</code> identifies the first input position.</li>
+<li><code>scanf("%d", &amp;number)</code> reads an integer into the variable.</li>
+<li><code>sum = sum + number</code> adds the latest input to the running total.</li>
+<li><code>count++</code> moves to the next input position.</li>
+</ul>
+<div class="note warning">
+<p>For a production program, check the return value of <code>scanf()</code>. It returns the number of successfully assigned input items. If the input is invalid, handle that situation instead of assuming a number was read.</p>
+</div>
+</section>
+
+<section>
+<h2>5. The do-while loop</h2>
+<p>
+The <code>do-while</code> loop executes its body first and checks its
+condition afterward. This means its body always executes at least once.
+</p>
+<h3>Syntax</h3>
+<div class="code-card">
+<div class="code-header"><span>do-while syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>do {
+    // statements to repeat
+} while (condition);</pre>
+</div>
+<p>
+Notice the semicolon after the closing parenthesis of the while condition.
+It is part of the do-while statement.
+</p>
+<h3>Example</h3>
+<div class="code-card">
+<div class="code-header"><span>do-while program</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int i = 1;
+
+    do {
+        printf("%d\n", i);
+        i++;
+    } while (i &lt;= 5);
+
+    return 0;
+}</pre>
+</div>
+<h3>Difference from while</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>while</th><th>do-while</th></tr></thead>
+<tbody>
+<tr><td>Checks condition first.</td><td>Checks condition after the body.</td></tr>
+<tr><td>May execute zero times.</td><td>Executes at least once.</td></tr>
+<tr><td>Condition is at the beginning.</td><td>Condition is at the end.</td></tr>
+</tbody></table></div>
+<h3>Example: repeat a menu at least once</h3>
+<div class="code-card">
+<div class="code-header"><span>Menu demonstration</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int choice;
+
+    do {
+        printf("\n1. View message\n");
+        printf("0. Exit\n");
+        printf("Enter choice: ");
+
+        if (scanf("%d", &amp;choice) != 1) {
+            printf("Invalid input.\n");
+            return 1;
+        }
+
+        if (choice == 1) {
+            printf("Welcome to C programming!\n");
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}</pre>
+</div>
+<p>
+The menu appears at least once. After the user enters a choice, the
+condition determines whether the menu should be displayed again.
+</p>
+</section>
+
+<section>
+<h2>6. The for loop</h2>
+<p>
+The <code>for</code> loop places initialization, condition, and update
+expressions together in its header. It is especially useful when the
+number of iterations is known or controlled by a counter.
+</p>
+<h3>Syntax</h3>
+<div class="code-card">
+<div class="code-header"><span>for syntax</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>for (initialization; condition; update) {
+    // statements to repeat
+}</pre>
+</div>
+<h3>Example</h3>
+<div class="code-card">
+<div class="code-header"><span>for loop program</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int i;
+
+    for (i = 1; i &lt;= 5; i++) {
+        printf("%d\n", i);
+    }
+
+    return 0;
+}</pre>
+</div>
+<h3>Understand the three parts</h3>
+<div class="info-grid">
+<div class="info-card"><h3>i = 1</h3><p>Initialization. It runs once before the first condition check.</p></div>
+<div class="info-card"><h3>i &lt;= 5</h3><p>Condition. It is checked before each iteration.</p></div>
+<div class="info-card"><h3>i++</h3><p>Update. It runs after the loop body completes normally.</p></div>
+<div class="info-card"><h3>Loop body</h3><p>The statements between the braces execute during each iteration.</p></div>
+</div>
+<h3>Execution order</h3>
+<div class="flow">
+<div class="flow-box">Initialization: i = 1</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Check condition: i &lt;= 5</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Execute loop body</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Update: i++</div>
+<div class="flow-arrow">↺</div>
+<p style="text-align:center;font-size:12px;margin:0">Return to the condition check until it becomes false.</p>
+</div>
+<div class="note">
+<p>The initialization part is executed once. The condition is checked before each normal iteration. The update expression runs after the body, unless control leaves the loop using a statement such as <code>break</code> or <code>return</code>.</p>
+</div>
+</section>
+
+<section>
+<h2>7. Nested loops</h2>
+<p>
+A nested loop is a loop placed inside another loop. The outer loop controls
+one level of repetition, while the inner loop completes its repetitions
+for each iteration of the outer loop.
+</p>
+<h3>Syntax</h3>
+<div class="code-card">
+<div class="code-header"><span>Nested loop structure</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>for (initialization; condition; update) {
+    for (initialization; condition; update) {
+        // inner loop body
+    }
+}</pre>
+</div>
+<h3>Example: rows and columns</h3>
+<div class="code-card">
+<div class="code-header"><span>Nested for loop</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int row, column;
+
+    for (row = 1; row &lt;= 3; row++) {
+        for (column = 1; column &lt;= 4; column++) {
+            printf("* ");
+        }
+
+        printf("\n");
+    }
+
+    return 0;
+}</pre>
+</div>
+<p>Output:</p>
+<div class="code-card"><pre>* * * *
+* * * *
+* * * *</pre></div>
+<p>
+The outer loop runs three times. During every outer iteration, the inner
+loop runs four times. Therefore, the inner statement executes
+3 × 4 = 12 times.
+</p>
+<div class="note">
+<p>Nested loops are commonly used for two-dimensional arrays, tables, grids, matrix operations, and repeated comparisons.</p>
+</div>
+</section>
+
+<section>
+<h2>8. break statement</h2>
+<p>
+The <code>break</code> statement immediately terminates the nearest
+enclosing loop. Execution continues with the first statement after that
+loop.
+</p>
+<div class="code-card">
+<div class="code-header"><span>break example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int i;
+
+    for (i = 1; i &lt;= 10; i++) {
+        if (i == 5) {
+            break;
+        }
+
+        printf("%d\n", i);
+    }
+
+    return 0;
+}</pre>
+</div>
+<p>
+When <code>i</code> becomes 5, the condition is true and <code>break</code>
+terminates the loop. The value 5 is not printed.
+</p>
+</section>
+
+<section>
+<h2>9. continue statement</h2>
+<p>
+The <code>continue</code> statement skips the remaining statements in the
+current loop iteration and proceeds to the next iteration.
+</p>
+<div class="code-card">
+<div class="code-header"><span>continue example</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int i;
+
+    for (i = 1; i &lt;= 5; i++) {
+        if (i == 3) {
+            continue;
+        }
+
+        printf("%d\n", i);
+    }
+
+    return 0;
+}</pre>
+</div>
+<p>Output:</p>
+<div class="code-card"><pre>1
+2
+4
+5</pre></div>
+<p>
+When <code>i</code> is 3, the print statement is skipped for that iteration.
+The loop then proceeds with the next iteration.
+</p>
+<div class="note warning">
+<p>In a <code>for</code> loop, <code>continue</code> proceeds to the update expression and then the condition check. In a <code>while</code> loop, control proceeds to the condition check. Make sure a while loop still changes the values needed to eventually end it.</p>
+</div>
+</section>
+
+<section>
+<h2>10. Infinite loops</h2>
+<p>
+An infinite loop is a loop that does not terminate on its own. It can
+happen when the condition never becomes false or when the loop-control
+variable is not updated correctly.
+</p>
+<div class="code-card">
+<div class="code-header"><span>Intentional infinite loop</span><button onclick="copyCode(this)">Copy code</button></div>
+<pre>while (1) {
+    // repeated work
+}</pre>
+</div>
+<p>
+The constant value 1 is nonzero, so the condition remains true. Infinite
+loops are sometimes intentional in embedded firmware, where a device
+continuously monitors inputs and controls hardware.
+</p>
+<div class="note warning">
+<p>An infinite loop is not automatically an error. It becomes a problem when it is unintended, consumes resources unnecessarily, or prevents the program from responding correctly.</p>
+</div>
+</section>
+
+<section>
+<h2>11. How loops work inside the processor</h2>
+<p>
+A loop is a control-flow structure in C. The processor does not have to
+understand the C word <code>while</code> or <code>for</code> directly.
+The compiler translates the loop into machine instructions, often
+including comparisons, arithmetic operations, and branch instructions.
+</p>
+<h3>Conceptual processor execution</h3>
+<div class="flow">
+<div class="flow-box">Load or calculate loop variable</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Compare value with loop condition</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Determine whether condition is true</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Execute loop body</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-box">Update loop variable</div>
+<div class="flow-arrow">↺</div>
+<p style="font-size:12px;text-align:center;margin:0">Branch back to the condition check.</p>
+</div>
+<h3>What happens in hardware?</h3>
+<div class="info-grid">
+<div class="info-card"><h3>Registers</h3><p>The compiler may keep a loop counter or intermediate value in a processor register.</p></div>
+<div class="info-card"><h3>Arithmetic unit</h3><p>The processor may use arithmetic instructions to increment counters or calculate values.</p></div>
+<div class="info-card"><h3>Comparison</h3><p>The processor evaluates whether the loop condition is satisfied.</p></div>
+<div class="info-card"><h3>Branching</h3><p>A branch changes the next instruction address so execution can repeat or exit.</p></div>
+</div>
+<p>
+For example, consider <code>i++</code>. The compiler may translate this
+into an instruction that adds one to a register or memory location.
+Then the condition <code>i &lt;= 5</code> is evaluated, and the generated
+control-flow instructions determine whether to execute the body again.
+</p>
+<h3>Why loops matter in microcontrollers</h3>
+<ul>
+<li>Repeatedly read sensor data.</li>
+<li>Monitor input pins and hardware status flags.</li>
+<li>Process arrays and buffers.</li>
+<li>Perform repeated calculations.</li>
+<li>Keep a main firmware task running.</li>
+</ul>
+<div class="note warning">
+<p>The exact machine instructions depend on the processor, compiler, optimization settings, and target architecture. A loop does not necessarily translate into one fixed instruction sequence. Some loops can even be optimized, unrolled, or removed when the compiler can prove that doing so preserves the program's behaviour.</p>
+</div>
+</section>
+
+<section>
+<h2>12. Interactive loop tracer</h2>
+<p>
+Choose a loop type and step through its iterations. Watch the counter,
+condition, and output change.
+</p>
+<div class="explorer">
+<h3>Loop execution simulator</h3>
+<label for="loopLimit" style="font-size:12px;color:#a1afc1">Ending value</label><br>
+<input id="loopLimit" type="number" min="1" max="12" value="5">
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
+<button id="loopWhile">while</button>
+<button id="loopDo">do-while</button>
+<button id="loopFor">for</button>
+</div>
+<div style="display:flex;gap:8px;margin:10px 0">
+<button id="loopStep">Next step</button>
+<button id="loopReset">Reset</button>
+</div>
+<div class="explorer-output" id="loopOutput">Choose a loop type to begin.</div>
+</div>
+</section>
+
+<section>
+<h2>13. Quick knowledge check</h2>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 1:</strong> Which loop always executes its body at least once?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">while</button>
+<button onclick="answerQuiz(this,true)">do-while</button>
+<button onclick="answerQuiz(this,false)">for</button>
+</div><div class="quiz-feedback"></div></div>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 2:</strong> What does <code>break</code> do?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">Skips only one output statement</button>
+<button onclick="answerQuiz(this,true)">Terminates the nearest enclosing loop</button>
+<button onclick="answerQuiz(this,false)">Restarts the program</button>
+</div><div class="quiz-feedback"></div></div>
+<div class="quiz">
+<div class="quiz-question"><strong>Question 3:</strong> How many times does the inner loop run in total if an outer loop runs 3 times and the inner loop runs 4 times per outer iteration?</div>
+<div class="quiz-options">
+<button onclick="answerQuiz(this,false)">7</button>
+<button onclick="answerQuiz(this,true)">12</button>
+<button onclick="answerQuiz(this,false)">4</button>
+</div><div class="quiz-feedback"></div></div>
+</section>
+
+<div class="closing">
+<h2>Loops make repetition manageable.</h2>
+<p>You now know how C repeats instructions, checks conditions, and controls iterations. The next topic introduces functions, which let you organize programs into reusable blocks of code.</p>
+</div>
+<div class="next-topic">
+<a href="conditional-statements.html" target="topicFrame">← Conditional Statements</a>
+<a href="functions.html" target="topicFrame">Functions →</a>
+</div>
+</article></main>
+
+<script>
+const progressBar=document.getElementById("progressBar");
+function updateProgress(){
+ const max=document.documentElement.scrollHeight-window.innerHeight;
+ progressBar.style.width=(max>0?window.scrollY/max*100:0)+"%";
+}
+window.addEventListener("scroll",updateProgress);
+window.addEventListener("resize",updateProgress);
+updateProgress();
+
+function copyCode(button){
+ const code=button.closest(".code-card").querySelector("pre").innerText;
+ if(!navigator.clipboard){button.textContent="Unavailable";return;}
+ navigator.clipboard.writeText(code).then(()=>{
+  button.textContent="Copied!";
+  setTimeout(()=>button.textContent="Copy code",1400);
+ }).catch(()=>button.textContent="Copy failed");
+}
+
+function answerQuiz(button,correct){
+ const quiz=button.closest(".quiz");
+ const feedback=quiz.querySelector(".quiz-feedback");
+ quiz.querySelectorAll("button").forEach(item=>item.disabled=true);
+ button.style.borderColor=correct?"#70d6a1":"#ffbd75";
+ feedback.textContent=correct?"Correct! You understood the concept.":"Not quite. Review the explanation and try again.";
+ feedback.style.color=correct?"#70d6a1":"#ffbd75";
+}
+
+let loopType="";
+let loopCounter=1;
+let loopLimit=5;
+let loopFinished=false;
+let loopOutput=[];
+const output=document.getElementById("loopOutput");
+
+function chooseLoop(type){
+ loopType=type;
+ loopCounter=1;
+ loopLimit=Math.max(1,Math.min(12,Number(document.getElementById("loopLimit").value)||5));
+ loopFinished=false;
+ loopOutput=[];
+ if(type==="do") stepLoop();
+ else output.textContent=`${type}-while/for selected.\nStarting counter: 1\nPress Next step to execute.`;
+}
+function stepLoop(){
+ if(!loopType||loopFinished)return;
+ if(loopType==="do"&&loopOutput.length===0){
+  loopOutput.push(loopCounter);
+  output.textContent=`do-while body executes first.\nPrinted: ${loopCounter}\nNext counter: ${loopCounter+1}`;
+  loopCounter++;
+  return;
+ }
+ if(loopCounter<=loopLimit){
+  loopOutput.push(loopCounter);
+  const current=loopCounter;
+  loopCounter++;
+  output.textContent=`Condition: ${current} <= ${loopLimit} → TRUE\nPrinted: ${current}\nNext counter: ${loopCounter}`;
+ }else{
+  loopFinished=true;
+  output.textContent=`Condition: ${loopCounter} <= ${loopLimit} → FALSE\nLoop finished.\nOutput: ${loopOutput.join(", ")}`;
+ }
+}
+document.getElementById("loopWhile").addEventListener("click",()=>chooseLoop("while"));
+document.getElementById("loopDo").addEventListener("click",()=>chooseLoop("do"));
+document.getElementById("loopFor").addEventListener("click",()=>chooseLoop("for"));
+document.getElementById("loopStep").addEventListener("click",stepLoop);
+document.getElementById("loopReset").addEventListener("click",()=>{
+ loopType="";loopCounter=1;loopFinished=false;loopOutput=[];
+ output.textContent="Choose a loop type to begin.";
+});
+</script>
+</body>
+</html>

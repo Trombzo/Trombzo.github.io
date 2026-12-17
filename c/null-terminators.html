@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Null Terminators | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 0%,rgba(30,110,230,.22),transparent 40%),radial-gradient(ellipse at 10% 85%,rgba(0,185,210,.10),transparent 36%),#080b12}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.18;background:linear-gradient(90deg,transparent 49.8%,rgba(80,155,255,.2) 50%,transparent 50.2%),linear-gradient(transparent 49.8%,rgba(80,155,255,.2) 50%,transparent 50.2%);background-size:64px 64px}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;z-index:20}#progress{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+article{width:min(790px,calc(100% - 40px));margin:auto;padding:72px 0 90px}
+.eyebrow{color:var(--blue-light);font-size:12px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(38px,7vw,62px);line-height:1.06;letter-spacing:-2px;margin:17px 0;background:linear-gradient(110deg,#fff,#83bdff);color:transparent;background-clip:text}
+.intro{font-size:18px;line-height:1.8;color:#b8c7da}
+.meta{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 28px}.meta span{font-size:12px;color:#a9c9ed;border:1px solid var(--border);background:#101b2b;padding:7px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:38px 0}h2{font-size:25px;margin-bottom:15px}h3{font-size:18px;margin:22px 0 10px;color:#dceaff}
+p,li{font-size:15.5px;line-height:1.85;color:var(--muted)}p{margin:11px 0}ul,ol{padding-left:23px;margin:12px 0}strong{color:#eaf3ff}
+pre{white-space:pre-wrap;overflow:auto;background:#07111f;border:1px solid rgba(91,155,255,.22);border-radius:13px;padding:19px;margin:16px 0;color:#c9e2ff;font:14px/1.8 Consolas,monospace}
+.note{padding:17px 19px;margin:18px 0;background:rgba(35,105,190,.09);border:1px solid rgba(80,155,255,.2);border-left:3px solid var(--blue);border-radius:10px}
+.diagram{margin:20px 0;padding:20px;background:rgba(11,24,41,.9);border:1px solid var(--border);border-radius:15px}
+.cells{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}.cell{min-width:45px;padding:12px 6px;text-align:center;background:#10243a;border:1px solid #28517a;border-radius:8px;color:#d9edff;font:16px Consolas}.cell small{display:block;font:10px Arial;color:#8faac6;margin-top:5px}.cell.stop{background:#163c58;border-color:#83bdff;box-shadow:0 0 18px #3998ff55}
+button{background:#142d49;color:#d9edff;border:1px solid #315b83;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:700;margin:4px}button:hover{background:#1c4771}
+.output{background:#050a12;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:13px;color:#9dccff;font:14px/1.7 Consolas,monospace;min-height:45px}
+.closing{margin-top:45px;padding:23px;border:1px solid rgba(80,155,255,.25);border-radius:15px;background:linear-gradient(120deg,rgba(24,75,130,.25),rgba(10,20,35,.6))}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px}.next-topic a{color:#9dccff;text-decoration:none;border:1px solid var(--border);padding:12px 15px;border-radius:9px}
+@media(max-width:600px){article{padding-top:48px}.next-topic{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div id="progress"></div></div>
+<main><article>
+<div class="eyebrow">Strings · The End Marker</div>
+<h1>Null Terminators.</h1>
+<p class="intro">A C string needs a way to tell the program where its characters stop. C uses a special zero-valued character called the null character. It is small, but it plays a central role in how C strings are stored, searched, printed, and processed.</p>
+<div class="meta"><span><code>'\0'</code></span><span>String boundaries</span><span>Memory safety</span></div><hr>
+
+<section>
+<h2>1. What is the null character?</h2>
+<p>The null character is written as <code>'\0'</code>. Its value is zero. It marks the end of a C string.</p>
+<pre>char text[] = "CAT";</pre>
+<p>The array contains four elements:</p>
+<ul><li><code>'C'</code></li><li><code>'A'</code></li><li><code>'T'</code></li><li><code>'\0'</code></li></ul>
+<p>The first three elements are the visible characters. The final element tells string functions that the string has ended.</p>
+<div class="note"><p><strong>Hardware view:</strong> Memory stores numeric values. The null character is represented by a zero value in one <code>char</code> element. The CPU does not have a special "end of C string" wire or instruction; software checks for the zero value.</p></div>
+</section>
+
+<section>
+<h2>2. Why is a terminator needed?</h2>
+<p>A character array has a capacity, but a string-processing function generally receives a pointer to its first character. It does not automatically know how many elements the programmer intended to use as text.</p>
+<p>The null character provides an ending convention. A function such as <code>strlen</code> can examine characters one by one until it encounters zero.</p>
+<pre>char name[] = "MAYA";</pre>
+<p>The string length is four, while the storage needed for the string literal's characters and terminator is five elements.</p>
+</section>
+
+<section>
+<h2>3. Follow a string scan</h2>
+<div class="diagram">
+<strong>String scan: "CODE"</strong>
+<div class="cells" id="scanCells">
+<div class="cell">C<small>index 0</small></div><div class="cell">O<small>index 1</small></div><div class="cell">D<small>index 2</small></div><div class="cell">E<small>index 3</small></div><div class="cell stop">0<small>index 4</small></div>
+</div>
+<button onclick="stepScan()">Scan next element</button><button onclick="resetScan()">Restart</button>
+<div class="output" id="scanOutput">Press "Scan next element" to follow the scan.</div>
+</div>
+<p>This simplified model shows the idea behind a string scan. Each character is examined. The scan stops when the zero-valued terminator is found.</p>
+<p><strong>Inside the CPU:</strong> The program loads a character value from memory, compares it with zero, and branches to either continue scanning or finish. Compilers may use different instructions or optimise the loop, but the logical operation remains the same.</p>
+</section>
+
+<section>
+<h2>4. The null character is not the digit zero</h2>
+<p>These values look similar in source code, but they mean different things:</p>
+<table>
+<tr><th>Expression</th><th>Meaning</th></tr>
+<tr><td><code>'\0'</code></td><td>Null character, value zero.</td></tr>
+<tr><td><code>'0'</code></td><td>Printable digit character zero.</td></tr>
+<tr><td><code>0</code></td><td>Integer constant zero.</td></tr>
+<tr><td><code>NULL</code></td><td>Macro representing a null pointer constant.</td></tr>
+</table>
+<p><code>'0'</code> is a character with a character-set value. It is not the same as the null character. <code>NULL</code> is used for pointer values, not as a replacement for a string terminator.</p>
+</section>
+
+<section>
+<h2>5. How C adds the terminator</h2>
+<p>When you initialise a character array from a string literal, the terminator is included if the array has enough space:</p>
+<pre>char a[] = "DOG";</pre>
+<p>The compiler determines the required array size from the literal, including its terminating null character.</p>
+<p>You can also write the elements yourself:</p>
+<pre>char a[4] = {'D', 'O', 'G', '\0'};</pre>
+<p>Both declarations create a four-element array containing a valid C string.</p>
+</section>
+
+<section>
+<h2>6. What happens if the terminator is missing?</h2>
+<pre>char data[3] = {'C', 'A', 'T'};
+
+/* Not a valid null-terminated string */
+printf("%s", data);</pre>
+<p>This is unsafe. The array contains no terminator. A function expecting a C string may continue reading beyond the array while searching for zero. That can cause undefined behavior, including reading unrelated memory.</p>
+<div class="note"><p><strong>Remember:</strong> Never assume a character array is a valid string merely because it contains readable letters. Check that a terminator exists within its accessible storage.</p></div>
+</section>
+
+<section>
+<h2>7. Making room for the terminator</h2>
+<p>If you want to store four visible characters as a string, you need room for at least five character elements:</p>
+<pre>char word[5] = "CODE";</pre>
+<p>If you declare only four elements and initialise with four visible characters, there is no space for the terminator:</p>
+<pre>char word[4] = {'C', 'O', 'D', 'E'};</pre>
+<p>This is a character array, not a valid null-terminated string.</p>
+</section>
+
+<section>
+<h2>8. The relationship with strlen</h2>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void)
+{
+    char word[] = "CODE";
+
+    printf("Length: %zu\n", strlen(word));
+    printf("Array size: %zu\n", sizeof word);
+
+    return 0;
+}</pre>
+<p>The output is a length of 4 and an array size of 5 C bytes on a system where <code>sizeof(char)</code> is one C byte, as it always is by definition. <code>strlen</code> counts before the terminator; <code>sizeof</code> measures the whole array object.</p>
+</section>
+
+<section>
+<h2>9. Manually checking for the terminator</h2>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char word[] = "HELLO";
+    int i = 0;
+
+    while (word[i] != '\0')
+    {
+        putchar(word[i]);
+        i++;
+    }
+
+    return 0;
+}</pre>
+<p>The loop continues while the current character is not the null character. When the condition becomes false, the loop ends. This is the basic pattern behind many string-processing operations.</p>
+<p><code>putchar</code> outputs one character at a time. The loop's index is updated and used to access the next array element.</p>
+</section>
+
+<section>
+<h2>10. Interactive terminator test</h2>
+<div class="diagram">
+<p>Choose whether the displayed character array has a valid terminator.</p>
+<button onclick="testTerm(true)">Array: A, B, C, \0</button>
+<button onclick="testTerm(false)">Array: A, B, C</button>
+<div class="output" id="termOutput">Choose an array.</div>
+</div>
+</section>
+
+<section>
+<h2>11. Key points to remember</h2>
+<ul>
+<li>The null character is written as <code>'\0'</code>.</li>
+<li>It has the value zero.</li>
+<li>It marks the end of a C string.</li>
+<li>It occupies an element in the character array.</li>
+<li>It is different from <code>'0'</code> and <code>NULL</code>.</li>
+<li>String functions need a valid terminator within accessible storage.</li>
+</ul>
+</section>
+
+<div class="closing">
+<h2>The terminator defines the boundary.</h2>
+<p>In C, string length is not automatically stored alongside every character array. The null character provides a simple convention that string-processing functions can use to find the end of text.</p>
+</div>
+<div class="next-topic">
+<a href="string-representation.html" target="topicFrame">← String Representation</a>
+<a href="manual-string-operations.html" target="topicFrame">Next: Manual String Operations →</a>
+</div>
+</article></main>
+<script>
+let scanIndex=0;
+function drawScan(){
+ const cells=document.querySelectorAll("#scanCells .cell");
+ cells.forEach((c,i)=>c.classList.toggle("active",i===scanIndex));
+}
+function stepScan(){
+ if(scanIndex>4){document.getElementById("scanOutput").textContent="The scan has already finished. Restart to try again.";return}
+ if(scanIndex===4){
+  document.getElementById("scanOutput").textContent="Index 4 contains the null character. Its value is zero, so the string scan stops here.";
+  drawScan();scanIndex=5;return;
+ }
+ document.getElementById("scanOutput").textContent="Index "+scanIndex+" contains '"+["C","O","D","E"][scanIndex]+"'. It is not zero, so scanning continues.";
+ drawScan();scanIndex++;
+}
+function resetScan(){scanIndex=0;drawScan();document.getElementById("scanOutput").textContent="Scan restarted."}
+function testTerm(valid){
+ document.getElementById("termOutput").textContent=valid?
+ "This array has a terminator within its storage, so it represents a valid string.":"There is no terminator in the array. It must not be passed to functions that expect a C string.";
+}
+window.addEventListener("scroll",()=>{let m=document.documentElement.scrollHeight-innerHeight;document.getElementById("progress").style.width=(m>0?scrollY/m*100:0)+"%"});
+</script>
+</body>
+</html>

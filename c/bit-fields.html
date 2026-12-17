@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bit Fields | Trombzo C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--light:#83bdff;--border:rgba(145,174,211,.14);--panel:rgba(255,255,255,.025);--code:#080e19;--green:#72d6a0}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#285b91 #080b12}
+html{background:var(--bg);scroll-behavior:smooth}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{background:radial-gradient(circle at 50% 15%,rgba(57,152,255,.14),transparent 60%),repeating-linear-gradient(135deg,rgba(57,152,255,.025) 0 1px,transparent 1px 8px),linear-gradient(180deg,#080b12,#0a101c,#080b12);border-left:1px solid var(--border)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#83bdff,#245b96);border:3px solid #080b12;border-radius:20px}
+body{margin:0;color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 20% 10%,rgba(57,152,255,.1),transparent 32%),radial-gradient(ellipse at 90% 70%,rgba(57,152,255,.06),transparent 34%),repeating-linear-gradient(45deg,rgba(57,152,255,.018) 0 1px,transparent 1px 24px),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12)}
+.page{width:min(790px,calc(100% - 36px));margin:auto;padding:65px 0 85px}
+.eyebrow{color:var(--light);font-size:11px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.15;letter-spacing:-1.5px;background:linear-gradient(100deg,#fff,#83bdff);background-clip:text;color:transparent;margin:12px 0}
+.subtitle{color:var(--muted)}
+h2{font-size:25px;margin:46px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h3{color:var(--light);font-size:18px}
+p,li{color:#c3cedd}strong{color:white}
+.panel,.callout,.interactive{padding:21px;margin:20px 0;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.callout{background:rgba(57,152,255,.065);border-color:rgba(57,152,255,.2)}
+.note{border-left:3px solid var(--blue);padding:14px 17px;background:rgba(57,152,255,.07);border-radius:0 9px 9px 0}
+code{color:#91c8ff;font-family:Consolas,monospace}
+pre{overflow-x:auto;padding:18px;background:var(--code);border:1px solid var(--border);border-radius:10px;color:#dceaff;font:13px/1.75 Consolas,monospace}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
+th{color:var(--light);background:rgba(57,152,255,.07)}td{color:#c3cedd}
+input{width:100%;padding:11px;background:#080e19;color:var(--text);border:1px solid var(--border);border-radius:8px;margin:8px 0 14px;font:inherit}
+button{background:linear-gradient(120deg,#287ac7,#3998ff);border:0;border-radius:8px;padding:10px 16px;color:white;font-weight:700;cursor:pointer}
+.result{padding:13px;margin-top:12px;border-radius:8px;background:#080e19;border:1px solid var(--border);color:var(--green);overflow-wrap:anywhere}
+.quiz{padding:17px;margin:17px 0;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+.quiz button{margin:5px}.feedback{margin-top:10px;color:var(--light)}
+.nav{display:flex;justify-content:space-between;gap:15px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+a{color:var(--light);text-decoration:none}a:hover{color:white}
+footer{text-align:center;color:#718198;font-size:12px;margin-top:40px}
+@media(max-width:600px){.page{padding-top:40px}.panel,.callout,.interactive{padding:15px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="page">
+<div class="eyebrow">C Programming · Data Representation · 08</div>
+<h1>Bit Fields</h1>
+<p class="subtitle">Explore how C structures can define members with specific bit widths, and how compact fields can represent small values and hardware-related flags.</p>
+
+<div class="callout">
+<strong>Core concept</strong>
+<p>A bit field is a structure member with a specified number of bits. It allows a program to describe fields that need fewer bits than a complete byte or integer object.</p>
+</div>
+
+<h2>01 · Why Bit Fields?</h2>
+<p>Many systems store information as groups of flags and small values. A device might have several on/off states, or a protocol might describe a small field using only a few bits.</p>
+<p>Without bit fields, a program may use a separate integer or character for every flag. Bit fields let the programmer describe multiple small fields inside a structure.</p>
+
+<h2>02 · Basic Syntax</h2>
+<p>A bit-field member is declared with a colon followed by its width.</p>
+<pre><code>struct DeviceStatus
+{
+    unsigned int ready : 1;
+    unsigned int error : 1;
+    unsigned int mode  : 2;
+};</code></pre>
+<p>Here, <code>ready</code> and <code>error</code> are one-bit fields, while <code>mode</code> is two bits wide.</p>
+
+<h2>03 · Understanding the Width</h2>
+<p>The width specifies how many bits are available to represent a field. A one-bit unsigned field can represent two values: 0 and 1. A two-bit unsigned field can represent values from 0 to 3.</p>
+<table>
+<tr><th>Width</th><th>Possible unsigned values</th><th>Number of values</th></tr>
+<tr><td>1 bit</td><td>0–1</td><td>2</td></tr>
+<tr><td>2 bits</td><td>0–3</td><td>4</td></tr>
+<tr><td>3 bits</td><td>0–7</td><td>8</td></tr>
+<tr><td>4 bits</td><td>0–15</td><td>16</td></tr>
+<tr><td>5 bits</td><td>0–31</td><td>32</td></tr>
+</table>
+<div class="formula"></div>
+
+<h2>04 · A Complete C Example</h2>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Status
+{
+    unsigned int power_on : 1;
+    unsigned int connected : 1;
+    unsigned int error : 1;
+    unsigned int mode : 2;
+};
+
+int main(void)
+{
+    struct Status device = {0};
+
+    device.power_on = 1;
+    device.connected = 1;
+    device.error = 0;
+    device.mode = 2;
+
+    printf("Power: %u\n", device.power_on);
+    printf("Connected: %u\n", device.connected);
+    printf("Error: %u\n", device.error);
+    printf("Mode: %u\n", device.mode);
+
+    return 0;
+}</code></pre>
+<p>The program assigns values to individual fields. The compiler handles the storage layout according to the implementation's bit-field rules.</p>
+
+<h2>05 · Updating Individual Fields</h2>
+<p>Bit fields can be read and assigned much like ordinary structure members.</p>
+<pre><code>struct Flags
+{
+    unsigned int active : 1;
+    unsigned int locked : 1;
+    unsigned int level  : 3;
+};
+
+int main(void)
+{
+    struct Flags f = {0};
+
+    f.active = 1;
+    f.locked = 0;
+    f.level = 5;
+
+    if (f.active)
+        puts("System active");
+
+    f.locked = 1;
+}</code></pre>
+<p>The compiler generates the necessary operations to update the requested field. The exact instructions depend on the target architecture and compiler.</p>
+
+<h2>06 · Bit Fields and Ordinary Bitwise Operations</h2>
+<p>Bit fields and bitwise operators are related, but they are not the same feature.</p>
+<table>
+<tr><th>Bit fields</th><th>Bitwise operations</th></tr>
+<tr><td>Declared as structure members</td><td>Applied to integer expressions</td></tr>
+<tr><td>Width is specified in declaration</td><td>Mask and shift positions are specified in expressions</td></tr>
+<tr><td>Compiler controls field layout</td><td>Programmer controls the bit operations</td></tr>
+<tr><td>Useful for grouped fields</td><td>Useful for explicit bit manipulation</td></tr>
+</table>
+
+<h2>07 · Using Masks and Shifts Instead</h2>
+<p>When a program needs a precisely defined bit layout, explicit masks and shifts are often easier to reason about than implementation-dependent bit-field layout.</p>
+<pre><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+#define READY_MASK  0x01u
+#define ERROR_MASK  0x02u
+#define MODE_MASK   0x0Cu
+
+int main(void)
+{
+    uint8_t flags = 0;
+
+    flags |= READY_MASK;
+    flags |= (2u &lt;&lt; 2);
+
+    printf("Ready: %u\n",
+           (flags &amp; READY_MASK) != 0);
+
+    printf("Mode: %u\n",
+           (flags &amp; MODE_MASK) &gt;&gt; 2);
+
+    return 0;
+}</code></pre>
+<p>Here, the programmer explicitly chooses which bit positions represent the fields. This is useful when matching a documented binary format or register definition.</p>
+
+<h2>08 · Important C Rules and Limitations</h2>
+<ul>
+<li>Bit-field widths must be non-negative integer constant expressions.</li>
+<li>A bit-field cannot have a width greater than the number of bits in its declared type.</li>
+<li>Bit fields are declared using permitted integer types; exact accepted types and layout details have implementation-specific aspects.</li>
+<li>You cannot take the address of an individual bit-field member using the address-of operator.</li>
+<li>The order in which bit fields are allocated within a storage unit is implementation-defined.</li>
+<li>Whether a bit field can straddle a storage-unit boundary is implementation-defined.</li>
+<li>Taking the address of the containing structure is allowed.</li>
+</ul>
+
+<h2>09 · Bit Fields and Hardware Registers</h2>
+<p>Hardware documentation often describes registers as groups of individual control and status bits. A register might contain an enable flag, an interrupt flag, and a mode field.</p>
+<p>Bit fields can make such groups readable in some embedded projects, but they are not automatically portable descriptions of hardware register layouts. Compiler allocation order, access width, and hardware-specific requirements must be checked carefully.</p>
+<div class="note">For real hardware registers, follow the microcontroller manufacturer's documentation and compiler guidance. Use explicit masks and shifts when exact bit positions are required.</div>
+
+<h2>10 · Interactive Width Calculator</h2>
+<div class="interactive">
+<label for="width">Choose an unsigned field width (1–16 bits)</label>
+<input id="width" type="number" min="1" max="16" value="3">
+<button onclick="widthCalc()">Calculate range</button>
+<div class="result" id="widthResult">3 bits: 0 to 7 · 8 possible values</div>
+</div>
+
+<h2>11 · Common Mistakes</h2>
+<ul>
+<li>Assuming bit fields always occupy exactly the sum of their declared widths.</li>
+<li>Assuming a field has a portable position inside the structure's memory representation.</li>
+<li>Trying to take the address of a bit-field member.</li>
+<li>Storing a value that does not fit in the field's width.</li>
+<li>Using bit fields for a file or network format without defining the layout independently.</li>
+</ul>
+
+<h2>12 · Knowledge Check</h2>
+<div class="quiz"><p><strong>1. What does the width in a bit-field declaration specify?</strong></p><button onclick="q(this,true)">Number of bits in the member</button><button onclick="q(this,false)">Number of bytes in the structure</button><div class="feedback"></div></div>
+<div class="quiz"><p><strong>2. Can you take the address of an individual bit field?</strong></p><button onclick="q(this,false)">Yes</button><button onclick="q(this,true)">No</button><div class="feedback"></div></div>
+<div class="quiz"><p><strong>3. Is bit-field allocation order fully portable?</strong></p><button onclick="q(this,false)">Yes</button><button onclick="q(this,true)">No, important layout details are implementation-defined</button><div class="feedback"></div></div>
+
+<h2>13 · Summary</h2>
+<div class="callout"><ul><li>Bit fields define structure members with specified widths.</li><li>They can represent flags and small integer values.</li><li>The compiler controls important layout details.</li><li>Explicit masks and shifts offer precise control over bit positions.</li><li>Hardware register code must follow the target's documentation.</li></ul></div>
+
+<div class="nav"><a href="type-conversion.html" target="topicFrame">← Previous: Type Conversion</a><a href="unions.html" target="topicFrame">Next: Unions →</a></div>
+<footer>Trombzo C Notes · Data Representation</footer>
+</main>
+<script>
+function widthCalc(){
+ const n=Number(document.getElementById("width").value);
+ const out=document.getElementById("widthResult");
+ if(!Number.isInteger(n)||n<1||n>16){out.textContent="Enter a whole number from 1 to 16.";return}
+ const count=2**n;
+ out.textContent=n+" bits: 0 to "+(count-1)+" · "+count.toLocaleString()+" possible values";
+}
+function q(b,ok){const f=b.parentElement.querySelector(".feedback");f.textContent=ok?"Correct!":"Review the section and try again.";f.style.color=ok?"#72d6a0":"#ff8585"}
+</script>
+</body>
+</html>

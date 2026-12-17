@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toggling Bits | C Notes</title>
+<style>
+:root{--bg:#080b12;--panel:#101a2b;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--cyan:#55e0dc;--border:rgba(145,174,211,.16)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.75;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#55e0dc);border:2px solid #0b1423;border-radius:20px}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));z-index:10}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#174b7a44,transparent 42%),radial-gradient(ellipse at 90% 70%,#087d8340,transparent 40%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#7abfff08 1px,transparent 1px),linear-gradient(90deg,#7abfff08 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+main{position:relative;z-index:1;max-width:790px;margin:auto;padding:68px 25px 90px}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.12;margin:12px 0 18px;letter-spacing:-1.5px}
+h1 span{color:var(--blue)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:690px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 34px}
+.meta span{font-size:.78rem;color:#a9cfff;background:#12243a;border:1px solid var(--border);padding:5px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:34px 0}
+h2{font-size:1.45rem;margin-bottom:12px}
+h3{font-size:1.08rem;margin:20px 0 8px;color:#9dcaff}
+p{margin:10px 0;color:#c2ccda}
+strong{color:#fff}
+ul,ol{padding-left:24px;color:#c2ccda;margin:12px 0}
+li{margin:7px 0}
+.code{background:#080f1b;border:1px solid #24415f;border-radius:13px;padding:18px;margin:16px 0;overflow-x:auto;white-space:pre;font: .9rem/1.7 "Cascadia Code",Consolas,monospace;color:#b9dcff}
+.note{background:#10243a;border-left:3px solid var(--blue);padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#d4e5f8}
+.warning{background:#2b2115;border-left:3px solid #ffbd59;padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#f4dfbd}
+.panel{background:linear-gradient(145deg,#111f32,#0c1421);border:1px solid var(--border);padding:20px;border-radius:16px;margin:18px 0}
+button{background:linear-gradient(110deg,#247ee0,#19aeb5);border:0;color:white;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin:6px 5px 6px 0}
+.output{background:#070d16;border:1px solid var(--border);border-radius:9px;padding:12px;color:#8ce9d5;font-family:monospace;min-height:42px;margin-top:12px}
+.memory{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.cell{flex:1;min-width:90px;background:#132b43;border:1px solid #37658e;border-radius:9px;text-align:center;padding:12px 5px}
+.cell b{display:block;color:#70c4ff;font-size:.78rem}
+.cell strong{font:1.2rem monospace}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+.next a{color:#8fc8ff;text-decoration:none}
+input{background:#080f1b;color:#e8eef7;border:1px solid #37658e;border-radius:8px;padding:10px;width:100%;margin:6px 0 12px;font:inherit}
+label{display:block;color:#9dcaff;font-weight:700}
+@media(max-width:600px){main{padding:45px 17px 65px}.code{font-size:.8rem}.next{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="eyebrow">Bitwise Programming · Reversing bit states</div>
+<h1>Toggling <span>Bits.</span></h1>
+<p class="lead">Toggling a bit means reversing its current state: a zero becomes one, and a one becomes zero. XOR provides a direct way to toggle selected bits while leaving every unselected bit unchanged.</p>
+<div class="meta"><span>Practical concept</span><span>XOR operations</span><span>C11 / C17</span></div>
+
+<section>
+<h2>1. What does toggling a bit mean?</h2>
+<p>A bit has two possible states: 0 and 1. Toggling means changing it to the opposite state.</p>
+<div class="memory">
+<div class="cell"><b>Before</b><strong>0</strong></div>
+<div class="cell"><b>Toggle</b><strong>1</strong></div>
+</div>
+<div class="memory">
+<div class="cell"><b>Before</b><strong>1</strong></div>
+<div class="cell"><b>Toggle</b><strong>0</strong></div>
+</div>
+<p>For an integer, a mask identifies which bit positions should be toggled. Every selected bit changes state, while unselected positions remain unchanged.</p>
+<div class="note"><strong>Main rule:</strong> Use bitwise XOR with a mask to toggle selected bits.</div>
+</section>
+
+<section>
+<h2>2. Why XOR toggles a bit</h2>
+<p>The XOR truth table shows that XOR with 1 reverses the original bit.</p>
+<div class="code">0 ^ 1 = 1
+1 ^ 1 = 0</div>
+<p>XOR with zero preserves the original bit:</p>
+<div class="code">0 ^ 0 = 0
+1 ^ 0 = 1</div>
+<p>Therefore, a mask containing ones at selected positions toggles those positions. Its zeros leave all other bits untouched.</p>
+</section>
+
+<section>
+<h2>3. The standard C expression</h2>
+<p>To toggle bit position 2, create a mask and apply XOR.</p>
+<div class="code">unsigned int value = 8u;
+unsigned int mask = 1u &lt;&lt; 2;
+
+value = value ^ mask;</div>
+<p>The compound assignment form is:</p>
+<div class="code">value ^= mask;</div>
+<p>When the selected bit was zero, it becomes one. When it was already one, it becomes zero.</p>
+</section>
+
+<section>
+<h2>4. A complete C program</h2>
+<p>This program accepts an unsigned value and a bit position, validates the position and toggles that bit.</p>
+<div class="code">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    unsigned int value;
+    unsigned int position;
+
+    printf("Enter value: ");
+    if (scanf("%u", &amp;value) != 1)
+        return 1;
+
+    printf("Enter bit position: ");
+    if (scanf("%u", &amp;position) != 1)
+        return 1;
+
+    if (position &gt;= sizeof(value) * CHAR_BIT)
+    {
+        printf("Invalid bit position\n");
+        return 1;
+    }
+
+    unsigned int mask = 1u &lt;&lt; position;
+    value ^= mask;
+
+    printf("Updated value: %u\n", value);
+
+    return 0;
+}</div>
+<p>The program uses an unsigned integer and checks the shift count before constructing the mask.</p>
+</section>
+
+<section>
+<h2>5. Interactive toggle simulator</h2>
+<p>Enter an 8-bit value and choose the bit to toggle. Press the button repeatedly to observe how the same operation alternates the selected bit.</p>
+<div class="panel">
+<label for="toggleValue">Original value (0–255)</label>
+<input id="toggleValue" type="number" min="0" max="255" value="8">
+<label for="togglePosition">Bit position (0–7)</label>
+<input id="togglePosition" type="number" min="0" max="7" value="2">
+<button onclick="toggleBit()">Toggle bit</button>
+<button onclick="resetToggle()">Reset</button>
+<div class="code" id="toggleCalculation">Before: 00001000
+Mask:   00000100
+After:  00001100</div>
+<div class="output" id="toggleResult">Current value: 12</div>
+<div class="memory" id="toggleCells"></div>
+<p id="toggleExplanation">The selected bit changes from 0 to 1.</p>
+</div>
+</section>
+
+<section>
+<h2>6. Repeated toggling</h2>
+<p>Toggling the same bit twice restores its original state.</p>
+<div class="code">unsigned int value = 8u;
+unsigned int mask = 4u;
+
+value ^= mask;
+value ^= mask;</div>
+<p>The first operation changes the selected bit. The second operation reverses that change.</p>
+<div class="code">Original: 00001000
+First:    00001100
+Second:   00001000</div>
+<p>This property is useful when implementing alternating states or reversible bit transformations.</p>
+</section>
+
+<section>
+<h2>7. Toggling multiple bits</h2>
+<p>A combined mask can toggle several positions at once.</p>
+<div class="code">unsigned int flags = 0u;
+
+unsigned int mask =
+    (1u &lt;&lt; 0) |
+    (1u &lt;&lt; 2) |
+    (1u &lt;&lt; 5);
+
+flags ^= mask;</div>
+<p>The selected positions are 0, 2 and 5. All three positions are reversed in one operation.</p>
+<div class="code">Mask:   00100101
+Before: 00000000
+After:  00100101</div>
+<p>If the operation is performed again with the same mask, all three positions return to their original states.</p>
+</section>
+
+<section>
+<h2>8. Toggling a feature flag</h2>
+<p>Imagine a program that stores several optional features in one integer. A user action can toggle one feature on or off.</p>
+<div class="code">#define DARK_MODE (1u &lt;&lt; 0)
+
+unsigned int settings = 0u;
+
+settings ^= DARK_MODE;</div>
+<p>If dark mode was disabled, the operation enables it. If it was enabled, the operation disables it.</p>
+<p>This is different from setting a bit: setting always makes the bit one, while toggling reverses its current state.</p>
+</section>
+
+<section>
+<h2>9. Setting, clearing and toggling compared</h2>
+<div class="code">/* Set selected bits */
+value |= mask;
+
+/* Clear selected bits */
+value &amp;= ~mask;
+
+/* Toggle selected bits */
+value ^= mask;</div>
+<p>These three expressions are closely related, but they have different meanings.</p>
+<ul>
+<li><strong>Set:</strong> The selected bits become 1.</li>
+<li><strong>Clear:</strong> The selected bits become 0.</li>
+<li><strong>Toggle:</strong> The selected bits reverse their existing states.</li>
+</ul>
+</section>
+
+<section>
+<h2>10. Hardware perspective</h2>
+<p>XOR gates can be used to build circuits that invert a selected signal when a control input is enabled. In software, the same idea is applied to integer bit patterns.</p>
+<p>In embedded applications, toggling can be useful for software-managed flags and some hardware output controls. However, actual peripheral registers may provide dedicated atomic set, clear or toggle registers.</p>
+<div class="warning"><strong>Concurrency caution:</strong> A read-modify-write toggle on a shared variable or hardware register may not be atomic. Interrupts, other threads or hardware can change the value between the read and write. Use the appropriate atomic or device-specific method where required.</div>
+</section>
+
+<section>
+<h2>11. Common mistakes</h2>
+<ul>
+<li>Using OR when the intention is to reverse a bit.</li>
+<li>Assuming XOR always sets a bit to one.</li>
+<li>Forgetting that an already-set bit becomes zero.</li>
+<li>Using an invalid shift count when constructing a mask.</li>
+<li>Assuming repeated toggles keep the bit enabled. Two toggles restore the original state.</li>
+<li>Using a non-atomic read-modify-write operation where concurrent updates are possible.</li>
+</ul>
+</section>
+
+<section>
+<h2>12. Knowledge check</h2>
+<div class="panel">
+<p>What happens when a set bit is XORed with 1?</p>
+<button onclick="toggleQuiz(1)">It becomes 0</button>
+<button onclick="toggleQuiz(2)">It remains 1</button>
+<button onclick="toggleQuiz(3)">It becomes 2</button>
+<div class="output" id="toggleQuiz1">Choose an answer.</div>
+<p>What happens when the same bit is toggled twice?</p>
+<button onclick="toggleQuiz2(1)">It stays inverted</button>
+<button onclick="toggleQuiz2(2)">It returns to its original state</button>
+<button onclick="toggleQuiz2(3)">All bits become 1</button>
+<div class="output" id="toggleQuiz2">Choose an answer.</div>
+</div>
+</section>
+
+<section>
+<h2>13. Key takeaways</h2>
+<ul>
+<li>Toggling reverses a bit's current state.</li>
+<li>XOR is the standard operator for toggling.</li>
+<li>A one-bit mask selects the position to change.</li>
+<li>Several positions can be toggled together.</li>
+<li>Toggling the same positions twice restores the original value.</li>
+<li>Be careful when shared variables or hardware registers can change concurrently.</li>
+</ul>
+<div class="note"><strong>Core idea:</strong> XOR is a controlled bit inverter. The mask decides which positions are reversed.</div>
+</section>
+
+<div class="next"><a href="clearing-bits.html" target="topicFrame">← Previous: Clearing Bits</a><a href="checking-bits.html" target="topicFrame">Next: Checking Bits →</a></div>
+</main>
+<script>
+const progress=document.getElementById("progress");
+addEventListener("scroll",()=>{
+const max=document.documentElement.scrollHeight-innerHeight;
+progress.style.width=(max>0?scrollY/max*100:0)+"%";
+});
+function bin(n){return (n&255).toString(2).padStart(8,"0")}
+function toggleBit(){
+const raw=document.getElementById("toggleValue").value;
+const pos=Number(document.getElementById("togglePosition").value);
+const value=Number(raw);
+if(raw.trim()===""||!Number.isInteger(value)||value<0||value>255||!Number.isInteger(pos)||pos<0||pos>7){
+document.getElementById("toggleResult").textContent="Enter a value from 0–255 and a position from 0–7.";
+return;
+}
+const mask=1<<pos;
+const result=value^mask;
+document.getElementById("toggleCalculation").textContent=
+"Before: "+bin(value)+"\nMask:   "+bin(mask)+"\nAfter:  "+bin(result);
+document.getElementById("toggleResult").textContent="Updated value: "+result;
+document.getElementById("toggleExplanation").textContent=
+"Bit "+pos+" changed from "+((value>>pos)&1)+" to "+((result>>pos)&1)+".";
+document.getElementById("toggleValue").value=result;
+const cells=document.getElementById("toggleCells");
+cells.innerHTML="";
+for(let i=7;i>=0;i--){
+const cell=document.createElement("div");
+cell.className="cell";
+const b=document.createElement("b");b.textContent="Bit "+i;
+const s=document.createElement("strong");s.textContent=(result>>i)&1;
+cell.appendChild(b);cell.appendChild(s);
+if(i===pos)cell.style.borderColor="#55e0dc";
+cells.appendChild(cell);
+}
+}
+function resetToggle(){
+document.getElementById("toggleValue").value=8;
+document.getElementById("togglePosition").value=2;
+document.getElementById("toggleCalculation").textContent=
+"Before: 00001000\nMask:   00000100\nAfter:  00001100";
+document.getElementById("toggleResult").textContent="Current value: 8";
+document.getElementById("toggleExplanation").textContent="The selected bit changes from 0 to 1 when toggled.";
+const cells=document.getElementById("toggleCells");
+cells.innerHTML="";
+for(let i=7;i>=0;i--){
+const cell=document.createElement("div");cell.className="cell";
+const b=document.createElement("b");b.textContent="Bit "+i;
+const s=document.createElement("strong");s.textContent=(8>>i)&1;
+cell.appendChild(b);cell.appendChild(s);
+cells.appendChild(cell);
+}
+}
+function toggleQuiz(n){
+document.getElementById("toggleQuiz1").textContent=n===1?"Correct! XOR with 1 reverses a set bit to zero.":"Try again. XOR with 1 changes a bit to its opposite state.";
+}
+function toggleQuiz2(n){
+document.getElementById("toggleQuiz2").textContent=n===2?"Correct! The second toggle reverses the first change.":"Try again. XORing twice with the same mask restores the original pattern.";
+}
+resetToggle();
+</script>
+</body>
+</html>

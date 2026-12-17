@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Dangling Pointers | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 15% 12%,rgba(57,152,255,.10),transparent 34%),radial-gradient(ellipse at 88% 90%,rgba(57,152,255,.07),transparent 35%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(45deg,transparent 0 45px,rgba(57,152,255,.023) 46px 47px,transparent 48px 90px)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080b12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff);box-shadow:0 0 12px rgba(57,152,255,.5)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}
+h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}
+strong{color:var(--text)}
+.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}
+.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}
+section{margin:42px 0;scroll-margin-top:25px}
+.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}
+.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}
+.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}
+.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}
+.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}
+.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}
+.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.cell{flex:1;min-width:105px;padding:12px 8px;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c;text-align:center}
+.cell.active{background:#3998ff30;border-color:var(--blue-light)}
+.cell b{display:block;color:var(--text);font:14px Consolas}
+.cell small{color:var(--muted);font-size:10px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}
+summary{cursor:pointer;color:#dceaff;font-weight:650}
+details p{font-size:13px}
+.quiz-question{font-weight:650;margin-bottom:12px}
+.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}
+.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}
+.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}
+.closing h2{font-size:20px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Memory Management</div>
+<h1>Dangling Pointers</h1>
+<p class="intro">A dangling pointer is a pointer whose former target object no longer exists or is no longer valid to access. The pointer may still contain an old address, but that address must not be treated as a valid reference to the former object.</p>
+<div class="meta"><span>Pointer lifetime</span><span>Object lifetime</span><span>free()</span><span>Safe ownership</span></div>
+<hr>
+
+<section>
+<span class="number">01 / FUNDAMENTALS</span>
+<h2>What Is a Dangling Pointer?</h2>
+<p>A pointer is useful only while it points to an object that exists and can legally be accessed. If the object's lifetime ends, a pointer that previously referred to it becomes invalid for accessing that object.</p>
+<p>The pointer variable itself may continue to exist. What has ended is the lifetime of the object it used to refer to. Keeping the old address does not keep the object alive.</p>
+<div class="grid">
+<div class="tile"><b>Valid pointer</b><p>Points to an object that is alive and may be accessed.</p></div>
+<div class="tile"><b>Dangling pointer</b><p>Retains an address after the former target's lifetime has ended.</p></div>
+<div class="tile"><b>Common cause</b><p>Freeing allocated storage or allowing an automatic object to leave its lifetime.</p></div>
+<div class="tile"><b>Risk</b><p>Using an invalid pointer can cause undefined behaviour.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">02 / AFTER FREE</span>
+<h2>Dangling Pointers After free()</h2>
+<p>When dynamically allocated storage is released with <code>free()</code>, pointers to the former allocated object must no longer be used to access it.</p>
+<p>The following is an intentionally incorrect pattern. It is shown to explain the problem and should not be executed.</p>
+<div class="code-card">
+<div class="code-head"><span>Incorrect pattern · Do not use</span></div>
+<pre><code>int *value = malloc(sizeof *value);
+
+/* Assume allocation succeeded. */
+
+*value = 50;
+
+free(value);
+
+/* value no longer provides access
+   to the former allocated object. */
+
+/* Do not dereference value here. */</code></pre>
+</div>
+<p>The pointer variable still exists, but the allocation has been released. The pointer must not be used to access the former object.</p>
+<div class="note"><strong>Remember:</strong> <code>free()</code> releases storage. It does not automatically change the value of the pointer variable.</div>
+</section>
+
+<section>
+<span class="number">03 / SAFE POINTER HANDLING</span>
+<h2>Resetting a Pointer After Releasing Storage</h2>
+<p>Assigning <code>NULL</code> to a pointer after releasing its allocation can prevent accidental reuse through that particular pointer variable.</p>
+<div class="code-card">
+<div class="code-head"><span>safe_release.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    int *value = malloc(sizeof *value);
+
+    if (value == NULL) {
+        return 1;
+    }
+
+    *value = 50;
+    printf("Value: %d\n", *value);
+
+    free(value);
+    value = NULL;
+
+    if (value == NULL) {
+        puts("Pointer is now NULL.");
+    }
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Value: 50
+Pointer is now NULL.</div>
+</div>
+<p>After the assignment, this pointer variable no longer contains the old address. However, if another pointer had copied the same address earlier, resetting <code>value</code> would not update that other pointer.</p>
+</section>
+
+<section>
+<span class="number">04 / AUTOMATIC OBJECTS</span>
+<h2>Returning the Address of a Local Variable</h2>
+<p>An automatic local object's lifetime ends when execution leaves its block. Returning its address does not extend its lifetime.</p>
+<p>The following function demonstrates a dangerous design. It is intentionally incorrect and should not be used:</p>
+<div class="code-card">
+<div class="code-head"><span>Incorrect pattern · Do not use</span></div>
+<pre><code>int *get_value(void)
+{
+    int number = 25;
+
+    return &amp;number;
+}</code></pre>
+</div>
+<p>When the function returns, the local object <code>number</code> no longer exists. The returned pointer cannot be used to access that former object.</p>
+<h3>A safe alternative: return a value</h3>
+<div class="code-card">
+<div class="code-head"><span>return_value.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int get_value(void)
+{
+    int number = 25;
+    return number;
+}
+
+int main(void)
+{
+    int result = get_value();
+
+    printf("%d\n", result);
+    return 0;
+}</code></pre>
+<div class="output">Output:
+25</div>
+</div>
+<p>Returning an integer copies its value to the caller. The caller does not depend on the lifetime of the function's local variable.</p>
+</section>
+
+<section>
+<span class="number">05 / VISUAL MODEL</span>
+<h2>Pointer and Object Lifetime Explorer</h2>
+<p>Follow the pointer through the lifetime of an allocated object.</p>
+<div class="visual">
+<div class="visual-title">Pointer validity model</div>
+<div class="visual-row" id="danglingCells">
+<div class="cell active"><small>Stage 1</small><b>Object exists</b></div>
+<div class="cell"><small>Stage 2</small><b>Pointer refers</b></div>
+<div class="cell"><small>Stage 3</small><b>Object released</b></div>
+<div class="cell"><small>Stage 4</small><b>Pointer invalid</b></div>
+</div>
+<p class="feedback" id="danglingInfo">The allocated object exists and can be accessed through a valid pointer.</p>
+<div class="controls">
+<button class="control-btn" id="danglingPrev">← Previous</button>
+<button class="control-btn" id="danglingNext">Next stage →</button>
+<button class="control-btn" id="danglingReset">Restart</button>
+</div>
+</div>
+</section>
+
+<section>
+<span class="number">06 / MULTIPLE POINTERS</span>
+<h2>Why Resetting One Pointer Is Not Enough</h2>
+<p>Two pointer variables can contain the same address. If the allocation is released through one pointer, the other pointer does not automatically become <code>NULL</code>.</p>
+<div class="code-card">
+<div class="code-head"><span>pointer_aliases.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+int main(void)
+{
+    int *first = malloc(sizeof *first);
+
+    if (first == NULL) {
+        return 1;
+    }
+
+    *first = 90;
+
+    int *second = first;
+
+    printf("%d\n", *second);
+
+    free(first);
+    first = NULL;
+
+    /* second still contains the old address.
+       Do not dereference it. */
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+90</div>
+</div>
+<p>The two pointers initially refer to the same allocated object. After release, assigning <code>NULL</code> to <code>first</code> does not update <code>second</code>.</p>
+<div class="note"><strong>Ownership rule:</strong> When an allocation is released, every pointer that referred to it must be treated as invalid. Keep ownership clear to prevent accidental access.</div>
+</section>
+
+<section>
+<span class="number">07 / PREVENTION</span>
+<h2>How to Avoid Dangling Pointers</h2>
+<div class="grid">
+<div class="tile"><b>Respect object lifetime</b><p>Do not use a pointer after its target object's lifetime ends.</p></div>
+<div class="tile"><b>Clear released pointers</b><p>Assigning NULL after free can help prevent accidental reuse through that variable.</p></div>
+<div class="tile"><b>Return values safely</b><p>Return an object by value or use caller-provided storage when appropriate.</p></div>
+<div class="tile"><b>Manage ownership</b><p>Define which component is responsible for releasing each allocation.</p></div>
+</div>
+<p>Good pointer design is not just about storing addresses. It also requires knowing which objects exist, who owns them, and how long they remain valid.</p>
+</section>
+
+<section>
+<span class="number">08 / HARDWARE CONNECTION</span>
+<h2>What Happens When a Dangling Pointer Is Used?</h2>
+<p>A pointer contains an address value, but the processor does not automatically know whether the original C object is still alive. If a program performs an invalid access, the generated instructions may attempt to read or write a location that no longer represents the former object.</p>
+<p>The address may have been reused for another allocation, mapped differently, or made inaccessible. The resulting behaviour is not reliable and is undefined by the C language rules.</p>
+<div class="grid">
+<div class="tile"><b>Pointer value</b><p>May still contain the former address.</p></div>
+<div class="tile"><b>Object lifetime</b><p>Has ended, so the former object can no longer be accessed.</p></div>
+<div class="tile"><b>Memory allocator</b><p>May reuse released storage for a later allocation.</p></div>
+<div class="tile"><b>Program behaviour</b><p>Invalid access can cause undefined behaviour.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">09 / COMMON MISTAKES</span>
+<h2>Errors to Avoid</h2>
+<details><summary>Thinking a pointer becomes NULL after free()</summary><p><code>free()</code> does not change the pointer variable. Assign <code>NULL</code> explicitly if that helps prevent accidental reuse through the same variable.</p></details>
+<details><summary>Returning the address of an automatic local object</summary><p>The local object's lifetime ends when its block finishes. Return a value or use another valid storage strategy.</p></details>
+<details><summary>Assuming every pointer copy is updated</summary><p>Copying a pointer copies its address value. Updating one pointer variable does not update other copies.</p></details>
+<details><summary>Using a pointer because its old address still looks valid</summary><p>An address value does not prove that a valid object still exists there. Object lifetime rules must be respected.</p></details>
+</section>
+
+<section>
+<span class="number">10 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="1" data-explanation="A pointer can become dangling when the object it formerly referred to has ended its lifetime.">
+<p class="quiz-question">When can a pointer become dangling?</p>
+<button class="quiz-option">A. When a pointer is initialized to NULL.</button>
+<button class="quiz-option">B. When the lifetime of its target object ends.</button>
+<button class="quiz-option">C. When a pointer is passed to a function.</button>
+<button class="quiz-option">D. When sizeof is used.</button>
+<p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="2" data-explanation="Assigning NULL to one pointer does not change other pointer variables that contain the same former address.">
+<p class="quiz-question">If two pointers refer to one allocation, what happens when one is set to NULL?</p>
+<button class="quiz-option">A. Both pointers become NULL automatically.</button>
+<button class="quiz-option">B. The allocation is recreated.</button>
+<button class="quiz-option">C. Only the pointer being assigned changes.</button>
+<button class="quiz-option">D. The other pointer becomes a valid new allocation.</button>
+<p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing">
+<h2>What You Should Remember</h2>
+<p>A dangling pointer refers to an object that no longer exists or cannot be accessed. Common causes include accessing storage after <code>free()</code> and returning the address of an automatic local object. Respect object lifetimes and manage pointer ownership carefully.</p>
+</div>
+
+<div class="next-topic">
+<a href="memory-leaks.html" target="topicFrame">← Previous: Memory Leaks</a>
+<a href="memory-fragmentation.html" target="topicFrame">Next: Memory Fragmentation →</a>
+</div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");
+function update(){let max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"}
+addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+
+document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}
+catch{b.textContent="Unavailable";setTimeout(()=>b.textContent="Copy code",1300)}
+}));
+
+let stage=0;
+const cells=[...document.querySelectorAll("#danglingCells .cell")];
+const descriptions=[
+"The dynamically allocated object exists. Its lifetime has not ended.",
+"The pointer contains the address of the allocated object and can access it.",
+"The allocation is released. The former allocated object no longer exists.",
+"The pointer still contains the former address, but it must not be used to access the released object."
+];
+function renderDangling(){
+cells.forEach((c,i)=>c.classList.toggle("active",i===stage));
+document.getElementById("danglingInfo").textContent=descriptions[stage];
+document.getElementById("danglingPrev").disabled=stage===0;
+document.getElementById("danglingNext").disabled=stage===3;
+}
+document.getElementById("danglingPrev").onclick=()=>{if(stage>0){stage--;renderDangling()}};
+document.getElementById("danglingNext").onclick=()=>{if(stage<3){stage++;renderDangling()}};
+document.getElementById("danglingReset").onclick=()=>{stage=0;renderDangling()};
+renderDangling();
+
+document.querySelectorAll(".quiz").forEach(q=>{
+let done=false;
+q.querySelectorAll(".quiz-option").forEach((b,i)=>b.onclick=()=>{
+if(done)return;
+done=true;
+const good=i===Number(q.dataset.answer);
+b.classList.add(good?"correct":"wrong");
+if(!good)q.querySelectorAll(".quiz-option")[Number(q.dataset.answer)].classList.add("correct");
+q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation;
+});
+});
+</script>
+</body>
+</html>

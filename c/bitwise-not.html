@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitwise NOT | C Notes</title>
+<style>
+:root{--bg:#080b12;--panel:#101a2b;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--cyan:#55e0dc;--border:rgba(145,174,211,.16)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.75;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#55e0dc);border:2px solid #0b1423;border-radius:20px}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));z-index:10}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#174b7a44,transparent 42%),radial-gradient(ellipse at 90% 70%,#087d8340,transparent 40%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#7abfff08 1px,transparent 1px),linear-gradient(90deg,#7abfff08 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+main{position:relative;z-index:1;max-width:790px;margin:auto;padding:68px 25px 90px}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.12;margin:12px 0 18px;letter-spacing:-1.5px}
+h1 span{color:var(--blue)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:690px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 34px}
+.meta span{font-size:.78rem;color:#a9cfff;background:#12243a;border:1px solid var(--border);padding:5px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:34px 0}
+h2{font-size:1.45rem;margin-bottom:12px}
+h3{font-size:1.08rem;margin:20px 0 8px;color:#9dcaff}
+p{margin:10px 0;color:#c2ccda}
+strong{color:#fff}
+ul,ol{padding-left:24px;color:#c2ccda;margin:12px 0}
+li{margin:7px 0}
+.code{background:#080f1b;border:1px solid #24415f;border-radius:13px;padding:18px;margin:16px 0;overflow-x:auto;white-space:pre;font: .9rem/1.7 "Cascadia Code",Consolas,monospace;color:#b9dcff}
+.note{background:#10243a;border-left:3px solid var(--blue);padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#d4e5f8}
+.warning{background:#2b2115;border-left:3px solid #ffbd59;padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#f4dfbd}
+.panel{background:linear-gradient(145deg,#111f32,#0c1421);border:1px solid var(--border);padding:20px;border-radius:16px;margin:18px 0}
+button{background:linear-gradient(110deg,#247ee0,#19aeb5);border:0;color:white;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin:6px 5px 6px 0}
+.output{background:#070d16;border:1px solid var(--border);border-radius:9px;padding:12px;color:#8ce9d5;font-family:monospace;min-height:42px;margin-top:12px}
+.memory{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.cell{flex:1;min-width:90px;background:#132b43;border:1px solid #37658e;border-radius:9px;text-align:center;padding:12px 5px}
+.cell b{display:block;color:#70c4ff;font-size:.78rem}
+.cell strong{font:1.2rem monospace}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+.next a{color:#8fc8ff;text-decoration:none}
+input{background:#080f1b;color:#e8eef7;border:1px solid #37658e;border-radius:8px;padding:10px;width:100%;margin:6px 0 12px;font:inherit}
+label{display:block;color:#9dcaff;font-weight:700}
+@media(max-width:600px){main{padding:45px 17px 65px}.code{font-size:.8rem}.next{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="eyebrow">Bitwise Programming · Complement operation</div>
+<h1>Bitwise <span>NOT.</span></h1>
+<p class="lead">Bitwise NOT reverses every bit in an integer representation. Every zero becomes one, and every one becomes zero. Understanding NOT requires attention to integer width, signed representation and C's integer promotions.</p>
+<div class="meta"><span>Intermediate concept</span><span>Complement logic</span><span>C11 / C17</span></div>
+
+<section>
+<h2>1. What is Bitwise NOT?</h2>
+<p>Bitwise NOT is a unary operator written using the tilde symbol <code>~</code>. Unlike AND, OR and XOR, it operates on only one operand.</p>
+<div class="code">unsigned int value = 12;
+unsigned int result = ~value;</div>
+<p>For a simplified 8-bit illustration:</p>
+<div class="code">Value:      00001100
+NOT value:  11110011</div>
+<p>Each bit is inverted independently. Zero becomes one, and one becomes zero.</p>
+<div class="note"><strong>Main rule:</strong> NOT reverses every bit in the operand's promoted integer representation.</div>
+</section>
+
+<section>
+<h2>2. NOT truth table</h2>
+<div class="code">A   ~A
+0    1
+1    0</div>
+<p>There are only two possible input states for an individual bit. NOT simply produces the opposite state.</p>
+<div class="panel">
+<div class="memory">
+<div class="cell"><b>Input</b><strong>0</strong></div>
+<div class="cell"><b>Output</b><strong>1</strong></div>
+</div>
+<div class="memory">
+<div class="cell"><b>Input</b><strong>1</strong></div>
+<div class="cell"><b>Output</b><strong>0</strong></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>3. Understanding integer width</h2>
+<p>A common source of confusion is assuming that NOT always works on exactly eight bits. In C, the operand undergoes integer promotions before the bitwise NOT operation is performed.</p>
+<p>For example, if an unsigned integer type has 32 bits, the complement affects all 32 bits of that promoted operand.</p>
+<div class="code">unsigned int value = 12;
+unsigned int result = ~value;</div>
+<p>If <code>unsigned int</code> is 32 bits, the result has the bit pattern:</p>
+<div class="code">Value:
+00000000 00000000 00000000 00001100
+
+Complement:
+11111111 11111111 11111111 11110011</div>
+<div class="warning"><strong>Important:</strong> The number of bits in an integer type is implementation-dependent. Do not assume that every C implementation uses a 32-bit <code>unsigned int</code>.</div>
+</section>
+
+<section>
+<h2>4. Complete C program</h2>
+<p>This program displays a value and its bitwise complement in hexadecimal. Hexadecimal is useful because each digit represents four bits.</p>
+<div class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    unsigned int value = 12u;
+    unsigned int result = ~value;
+
+    printf("Original:    %X\n", value);
+    printf("Complement:  %X\n", result);
+
+    return 0;
+}</div>
+<p>The exact hexadecimal result depends on the width of <code>unsigned int</code> in the implementation. The complement is formed across the entire width.</p>
+</section>
+
+<section>
+<h2>5. Interactive 8-bit NOT visualizer</h2>
+<p>This demonstration intentionally uses an 8-bit range from 0 to 255. It illustrates bit inversion in a fixed-width display.</p>
+<div class="panel">
+<label for="notInput">Enter a value (0–255)</label>
+<input id="notInput" type="number" min="0" max="255" value="12">
+<button onclick="calculateNOT()">Invert bits</button>
+<button onclick="resetNOT()">Reset</button>
+<div class="code" id="notCalculation">Original:     00001100
+Complement:   11110011</div>
+<div class="output" id="notResult">8-bit complement: 243</div>
+<div class="memory" id="notBits"></div>
+<p id="notExplanation">Every bit has been reversed in the 8-bit representation.</p>
+</div>
+</section>
+
+<section>
+<h2>6. NOT and unsigned arithmetic</h2>
+<p>For an unsigned integer type, complementing a value produces the corresponding bitwise inverse. For an unsigned type with a width of N bits, the result is equivalent to subtracting the value from the maximum representable value.</p>
+<div class="code">~value == UINT_MAX - value</div>
+<p>This relationship assumes the same unsigned type and its corresponding maximum value from <code>&lt;limits.h&gt;</code>.</p>
+<div class="code">#include &lt;stdio.h&gt;
+#include &lt;limits.h&gt;
+
+int main(void)
+{
+    unsigned int value = 12u;
+
+    printf("%u\n", ~value);
+    printf("%u\n", UINT_MAX - value);
+
+    return 0;
+}</div>
+<p>Both expressions produce the same value for an unsigned integer type.</p>
+</section>
+
+<section>
+<h2>7. Using NOT with masks</h2>
+<p>NOT is often combined with AND to clear selected bits. A mask identifies the positions that should be changed.</p>
+<div class="code">unsigned int flags = 0xFF;
+unsigned int mask = 1u &lt;&lt; 3;
+
+flags = flags &amp; ~mask;</div>
+<p>The expression <code>~mask</code> produces ones everywhere except at the selected bit position. ANDing the original value with that complemented mask clears the selected bit while preserving the other bits.</p>
+<div class="code">Original:  11111111
+Mask:      00001000
+~Mask:     11110111
+           --------
+Result:    11110111</div>
+<div class="note"><strong>Common combination:</strong> <code>value &amp; ~mask</code> is a standard pattern for clearing selected bits.</div>
+</section>
+
+<section>
+<h2>8. NOT twice restores the original value</h2>
+<p>Complementing every bit twice returns the original bit pattern.</p>
+<div class="code">unsigned int value = 12u;
+unsigned int restored = ~~value;</div>
+<p>Mathematically:</p>
+<div class="code">~~A = A</div>
+<p>The first NOT reverses every bit. The second NOT reverses them again, restoring the original pattern.</p>
+</section>
+
+<section>
+<h2>9. Signed integers and representation</h2>
+<p>Bitwise NOT on signed integers requires care. The operator works on the promoted representation, and the resulting signed value depends on the language's integer representation and conversion rules.</p>
+<p>For predictable bit manipulation, unsigned integer types are generally easier to reason about. They also avoid the complications associated with signed bitwise operations.</p>
+<div class="code">unsigned int value = 5u;
+unsigned int inverted = ~value;</div>
+<div class="warning"><strong>Do not assume:</strong> The result of <code>~5</code> is simply the eight-bit value 250. That would only describe a deliberately limited 8-bit complement, not necessarily the result of the C expression.</div>
+</section>
+
+<section>
+<h2>10. Hardware perspective</h2>
+<p>NOT corresponds to inversion logic. In digital circuits, an inverter changes a high signal to low and a low signal to high.</p>
+<ul>
+<li>A bit equal to zero is inverted to one.</li>
+<li>A bit equal to one is inverted to zero.</li>
+<li>A processor can perform complement operations using its integer execution hardware.</li>
+<li>The result can be stored in a register or memory location.</li>
+</ul>
+<p>In digital logic, an inverter is commonly represented by a NOT gate. A processor may implement the operation as a machine instruction or as part of a larger instruction sequence.</p>
+</section>
+
+<section>
+<h2>11. Common mistakes</h2>
+<ul>
+<li>Confusing <code>~</code> with the logical NOT operator <code>!</code>.</li>
+<li>Assuming the result always has eight bits.</li>
+<li>Ignoring integer promotions.</li>
+<li>Using signed integers for complicated bit manipulation without understanding their representation.</li>
+<li>Forgetting that NOT changes every bit in the promoted operand.</li>
+<li>Using <code>~mask</code> without understanding which positions are set in the mask.</li>
+</ul>
+</section>
+
+<section>
+<h2>12. Knowledge check</h2>
+<div class="panel">
+<p>What is the 8-bit complement of <code>00001100</code>?</p>
+<button onclick="notQuiz(1)">11110011</button>
+<button onclick="notQuiz(2)">00001100</button>
+<button onclick="notQuiz(3)">11111100</button>
+<div class="output" id="notQuizOutput">Choose an answer.</div>
+<p>Which operator performs bitwise complement in C?</p>
+<button onclick="notQuiz2(1)">!</button>
+<button onclick="notQuiz2(2)">~</button>
+<button onclick="notQuiz2(3)">^</button>
+<div class="output" id="notQuizOutput2">Choose an answer.</div>
+</div>
+</section>
+
+<section>
+<h2>13. Key takeaways</h2>
+<ul>
+<li>Bitwise NOT uses the unary <code>~</code> operator.</li>
+<li>It reverses every bit in the promoted operand.</li>
+<li>The width of the result depends on the integer type.</li>
+<li>Unsigned types are useful for predictable bit manipulation.</li>
+<li>NOT is frequently combined with AND to clear selected bits.</li>
+</ul>
+<div class="note"><strong>Core idea:</strong> NOT reverses a complete bit pattern. Always consider the actual integer type and its width.</div>
+</section>
+
+<div class="next"><a href="bitwise-xor.html" target="topicFrame">← Previous: Bitwise XOR</a><a href="left-and-right-shifts.html" target="topicFrame">Next: Left and Right Shifts →</a></div>
+</main>
+<script>
+const progress=document.getElementById("progress");
+addEventListener("scroll",()=>{
+const max=document.documentElement.scrollHeight-innerHeight;
+progress.style.width=(max>0?scrollY/max*100:0)+"%";
+});
+function bin8(n){return n.toString(2).padStart(8,"0")}
+function calculateNOT(){
+const raw=document.getElementById("notInput").value;
+const n=Number(raw);
+if(raw.trim()===""||!Number.isInteger(n)||n<0||n>255){
+document.getElementById("notResult").textContent="Enter a whole number from 0 to 255.";
+return;
+}
+const r=(~n)&255;
+document.getElementById("notCalculation").textContent=
+"Original:     "+bin8(n)+"\nComplement:   "+bin8(r);
+document.getElementById("notResult").textContent="8-bit complement: "+r;
+const display=document.getElementById("notBits");
+display.innerHTML="";
+for(let i=7;i>=0;i--){
+const cell=document.createElement("div");
+cell.className="cell";
+const label=document.createElement("b");
+label.textContent="Bit "+i;
+const value=document.createElement("strong");
+value.textContent=(r>>i)&1;
+cell.appendChild(label);
+cell.appendChild(value);
+if((r&(1<<i))!==0)cell.style.borderColor="#55e0dc";
+display.appendChild(cell);
+}
+document.getElementById("notExplanation").textContent=
+"All eight bit positions have been inverted. The original value is "+n+" and the complemented 8-bit value is "+r+".";
+}
+function resetNOT(){document.getElementById("notInput").value=12;calculateNOT()}
+function notQuiz(n){
+document.getElementById("notQuizOutput").textContent=n===1?"Correct! Each bit is reversed.":"Try again. Replace every zero with one and every one with zero.";
+}
+function notQuiz2(n){
+document.getElementById("notQuizOutput2").textContent=n===2?"Correct! The tilde is the bitwise complement operator.":"Not quite. The tilde symbol ~ performs bitwise NOT.";
+}
+calculateNOT();
+</script>
+</body>
+</html>

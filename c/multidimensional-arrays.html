@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multidimensional Arrays | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 80% 12%,rgba(0,153,255,.19),transparent 38%),radial-gradient(ellipse at 10% 85%,rgba(68,91,220,.13),transparent 35%),#080b12}
+body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.15;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(85,155,255,.22) 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(85,155,255,.22) 40px)}
+.progress-track{position:fixed;top:0;left:0;height:3px;width:100%;z-index:20}#progress{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+article{width:min(790px,calc(100% - 40px));margin:auto;padding:72px 0 90px}
+.eyebrow{font-size:12px;color:var(--blue-light);letter-spacing:2.5px;font-weight:800}
+h1{font-size:clamp(38px,7vw,62px);line-height:1.06;letter-spacing:-2px;margin:17px 0;background:linear-gradient(110deg,#fff,#83bdff);background-clip:text;color:transparent}
+.intro{font-size:18px;line-height:1.8;color:#b8c7da}
+.meta{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 28px}.meta span{font-size:12px;color:#a9c9ed;border:1px solid var(--border);background:#101b2b;padding:7px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:38px 0}h2{font-size:25px;margin-bottom:15px}h3{font-size:18px;margin:22px 0 10px;color:#dceaff}
+p,li{font-size:15.5px;line-height:1.85;color:var(--muted)}p{margin:11px 0}ul,ol{padding-left:23px;margin:12px 0}strong{color:#eaf3ff}
+pre{white-space:pre-wrap;overflow:auto;background:#07111f;border:1px solid rgba(91,155,255,.22);border-radius:13px;padding:19px;margin:16px 0;color:#c9e2ff;font:14px/1.8 Consolas,monospace}
+.note{padding:17px 19px;margin:18px 0;background:rgba(35,105,190,.09);border:1px solid rgba(80,155,255,.2);border-left:3px solid var(--blue);border-radius:10px}
+.diagram{margin:20px 0;padding:20px;background:rgba(11,24,41,.88);border:1px solid var(--border);border-radius:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+.cell{padding:15px 5px;text-align:center;background:#10243a;border:1px solid #28517a;border-radius:8px;color:#d9edff;font:17px Consolas}
+.cell.active{background:#185184;border-color:#83bdff;box-shadow:0 0 16px #3998ff55}
+button{background:#142d49;color:#d9edff;border:1px solid #315b83;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:700;margin:4px}
+button:hover{background:#1c4771}
+.output{background:#050a12;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:13px;color:#9dccff;font:14px/1.7 Consolas,monospace;min-height:45px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th,td{padding:12px;border:1px solid var(--border);text-align:left;color:var(--muted)}th{color:#dceaff;background:#122239}
+.closing{margin-top:45px;padding:23px;border:1px solid rgba(80,155,255,.25);border-radius:15px;background:linear-gradient(120deg,rgba(24,75,130,.25),rgba(10,20,35,.6))}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px}.next-topic a{color:#9dccff;text-decoration:none;border:1px solid var(--border);padding:12px 15px;border-radius:9px}
+@media(max-width:600px){article{padding-top:48px}.next-topic{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div id="progress"></div></div>
+<main><article>
+<div class="eyebrow">Arrays · Two and More Dimensions</div>
+<h1>Multidimensional Arrays.</h1>
+<p class="intro">When data naturally forms rows, columns, tables, or layers, a one-dimensional sequence may not express its structure clearly. Multidimensional arrays organise arrays inside arrays, giving you a structured way to represent grids and matrices.</p>
+<div class="meta"><span>2D and 3D arrays</span><span>Row-major storage</span><span>Memory visualisation</span></div><hr>
+
+<section>
+<h2>1. Understanding dimensions</h2>
+<p>A one-dimensional array is a sequence. A two-dimensional array can be visualised as a table with rows and columns. A three-dimensional array can be imagined as several such tables arranged in layers.</p>
+<p>These are useful for representing marks by subject, pixels in an image, board positions, matrices, and measurements collected across multiple dimensions.</p>
+<div class="note"><p><strong>Important:</strong> The table is a way to think about the data. In C, a two-dimensional array is not a special table object. It is an array whose elements are themselves arrays.</p></div>
+</section>
+
+<section>
+<h2>2. Declaring a two-dimensional array</h2>
+<pre>int matrix[3][4];</pre>
+<p>This declares three rows, each containing four integer elements. The total element count is 3 × 4 = 12.</p>
+<p>Each element is selected using two indexes:</p>
+<pre>matrix[row][column]</pre>
+<p>The first index selects the row array. The second index selects an element inside that row.</p>
+</section>
+
+<section>
+<h2>3. Initialising a two-dimensional array</h2>
+<pre>int matrix[2][3] = {
+    {10, 20, 30},
+    {40, 50, 60}
+};</pre>
+<p>The first brace group initialises row zero. The second initialises row one.</p>
+<p>You can also write the initialisers in a flat sequence:</p>
+<pre>int matrix[2][3] = {10, 20, 30, 40, 50, 60};</pre>
+<p>The values fill the elements in row-major order: all elements of the first row, then all elements of the next row.</p>
+<div class="diagram">
+<strong>Explore a 2 × 3 matrix</strong>
+<div class="grid" id="matrix">
+<div class="cell">10</div><div class="cell">20</div><div class="cell">30</div>
+<div class="cell">40</div><div class="cell">50</div><div class="cell">60</div>
+</div>
+<div>
+<button onclick="pick(0,0)">[0][0]</button><button onclick="pick(0,2)">[0][2]</button><button onclick="pick(1,0)">[1][0]</button><button onclick="pick(1,2)">[1][2]</button>
+</div>
+<div class="output" id="matrixOutput">Choose a row and column.</div>
+</div>
+</section>
+
+<section>
+<h2>4. How are multidimensional arrays stored?</h2>
+<p>C stores the elements of a multidimensional array in <strong>row-major order</strong>. This means the elements of each row are contiguous, and the rows follow one another in memory.</p>
+<p>For <code>int a[3][4]</code>, the elements are laid out conceptually as:</p>
+<pre>a[0][0], a[0][1], a[0][2], a[0][3],
+a[1][0], a[1][1], a[1][2], a[1][3],
+a[2][0], a[2][1], a[2][2], a[2][3]</pre>
+<p>The address of <code>a[i][j]</code> is calculated conceptually from the base address, the row length, the column index, and the element size:</p>
+<pre>base + ((i * number_of_columns) + j)
+     * sizeof(element)</pre>
+<div class="note"><p><strong>Inside the processor:</strong> The CPU uses arithmetic to form the address, then loads or stores the selected element. A compiler can optimise the calculation, but the row-major layout is part of C's array representation.</p></div>
+</section>
+
+<section>
+<h2>5. Traversing rows and columns</h2>
+<p>Nested loops are a natural way to visit every element. The outer loop selects a row. The inner loop visits the columns in that row.</p>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a[2][3] = {
+        {10, 20, 30},
+        {40, 50, 60}
+    };
+
+    int row, column;
+
+    for (row = 0; row &lt; 2; row++)
+    {
+        for (column = 0; column &lt; 3; column++)
+        {
+            printf("%d ", a[row][column]);
+        }
+        printf("\n");
+    }
+
+    return 0;
+}</pre>
+<p>The inner loop completes a row before the outer loop advances to the next row.</p>
+<h3>Why traversal order can matter</h3>
+<p>Because C stores rows contiguously, visiting elements across a row usually follows nearby memory addresses. This can help the processor's cache work efficiently. Visiting down a column jumps between rows and may access memory less locally, depending on the dimensions and hardware.</p>
+</section>
+
+<section>
+<h2>6. Passing a 2D array to a function</h2>
+<p>A function needs to know the size of each row so it can calculate where the next row begins.</p>
+<pre>#include &lt;stdio.h&gt;
+
+#define COLS 3
+
+void display(int a[][COLS], int rows)
+{
+    int i, j;
+
+    for (i = 0; i &lt; rows; i++)
+    {
+        for (j = 0; j &lt; COLS; j++)
+            printf("%d ", a[i][j]);
+
+        printf("\n");
+    }
+}
+
+int main(void)
+{
+    int data[2][COLS] = {
+        {1, 2, 3},
+        {4, 5, 6}
+    };
+
+    display(data, 2);
+    return 0;
+}</pre>
+<p>The number of columns is part of the parameter's type information because it is needed to calculate the row stride. The number of rows is passed separately.</p>
+<div class="note"><p><strong>Hardware view:</strong> The function receives an address to the first row. The compiler knows the row's size and uses that size when calculating the address of a later row.</p></div>
+</section>
+
+<section>
+<h2>7. Three-dimensional arrays</h2>
+<pre>int cube[2][3][4];</pre>
+<p>This contains two groups. Each group contains three rows, and each row contains four integers. The total number of elements is 2 × 3 × 4 = 24.</p>
+<p>Access an element using three indexes:</p>
+<pre>cube[layer][row][column] = 25;</pre>
+<p>A three-dimensional array is still a nested sequence of arrays. C does not require it to be stored as separate heap objects or separate memory blocks.</p>
+</section>
+
+<section>
+<h2>8. Common uses</h2>
+<ul>
+<li><strong>Matrix calculations:</strong> rows and columns of numeric values.</li>
+<li><strong>Board games:</strong> a grid of positions.</li>
+<li><strong>Image data:</strong> pixel rows and columns, sometimes with a separate colour component dimension.</li>
+<li><strong>Sensor readings:</strong> values grouped by device and measurement period.</li>
+<li><strong>Timetables:</strong> values organised by day and time slot.</li>
+</ul>
+</section>
+
+<section>
+<h2>9. Common mistakes</h2>
+<ul>
+<li>Reversing row and column indexes.</li>
+<li>Using a column count that does not match the array declaration.</li>
+<li>Accessing a row or column outside its valid range.</li>
+<li>Assuming a 2D array is stored as separate pointer objects for every row.</li>
+<li>Forgetting that a function parameter must preserve the required inner dimensions.</li>
+</ul>
+</section>
+
+<section>
+<h2>10. Quick knowledge check</h2>
+<div class="diagram">
+<p><strong>How many integer elements are in <code>int x[4][5];</code>?</strong></p>
+<button onclick="quiz(false)">9</button><button onclick="quiz(true)">20</button><button onclick="quiz(false)">45</button>
+<div class="output" id="quizOutput"></div>
+</div>
+</section>
+
+<div class="closing">
+<h2>Think of dimensions as nested structure.</h2>
+<p>A multidimensional array is built from arrays of arrays. Once you understand the row-major layout and how each index contributes to an address, tables and matrices become much easier to work with.</p>
+</div>
+<div class="next-topic">
+<a href="one-dimensional-arrays.html" target="topicFrame">← One-Dimensional Arrays</a>
+<a href="character-arrays.html" target="topicFrame">Next: Character Arrays →</a>
+</div>
+</article></main>
+<script>
+function pick(r,c){
+ document.querySelectorAll(".cell").forEach((e,i)=>e.classList.toggle("active",i===r*3+c));
+ const v=[[10,20,30],[40,50,60]][r][c];
+ document.getElementById("matrixOutput").textContent=
+ "a["+r+"]["+c+"] = "+v+". In row-major order, its element offset is ("+r+" × 3) + "+c+" = "+(r*3+c)+".";
+}
+function quiz(ok){document.getElementById("quizOutput").textContent=ok?"Correct: 4 × 5 gives 20 elements.":"Try multiplying the row count by the column count."}
+window.addEventListener("scroll",()=>{let m=document.documentElement.scrollHeight-innerHeight;document.getElementById("progress").style.width=(m>0?scrollY/m*100:0)+"%"});
+</script>
+</body>
+</html>

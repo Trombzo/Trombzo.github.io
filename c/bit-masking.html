@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bit Masking | C Notes</title>
+<style>
+:root{--bg:#080b12;--panel:#101a2b;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--cyan:#55e0dc;--border:rgba(145,174,211,.16)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.75;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#55e0dc);border:2px solid #0b1423;border-radius:20px}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));z-index:10}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#174b7a44,transparent 42%),radial-gradient(ellipse at 90% 70%,#087d8340,transparent 40%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#7abfff08 1px,transparent 1px),linear-gradient(90deg,#7abfff08 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+main{position:relative;z-index:1;max-width:790px;margin:auto;padding:68px 25px 90px}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.12;margin:12px 0 18px;letter-spacing:-1.5px}
+h1 span{color:var(--blue)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:690px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 34px}
+.meta span{font-size:.78rem;color:#a9cfff;background:#12243a;border:1px solid var(--border);padding:5px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:34px 0}
+h2{font-size:1.45rem;margin-bottom:12px}
+h3{font-size:1.08rem;margin:20px 0 8px;color:#9dcaff}
+p{margin:10px 0;color:#c2ccda}
+strong{color:#fff}
+ul,ol{padding-left:24px;color:#c2ccda;margin:12px 0}
+li{margin:7px 0}
+.code{background:#080f1b;border:1px solid #24415f;border-radius:13px;padding:18px;margin:16px 0;overflow-x:auto;white-space:pre;font: .9rem/1.7 "Cascadia Code",Consolas,monospace;color:#b9dcff}
+.note{background:#10243a;border-left:3px solid var(--blue);padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#d4e5f8}
+.warning{background:#2b2115;border-left:3px solid #ffbd59;padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#f4dfbd}
+.panel{background:linear-gradient(145deg,#111f32,#0c1421);border:1px solid var(--border);padding:20px;border-radius:16px;margin:18px 0}
+button{background:linear-gradient(110deg,#247ee0,#19aeb5);border:0;color:white;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin:6px 5px 6px 0}
+.output{background:#070d16;border:1px solid var(--border);border-radius:9px;padding:12px;color:#8ce9d5;font-family:monospace;min-height:42px;margin-top:12px}
+.memory{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.cell{flex:1;min-width:90px;background:#132b43;border:1px solid #37658e;border-radius:9px;text-align:center;padding:12px 5px}
+.cell b{display:block;color:#70c4ff;font-size:.78rem}
+.cell strong{font:1.2rem monospace}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+.next a{color:#8fc8ff;text-decoration:none}
+input{background:#080f1b;color:#e8eef7;border:1px solid #37658e;border-radius:8px;padding:10px;width:100%;margin:6px 0 12px;font:inherit}
+label{display:block;color:#9dcaff;font-weight:700}
+@media(max-width:600px){main{padding:45px 17px 65px}.code{font-size:.8rem}.next{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="eyebrow">Bitwise Programming · Selective bit control</div>
+<h1>Bit <span>Masking.</span></h1>
+<p class="lead">Bit masking uses carefully constructed binary patterns to select, inspect, preserve or modify particular bits inside an integer. It is a core technique in embedded C, device control, communication protocols and compact data representation.</p>
+<div class="meta"><span>Intermediate concept</span><span>Binary fields</span><span>C11 / C17</span></div>
+
+<section>
+<h2>1. What is a bit mask?</h2>
+<p>A bit mask is an integer value whose binary pattern identifies particular bit positions. The mask is combined with another value using operators such as AND, OR and XOR.</p>
+<p>Each position in the mask has a purpose. A 1 may select or enable a position, while a 0 may leave it unselected, depending on the operation being performed.</p>
+<div class="code">unsigned int value = 0b11010110;
+unsigned int mask  = 0b00001111;
+
+unsigned int selected = value &amp; mask;</div>
+<p>Here, AND keeps only the lower four bits:</p>
+<div class="code">Value:     11010110
+Mask:      00001111
+           --------
+Result:    00000110</div>
+<div class="note"><strong>Think of a mask as a filter:</strong> It determines which positions take part in a particular bitwise operation.</div>
+</section>
+
+<section>
+<h2>2. Why use bit masks?</h2>
+<p>A single integer can store several independent Boolean states. Instead of using a separate variable for every option, a program can assign one bit to each option.</p>
+<p>For example, an 8-bit value can represent eight independent flags. Each flag can be on or off.</p>
+<div class="memory">
+<div class="cell"><b>Bit 7</b><strong>Flag H</strong></div>
+<div class="cell"><b>Bit 6</b><strong>Flag G</strong></div>
+<div class="cell"><b>Bit 5</b><strong>Flag F</strong></div>
+<div class="cell"><b>Bit 4</b><strong>Flag E</strong></div>
+</div>
+<div class="memory">
+<div class="cell"><b>Bit 3</b><strong>Flag D</strong></div>
+<div class="cell"><b>Bit 2</b><strong>Flag C</strong></div>
+<div class="cell"><b>Bit 1</b><strong>Flag B</strong></div>
+<div class="cell"><b>Bit 0</b><strong>Flag A</strong></div>
+</div>
+<p>This approach saves space and makes it easy to combine several settings into one value.</p>
+</section>
+
+<section>
+<h2>3. Creating masks with shifts</h2>
+<p>A common way to create a mask for bit position <code>n</code> is to shift the value 1 to the left by <code>n</code> positions.</p>
+<div class="code">unsigned int mask0 = 1u &lt;&lt; 0;
+unsigned int mask1 = 1u &lt;&lt; 1;
+unsigned int mask2 = 1u &lt;&lt; 2;
+unsigned int mask3 = 1u &lt;&lt; 3;</div>
+<div class="code">Position 0: 00000001
+Position 1: 00000010
+Position 2: 00000100
+Position 3: 00001000</div>
+<p>The suffix <code>u</code> makes the literal unsigned. This is a useful habit when constructing masks.</p>
+<div class="warning"><strong>Shift safety:</strong> The position must be smaller than the width of the promoted left operand. A mask-generation function should validate the requested position.</div>
+</section>
+
+<section>
+<h2>4. The four main masking tasks</h2>
+<h3>Selecting bits</h3>
+<p>Use AND to keep selected positions and clear all other positions.</p>
+<div class="code">selected = value &amp; mask;</div>
+<h3>Setting bits</h3>
+<p>Use OR to turn selected positions on.</p>
+<div class="code">value |= mask;</div>
+<h3>Clearing bits</h3>
+<p>Use AND with the complement of the mask to turn selected positions off.</p>
+<div class="code">value &amp;= ~mask;</div>
+<h3>Toggling bits</h3>
+<p>Use XOR to reverse selected positions.</p>
+<div class="code">value ^= mask;</div>
+</section>
+
+<section>
+<h2>5. Interactive mask laboratory</h2>
+<p>Enter an 8-bit value and a mask. Select an operation to observe how the result changes.</p>
+<div class="panel">
+<label for="maskValue">Original value (0–255)</label>
+<input id="maskValue" type="number" min="0" max="255" value="214">
+<label for="maskPattern">Mask (0–255)</label>
+<input id="maskPattern" type="number" min="0" max="255" value="15">
+<button onclick="maskOperation('and')">AND / Select</button>
+<button onclick="maskOperation('or')">OR / Set</button>
+<button onclick="maskOperation('clear')">Clear selected</button>
+<button onclick="maskOperation('xor')">XOR / Toggle</button>
+<div class="code" id="maskCalculation">Value:  11010110
+Mask:   00001111
+Result: 00000110</div>
+<div class="output" id="maskResult">Result: 6</div>
+<div class="memory" id="maskCells"></div>
+<p id="maskExplanation">AND selects the positions where the mask contains 1.</p>
+</div>
+</section>
+
+<section>
+<h2>6. Extracting a field</h2>
+<p>Bit masks are frequently used to extract a group of bits from a packed value. Consider a byte that stores two four-bit fields.</p>
+<div class="code">unsigned int packet = 0xAB;
+
+unsigned int lower = packet &amp; 0x0F;
+unsigned int upper = (packet &gt;&gt; 4) &amp; 0x0F;</div>
+<p>The lower mask selects the last four bits. To extract the upper field, the program shifts it right before applying the mask.</p>
+<div class="code">Packet:      10101011
+Upper field: 1010
+Lower field: 1011</div>
+<p>This technique is common in packet parsing, file formats, sensor data and compact storage formats.</p>
+</section>
+
+<section>
+<h2>7. Combining multiple masks</h2>
+<p>Two masks can be combined using OR when the program needs to select the positions represented by either mask.</p>
+<div class="code">unsigned int maskA = 1u &lt;&lt; 1;
+unsigned int maskB = 1u &lt;&lt; 5;
+
+unsigned int combined = maskA | maskB;</div>
+<p>The resulting mask contains a 1 at bit positions 1 and 5.</p>
+<div class="code">Mask A:   00000010
+Mask B:   00100000
+          --------
+Combined: 00100010</div>
+<p>To select only positions common to both masks, use AND instead.</p>
+</section>
+
+<section>
+<h2>8. Hexadecimal masks</h2>
+<p>Hexadecimal is especially convenient for writing masks because one hexadecimal digit represents four binary bits.</p>
+<div class="code">0x0F = 00001111
+0xF0 = 11110000
+0xAA = 10101010
+0x55 = 01010101
+0xFF = 11111111</div>
+<p>For example, <code>0xF0</code> selects the upper four bits of an 8-bit value, while <code>0x0F</code> selects the lower four.</p>
+<div class="note"><strong>Practical tip:</strong> Use hexadecimal when a mask naturally divides into groups of four bits. Use binary notation when the individual bit positions need to be visually obvious and the C version supports binary integer constants as an extension or newer language feature.</div>
+</section>
+
+<section>
+<h2>9. Complete C program: inspect a mask</h2>
+<p>This program checks whether any of the selected mask bits are set in a value.</p>
+<div class="code">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    unsigned int value = 0x26u;
+    unsigned int mask = 0x06u;
+
+    unsigned int selected = value &amp; mask;
+
+    printf("Value: %X\n", value);
+    printf("Mask: %X\n", mask);
+    printf("Selected: %X\n", selected);
+
+    if (selected != 0u)
+        printf("At least one selected bit is set\n");
+    else
+        printf("All selected bits are clear\n");
+
+    return 0;
+}</div>
+<p>A non-zero result means at least one selected position is set. It does not necessarily mean every bit in the mask is set.</p>
+</section>
+
+<section>
+<h2>10. Masking in embedded systems</h2>
+<p>Microcontroller registers often group several controls into one integer-sized register. A mask lets software work with a particular field without intentionally changing unrelated fields.</p>
+<div class="code">#define MODE_MASK (3u &lt;&lt; 4)
+
+unsigned int control = 0xA0u;
+unsigned int mode = (control &amp; MODE_MASK) &gt;&gt; 4;</div>
+<p>This example extracts a two-bit field beginning at bit 4. The mask is shifted into position, AND selects the field, and the result is shifted back down.</p>
+<p>In real hardware, some registers have special write-one-to-clear or read-only behavior. Always check the device documentation before modifying them.</p>
+</section>
+
+<section>
+<h2>11. Common mistakes</h2>
+<ul>
+<li>Using the wrong mask position.</li>
+<li>Forgetting to shift a field back to bit zero after extraction.</li>
+<li>Assuming a non-zero AND result means every selected bit is set.</li>
+<li>Using OR when the intention is to clear a bit.</li>
+<li>Using XOR when the intention is to set a bit regardless of its current state.</li>
+<li>Creating masks with invalid shift counts.</li>
+<li>Overlooking the width of the integer type.</li>
+</ul>
+</section>
+
+<section>
+<h2>12. Practice: choose the correct mask</h2>
+<div class="panel">
+<p>Which mask selects the lower four bits?</p>
+<button onclick="maskQuiz(1)">0xF0</button>
+<button onclick="maskQuiz(2)">0x0F</button>
+<button onclick="maskQuiz(3)">0x80</button>
+<div class="output" id="maskQuiz1">Choose an answer.</div>
+<p>Which operation clears selected bits?</p>
+<button onclick="maskQuiz2(1)">value | mask</button>
+<button onclick="maskQuiz2(2)">value ^ mask</button>
+<button onclick="maskQuiz2(3)">value &amp; ~mask</button>
+<div class="output" id="maskQuiz2">Choose an answer.</div>
+</div>
+</section>
+
+<section>
+<h2>13. Key takeaways</h2>
+<ul>
+<li>A mask is a bit pattern used to select or modify positions.</li>
+<li>AND selects bits.</li>
+<li>OR sets bits.</li>
+<li>AND with a complemented mask clears bits.</li>
+<li>XOR toggles bits.</li>
+<li>Shifts help create masks and position fields.</li>
+<li>Hexadecimal is a compact way to represent binary masks.</li>
+</ul>
+<div class="note"><strong>Core idea:</strong> Bit masking gives a program precise control over individual bits without treating the entire integer as one indivisible value.</div>
+</section>
+
+<div class="next"><a href="left-and-right-shifts.html" target="topicFrame">← Previous: Left and Right Shifts</a><a href="setting-bits.html" target="topicFrame">Next: Setting Bits →</a></div>
+</main>
+<script>
+const progress=document.getElementById("progress");
+addEventListener("scroll",()=>{
+const max=document.documentElement.scrollHeight-innerHeight;
+progress.style.width=(max>0?scrollY/max*100:0)+"%";
+});
+function bin(n){return (n&255).toString(2).padStart(8,"0")}
+function maskOperation(operation){
+const av=document.getElementById("maskValue").value;
+const mv=document.getElementById("maskPattern").value;
+const a=Number(av),m=Number(mv);
+if(av.trim()===""||mv.trim()===""||!Number.isInteger(a)||!Number.isInteger(m)||a<0||a>255||m<0||m>255){
+document.getElementById("maskResult").textContent="Enter whole numbers from 0 to 255.";
+return;
+}
+let r,description;
+if(operation==="and"){r=a&m;description="AND preserves positions where both the original value and mask contain 1."}
+else if(operation==="or"){r=a|m;description="OR sets every position where the mask contains 1."}
+else if(operation==="clear"){r=a&(~m)&255;description="AND with the complemented mask clears the selected positions."}
+else{r=a^m;description="XOR reverses every position selected by the mask."}
+document.getElementById("maskCalculation").textContent=
+"Value:  "+bin(a)+"\nMask:   "+bin(m)+"\nResult: "+bin(r);
+document.getElementById("maskResult").textContent="Result: "+r+" | Hexadecimal: 0x"+r.toString(16).toUpperCase();
+document.getElementById("maskExplanation").textContent=description;
+const display=document.getElementById("maskCells");
+display.innerHTML="";
+for(let i=7;i>=0;i--){
+const cell=document.createElement("div");
+cell.className="cell";
+const label=document.createElement("b");
+label.textContent="Bit "+i;
+const value=document.createElement("strong");
+value.textContent=(r>>i)&1;
+cell.appendChild(label);cell.appendChild(value);
+if((r&(1<<i))!==0)cell.style.borderColor="#55e0dc";
+display.appendChild(cell);
+}
+}
+function maskQuiz(n){
+document.getElementById("maskQuiz1").textContent=n===2?"Correct! 0x0F is 00001111.":"Try again. The lower four positions are the rightmost four bits.";
+}
+function maskQuiz2(n){
+document.getElementById("maskQuiz2").textContent=n===3?"Correct! AND with the complemented mask clears selected bits.":"Try again. The complemented mask contains zeros at the positions that must be cleared.";
+}
+maskOperation("and");
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Array of Pointers | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 15% 5%,rgba(57,152,255,.10),transparent 34%),radial-gradient(ellipse at 90% 45%,rgba(57,152,255,.055),transparent 35%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#080b12}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;z-index:10;background:#ffffff0a}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}strong{color:var(--text)}.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}section{margin:42px 0;scroll-margin-top:25px}.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}.tile b,.visual-title{color:var(--blue-light);display:block;margin-bottom:6px}.tile p{font-size:13px;margin:0}
+.visual-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.visual-cell{padding:13px 6px;text-align:center;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c}.visual-cell.active{background:#3998ff30;border-color:var(--blue-light)}.visual-cell b{display:block;font:13px Consolas;color:var(--text)}.visual-cell small{color:var(--muted);font-size:10px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}summary{cursor:pointer;color:#dceaff;font-weight:650}details p{font-size:13px}.quiz-question{font-weight:650;margin-bottom:12px}.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}.closing h2{font-size:20px}.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}.visual-row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Pointers</div>
+<h1>Array of Pointers</h1>
+<p class="intro">An array of pointers is an array whose elements are pointer variables. Each element stores a pointer value, allowing one array to refer to multiple objects or strings.</p>
+<div class="meta"><span>Pointer arrays</span><span>Strings</span><span>Indirect access</span><span>Memory layout</span></div><hr>
+
+<section><span class="number">01 / FUNDAMENTALS</span><h2>What Is an Array of Pointers?</h2>
+<p>In an ordinary integer array, every element stores an integer. In an array of pointers, every element stores a pointer to an object of a compatible type.</p>
+<div class="code-card"><div class="code-head"><span>Basic declaration</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int a = 10, b = 20, c = 30;
+
+    int *items[3];
+
+    items[0] = &a;
+    items[1] = &b;
+    items[2] = &c;
+
+    for (int i = 0; i &lt; 3; i++)
+    {
+        printf("%d\n", *items[i]);
+    }
+
+    return 0;
+}</code></pre><div class="output">Output:
+10
+20
+30</div></div>
+<p><code>items</code> contains three pointer elements. Each one points to a different integer.</p>
+</section>
+
+<section><span class="number">02 / VISUAL MODEL</span><h2>How the Array Stores Pointers</h2>
+<div class="visual"><div class="visual-title">Select a pointer element</div>
+<div class="visual-row" id="pointerCells">
+<div class="visual-cell active"><small>items[0]</small><b>→ a</b></div>
+<div class="visual-cell"><small>items[1]</small><b>→ b</b></div>
+<div class="visual-cell"><small>items[2]</small><b>→ c</b></div>
+</div>
+<p class="feedback" id="pointerInfo">items[0] stores the address of a. Dereferencing it gives 10.</p>
+<div class="controls"><button class="control-btn" id="pointerPrev">Previous</button><button class="control-btn" id="pointerNext">Next element →</button></div>
+</div>
+<p>The array elements are pointer objects. The integers they point to are separate objects that may be located elsewhere.</p>
+</section>
+
+<section><span class="number">03 / DECLARATION SYNTAX</span><h2>Understanding the Declaration</h2>
+<div class="code-card"><div class="code-head"><span>Array of three integer pointers</span><button class="copy-btn">Copy code</button></div><pre><code>int *ptr[3];</code></pre></div>
+<p>Read the declaration from the variable name outward: <code>ptr</code> is an array of three elements, and each element is a pointer to an integer.</p>
+<div class="note"><strong>Compare carefully:</strong> <code>int *ptr[3]</code> is an array of pointers. <code>int (*ptr)[3]</code> is a pointer to an array. Parentheses change the meaning.</div>
+</section>
+
+<section><span class="number">04 / STRING COLLECTIONS</span><h2>Array of Pointers to Strings</h2>
+<p>This structure is commonly used to store a list of names, labels, commands, or other text values.</p>
+<div class="code-card"><div class="code-head"><span>String pointer array</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    const char *languages[] = {
+        "C",
+        "Python",
+        "Java",
+        "Rust"
+    };
+
+    int count = sizeof languages / sizeof languages[0];
+
+    for (int i = 0; i &lt; count; i++)
+    {
+        printf("%s\n", languages[i]);
+    }
+
+    return 0;
+}</code></pre><div class="output">Output:
+C
+Python
+Java
+Rust</div></div>
+<p>Each element points to the first character of a string literal. The <code>const</code> qualifier prevents modification of those characters through these pointers.</p>
+</section>
+
+<section><span class="number">05 / COMPARISON</span><h2>2D Character Array vs Array of Pointers</h2>
+<div class="grid">
+<div class="tile"><b>2D character array</b><p>Stores character arrays as rows in one two-dimensional array. Every row has the same declared capacity.</p></div>
+<div class="tile"><b>Array of pointers</b><p>Stores pointer elements. Each pointer can refer to a string of a different length.</p></div>
+</div>
+<div class="code-card"><div class="code-head"><span>Two different structures</span><button class="copy-btn">Copy code</button></div><pre><code>char names[3][10] = {
+    "RAM", "ROM", "CACHE"
+};
+
+const char *labels[3] = {
+    "RAM", "ROM", "CACHE"
+};</code></pre></div>
+<p>The first declaration stores character elements in rows. The second stores three pointer values that refer to string literals.</p>
+</section>
+
+<section><span class="number">06 / POINTER OPERATIONS</span><h2>Accessing and Updating Elements</h2>
+<div class="code-card"><div class="code-head"><span>Pointer element assignment</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int x = 15, y = 25;
+
+    int *pointers[2] = { &x, &y };
+
+    printf("%d\n", *pointers[0]);
+
+    pointers[0] = &y;
+
+    printf("%d\n", *pointers[0]);
+
+    return 0;
+}</code></pre><div class="output">Output:
+15
+25</div></div>
+<p>The pointer array element is changed to point to another integer. This does not copy the integer itself; it changes the address stored in that pointer element.</p>
+</section>
+
+<section><span class="number">07 / HARDWARE CONNECTION</span><h2>How It Relates to Memory</h2>
+<p>A typical implementation stores the pointer elements as an array of pointer-sized objects. Each element contains a pointer value. The pointed-to objects may be stored at separate locations.</p>
+<p>When an expression such as <code>*items[1]</code> is evaluated, the program obtains the second pointer element and accesses the object it points to. The compiler generates the appropriate address calculations and memory access instructions.</p>
+<div class="note"><strong>Important:</strong> The C standard does not promise that pointers are simple numeric physical RAM addresses, nor does it require a particular memory layout for every implementation.</div>
+</section>
+
+<section><span class="number">08 / COMMON MISTAKES</span><h2>Errors to Avoid</h2>
+<details><summary>Dereferencing an uninitialised element</summary><p>Every pointer element must be assigned a valid pointer value before dereferencing it.</p></details>
+<details><summary>Confusing an array of pointers with a 2D array</summary><p>They have different types and memory structures. One stores pointers; the other stores character elements in rows.</p></details>
+<details><summary>Modifying a string literal</summary><p>Use pointers to string literals as read-only. Use writable character arrays if text must be changed.</p></details>
+<details><summary>Incorrect array size calculations</summary><p>Use the complete array's size divided by the size of one element when the array is still in scope and has not decayed into a pointer.</p></details>
+</section>
+
+<section><span class="number">09 / KNOWLEDGE CHECK</span><h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="1" data-explanation="int *ptr[3] declares an array containing three pointers to int.">
+<p class="quiz-question">What does int *ptr[3] declare?</p>
+<button class="quiz-option">A. A pointer to an array of three integers</button><button class="quiz-option">B. An array of three integer pointers</button><button class="quiz-option">C. Three integer variables</button><button class="quiz-option">D. A double pointer</button><p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="2" data-explanation="The expression *ptr[2] accesses the integer pointed to by the third pointer element.">
+<p class="quiz-question">If ptr is an array of integer pointers, what accesses the integer pointed to by its third element?</p>
+<button class="quiz-option">A. ptr</button><button class="quiz-option">B. ptr[2]</button><button class="quiz-option">C. *ptr[2]</button><button class="quiz-option">D. &ptr[2]</button><p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing"><h2>What you should remember</h2><p>An array of pointers stores multiple pointer values. Each element can point to a different object, making this structure useful for string lists, lookup tables, and collections of independently located data.</p></div>
+<div class="next-topic"><a href="pointer-to-pointer.html" target="topicFrame">← Previous: Pointer to Pointer</a><a href="pointer-to-array.html" target="topicFrame">Next: Pointer to Array →</a></div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");function update(){let m=document.documentElement.scrollHeight-innerHeight;bar.style.width=(m>0?scrollY/m*100:0)+"%"}addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+document.querySelectorAll(".copy-btn").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}catch{b.textContent="Unavailable"}});
+let i=0;const cells=[...document.querySelectorAll("#pointerCells .visual-cell")],info=document.getElementById("pointerInfo");function show(){cells.forEach((c,n)=>c.classList.toggle("active",n===i));info.textContent=[ "items[0] stores the address of a. Dereferencing it gives 10.","items[1] stores the address of b. Dereferencing it gives 20.","items[2] stores the address of c. Dereferencing it gives 30."][i];document.getElementById("pointerPrev").disabled=i===0;document.getElementById("pointerNext").disabled=i===2}document.getElementById("pointerPrev").onclick=()=>{if(i>0){i--;show()}};document.getElementById("pointerNext").onclick=()=>{if(i<2){i++;show()}};show();
+document.querySelectorAll(".quiz").forEach(q=>{let done=false;q.querySelectorAll(".quiz-option").forEach((b,n)=>b.onclick=()=>{if(done)return;done=true;let good=n===+q.dataset.answer;b.classList.add(good?"correct":"wrong");if(!good)q.querySelectorAll(".quiz-option")[+q.dataset.answer].classList.add("correct");q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation})});
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Pointer to Pointer | C Notes</title>
+<style>
+:root {
+    --bg:#080b12; --text:#e8eef7; --muted:#a1afc1;
+    --blue:#3998ff; --blue-light:#83bdff;
+    --border:rgba(145,174,211,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 15% 5%,rgba(57,152,255,.10),transparent 34%),radial-gradient(ellipse at 90% 45%,rgba(57,152,255,.055),transparent 35%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080b12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:rgba(255,255,255,.04);z-index:10}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff);box-shadow:0 0 12px rgba(57,152,255,.5)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}
+h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}
+strong{color:var(--text)}
+.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}
+.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:rgba(255,255,255,.025);color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}
+section{margin:42px 0;scroll-margin-top:25px}
+.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid rgba(57,152,255,.18);border-left:3px solid var(--blue);border-radius:9px;background:rgba(57,152,255,.055);color:var(--muted)}
+.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:rgba(4,8,15,.76)}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.025)}
+.code-head span{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+button{font:inherit}
+.copy-btn,.control-btn{border:1px solid rgba(57,152,255,.3);border-radius:7px;padding:6px 11px;background:rgba(57,152,255,.08);color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace;tab-size:4}
+.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile,.memory{padding:16px;border:1px solid var(--border);border-radius:11px;background:rgba(255,255,255,.025)}
+.tile b,.memory-title{display:block;color:var(--blue-light);margin-bottom:6px}
+.tile p{font-size:13px;margin:0}
+.memory{margin:20px 0}
+.memory-row{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.cell{min-width:90px;padding:12px 8px;border:1px solid rgba(57,152,255,.3);border-radius:8px;background:rgba(57,152,255,.07);text-align:center}
+.cell.active{background:rgba(57,152,255,.22);border-color:var(--blue-light);box-shadow:0 0 15px rgba(57,152,255,.15)}
+.cell small{display:block;color:var(--muted);font-size:10px}
+.cell b{font:14px Consolas,monospace;color:var(--text)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}
+details,.quiz{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:rgba(255,255,255,.025)}
+summary{cursor:pointer;color:#dceaff;font-weight:650}
+details p{font-size:13px}
+.quiz-question{font-weight:650;margin-bottom:12px}
+.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:rgba(255,255,255,.02);color:var(--muted);cursor:pointer;font-size:13px}
+.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:rgba(57,152,255,.12)}
+.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid rgba(57,152,255,.2);border-radius:12px;background:linear-gradient(120deg,rgba(57,152,255,.09),rgba(57,152,255,.015))}
+.closing h2{font-size:20px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Pointers</div>
+<h1>Pointer to Pointer</h1>
+<p class="intro">A pointer to pointer introduces another level of indirection. Instead of storing the address of an ordinary variable, it stores the address of another pointer variable.</p>
+<div class="meta"><span>Double pointers</span><span>Indirection</span><span>Memory relationships</span><span>Function arguments</span></div>
+<hr>
+
+<section>
+<span class="number">01 / FUNDAMENTALS</span>
+<h2>What Is a Pointer to Pointer?</h2>
+<p>A normal pointer stores the address of an object. A pointer to pointer stores the address of a pointer object.</p>
+<div class="code-card"><div class="code-head"><span>Basic declaration</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int value = 50;
+    int *ptr = &value;
+    int **pptr = &ptr;
+
+    printf("%d\n", value);
+    printf("%d\n", *ptr);
+    printf("%d\n", **pptr);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+50
+50
+50</div></div>
+<p>All three expressions access the same integer, but they follow different numbers of pointer levels.</p>
+<div class="grid">
+<div class="tile"><b><code>value</code></b><p>The original integer object.</p></div>
+<div class="tile"><b><code>ptr</code></b><p>Stores the address of value.</p></div>
+<div class="tile"><b><code>pptr</code></b><p>Stores the address of ptr.</p></div>
+<div class="tile"><b><code>**pptr</code></b><p>Follows two pointer levels to access value.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">02 / VISUAL MODEL</span>
+<h2>Understanding the Two Levels</h2>
+<p>Follow the chain from the double pointer to the original integer.</p>
+<div class="memory">
+<div class="memory-title">Pointer relationship explorer</div>
+<div class="memory-row" id="chain">
+<div class="cell active"><small>pptr</small><b>Address of ptr</b></div>
+<div class="cell"><small>ptr</small><b>Address of value</b></div>
+<div class="cell"><small>value</small><b>50</b></div>
+</div>
+<p class="feedback" id="chainInfo">pptr points to the pointer variable ptr.</p>
+<div class="controls">
+<button class="control-btn" id="chainBack">Previous</button>
+<button class="control-btn" id="chainNext">Follow pointer →</button>
+</div>
+</div>
+<p>The expression <code>*pptr</code> accesses the pointer variable <code>ptr</code>. The expression <code>**pptr</code> then dereferences that pointer to reach the integer.</p>
+</section>
+
+<section>
+<span class="number">03 / DECLARATIONS</span>
+<h2>How to Declare a Double Pointer</h2>
+<div class="code-card"><div class="code-head"><span>Declaration syntax</span><button class="copy-btn">Copy code</button></div>
+<pre><code>int **pptr;
+char **text;
+float **data;</code></pre></div>
+<p>The two asterisks indicate two pointer levels. The type at the beginning determines the type of object reached after both dereferences.</p>
+<div class="note"><strong>Important:</strong> <code>int **</code> is not interchangeable with <code>int *</code>. A pointer to pointer must point to an actual pointer object of a compatible type.</div>
+</section>
+
+<section>
+<span class="number">04 / MODIFYING THROUGH INDIRECTION</span>
+<h2>Changing a Value Using a Double Pointer</h2>
+<div class="code-card"><div class="code-head"><span>Double dereferencing</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number = 10;
+    int *p = &number;
+    int **pp = &p;
+
+    **pp = 90;
+
+    printf("%d\n", number);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+90</div></div>
+<p><code>**pp = 90</code> follows both pointer levels and writes into the original integer object.</p>
+<h3>Hardware connection</h3>
+<p>Conceptually, a processor first reads the pointer value stored in the double-pointer target, then uses that address to access the integer. A compiler may optimise or combine operations, so the exact instruction sequence is architecture-dependent.</p>
+</section>
+
+<section>
+<span class="number">05 / FUNCTIONS</span>
+<h2>Using Double Pointers in Functions</h2>
+<p>A function can receive the address of a pointer variable when it needs to change which object that pointer refers to.</p>
+<div class="code-card"><div class="code-head"><span>Changing a caller's pointer</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+void pointToSecond(int **p, int *second)
+{
+    *p = second;
+}
+
+int main(void)
+{
+    int first = 10;
+    int second = 20;
+
+    int *ptr = &first;
+
+    printf("%d\n", *ptr);
+
+    pointToSecond(&ptr, &second);
+
+    printf("%d\n", *ptr);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+10
+20</div></div>
+<p>The function receives the address of <code>ptr</code>. Assigning to <code>*p</code> changes the original pointer variable in <code>main</code>.</p>
+</section>
+
+<section>
+<span class="number">06 / STRING CONNECTION</span>
+<h2>Double Pointers and Strings</h2>
+<p>An array of string pointers can be accessed through a double pointer.</p>
+<div class="code-card"><div class="code-head"><span>Walking through string pointers</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    const char *words[] = {
+        "RAM", "ROM", "CACHE"
+    };
+
+    const char **p = words;
+
+    for (int i = 0; i &lt; 3; i++)
+    {
+        printf("%s\n", *p);
+        p++;
+    }
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+RAM
+ROM
+CACHE</div></div>
+<p>Here, <code>p</code> points to an element of the array of character pointers. Dereferencing it gives the pointer to the first character of a particular string.</p>
+</section>
+
+<section>
+<span class="number">07 / COMMON MISTAKES</span>
+<h2>Errors to Avoid</h2>
+<details><summary>Using an uninitialised double pointer</summary><p>A declaration such as <code>int **p;</code> does not automatically make it point to a valid pointer object. Initialise it before dereferencing.</p></details>
+<details><summary>Confusing *p and **p</summary><p><code>*p</code> follows one pointer level. <code>**p</code> follows two. The second operation requires the first result to be a valid pointer.</p></details>
+<details><summary>Assigning incompatible pointer types</summary><p>Pointer levels and pointed-to types matter. Do not treat <code>int **</code> as though it were an <code>int *</code>.</p></details>
+<details><summary>Returning an address of a local variable</summary><p>A local automatic object ceases to exist when its function returns. Returning its address and using it later creates an invalid pointer.</p></details>
+</section>
+
+<section>
+<span class="number">08 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="1" data-explanation="A double pointer stores the address of another pointer object.">
+<p class="quiz-question">What does an int ** variable represent?</p>
+<button class="quiz-option">A. A pointer to an integer</button>
+<button class="quiz-option">B. A pointer to an integer pointer</button>
+<button class="quiz-option">C. An integer array</button>
+<button class="quiz-option">D. A constant integer</button>
+<p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="2" data-explanation="Two dereferences follow both pointer levels and access the integer.">
+<p class="quiz-question">If pp points to p and p points to x, which expression accesses x?</p>
+<button class="quiz-option">A. pp</button>
+<button class="quiz-option">B. *pp</button>
+<button class="quiz-option">C. **pp</button>
+<button class="quiz-option">D. &pp</button>
+<p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing"><h2>What you should remember</h2><p>A pointer to pointer stores the address of another pointer. Each dereference follows one level. Double pointers are useful when a function must modify a caller's pointer or when working with arrays of pointers.</p></div>
+<div class="next-topic"><a href="pointers-and-strings.html" target="topicFrame">← Previous: Pointers and Strings</a><a href="array-of-pointers.html" target="topicFrame">Next: Array of Pointers →</a></div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");
+function update(){let max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"}
+addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}catch{b.textContent="Unavailable"}}));
+let step=0;const cells=[...document.querySelectorAll("#chain .cell")],info=document.getElementById("chainInfo");
+function chain(){cells.forEach((c,i)=>c.classList.toggle("active",i===step));info.textContent=["pptr points to the pointer variable ptr.","*pptr accesses ptr, which points to value.","**pptr dereferences ptr and reaches the integer value 50."][step];document.getElementById("chainBack").disabled=step===0;document.getElementById("chainNext").disabled=step===2}
+document.getElementById("chainNext").onclick=()=>{if(step<2){step++;chain()}};
+document.getElementById("chainBack").onclick=()=>{if(step>0){step--;chain()}};chain();
+document.querySelectorAll(".quiz").forEach(q=>{let done=false;q.querySelectorAll(".quiz-option").forEach((b,i)=>b.onclick=()=>{if(done)return;done=true;let good=i===+q.dataset.answer;b.classList.add(good?"correct":"wrong");if(!good)q.querySelectorAll(".quiz-option")[+q.dataset.answer].classList.add("correct");q.querySelector(".feedback").textContent=(good?"Correct! ":"Try again. ")+q.dataset.explanation})});
+</script>
+</body>
+</html>

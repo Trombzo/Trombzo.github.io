@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unions | Trombzo C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--light:#83bdff;--border:rgba(145,174,211,.14);--panel:rgba(255,255,255,.025);--code:#080e19;--green:#72d6a0}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#285b91 #080b12}
+html{background:var(--bg);scroll-behavior:smooth}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{background:radial-gradient(ellipse at 50% 35%,rgba(57,152,255,.14),transparent 60%),repeating-linear-gradient(0deg,rgba(57,152,255,.025) 0 1px,transparent 1px 9px),linear-gradient(180deg,#080b12,#0a101c,#080b12);border-left:1px solid var(--border)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#83bdff,#245b96);border:3px solid #080b12;border-radius:20px}
+body{margin:0;color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 10% 45%,rgba(57,152,255,.09),transparent 34%),radial-gradient(ellipse at 90% 8%,rgba(57,152,255,.075),transparent 32%),repeating-linear-gradient(135deg,rgba(57,152,255,.016) 0 1px,transparent 1px 28px),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12)}
+.page{width:min(790px,calc(100% - 36px));margin:auto;padding:65px 0 85px}
+.eyebrow{color:var(--light);font-size:11px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.15;letter-spacing:-1.5px;background:linear-gradient(100deg,#fff,#83bdff);background-clip:text;color:transparent;margin:12px 0}
+.subtitle{color:var(--muted)}
+h2{font-size:25px;margin:46px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+h3{color:var(--light);font-size:18px}
+p,li{color:#c3cedd}strong{color:white}
+.panel,.callout,.interactive{padding:21px;margin:20px 0;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.callout{background:rgba(57,152,255,.065);border-color:rgba(57,152,255,.2)}
+.note{border-left:3px solid var(--blue);padding:14px 17px;background:rgba(57,152,255,.07);border-radius:0 9px 9px 0}
+code{color:#91c8ff;font-family:Consolas,monospace}
+pre{overflow-x:auto;padding:18px;background:var(--code);border:1px solid var(--border);border-radius:10px;color:#dceaff;font:13px/1.75 Consolas,monospace}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
+th{color:var(--light);background:rgba(57,152,255,.07)}td{color:#c3cedd}
+input,select{width:100%;padding:11px;background:#080e19;color:var(--text);border:1px solid var(--border);border-radius:8px;margin:8px 0 14px;font:inherit}
+button{background:linear-gradient(120deg,#287ac7,#3998ff);border:0;border-radius:8px;padding:10px 16px;color:white;font-weight:700;cursor:pointer}
+.result{padding:13px;margin-top:12px;border-radius:8px;background:#080e19;border:1px solid var(--border);color:var(--green);overflow-wrap:anywhere}
+.quiz{padding:17px;margin:17px 0;border:1px solid var(--border);border-radius:11px;background:var(--panel)}
+.quiz button{margin:5px}.feedback{margin-top:10px;color:var(--light)}
+.nav{display:flex;justify-content:space-between;gap:15px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+a{color:var(--light);text-decoration:none}a:hover{color:white}
+footer{text-align:center;color:#718198;font-size:12px;margin-top:40px}
+@media(max-width:600px){.page{padding-top:40px}.panel,.callout,.interactive{padding:15px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="page">
+<div class="eyebrow">C Programming · Data Representation · 09</div>
+<h1>Unions</h1>
+<p class="subtitle">Understand shared memory in C, how union members overlap, and when a union is useful for representing one of several possible data forms.</p>
+
+<div class="callout">
+<strong>Core concept</strong>
+<p>A union is a user-defined type in C in which its members share the same storage area. A union can hold a value for one member at a time, and its size is large enough to accommodate its largest member, including any required padding.</p>
+</div>
+
+<h2>01 · What Is a Union?</h2>
+<p>A structure gives each member its own storage. A union lets all its members share the same memory region.</p>
+<p>This is useful when a variable needs to represent different kinds of data at different times, rather than storing all those values simultaneously.</p>
+
+<h2>02 · Union Syntax</h2>
+<pre><code>union Data
+{
+    int number;
+    float decimal;
+    char letter;
+};</code></pre>
+<p>This union has three possible members. The members overlap in storage. The union's size is sufficient for its largest member and may include padding.</p>
+
+<h2>03 · Structure Versus Union</h2>
+<table>
+<tr><th>Structure</th><th>Union</th></tr>
+<tr><td>Each member has separate storage.</td><td>Members share storage.</td></tr>
+<tr><td>Members can hold values simultaneously.</td><td>Only one member's value is intended to be active at a time.</td></tr>
+<tr><td>Size includes space for all members and padding.</td><td>Size accommodates the largest member and alignment.</td></tr>
+<tr><td>Changing one member does not normally overwrite another.</td><td>Writing one member changes the shared storage.</td></tr>
+</table>
+
+<h2>04 · A Simple Union Program</h2>
+<pre><code>#include &lt;stdio.h&gt;
+
+union Data
+{
+    int number;
+    float decimal;
+    char letter;
+};
+
+int main(void)
+{
+    union Data item;
+
+    item.number = 100;
+    printf("Integer: %d\n", item.number);
+
+    item.decimal = 12.5f;
+    printf("Float: %.2f\n", item.decimal);
+
+    item.letter = 'A';
+    printf("Character: %c\n", item.letter);
+
+    return 0;
+}</code></pre>
+<p>Each assignment writes to the same union storage. The program reads the member that it most recently assigned.</p>
+
+<h2>05 · Understanding Shared Memory</h2>
+<pre><code>union Data
+{
+    int number;
+    float decimal;
+    char letter;
+};
+
+union Data item;</code></pre>
+<div class="panel">
+<h3>Conceptual memory layout</h3>
+<pre><code>+----------------------------+
+|                            |
+|       Shared storage       |
+|                            |
++----------------------------+
+      |       |       |
+      int    float   char</code></pre>
+<p>The drawing is conceptual. Actual member sizes, alignment, and representation depend on the implementation.</p>
+</div>
+
+<h2>06 · Finding the Size of a Union</h2>
+<p>The <code>sizeof</code> operator reports the size of a union object.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+union Example
+{
+    char small;
+    int whole;
+    double precise;
+};
+
+int main(void)
+{
+    printf("char: %zu\n", sizeof(char));
+    printf("int: %zu\n", sizeof(int));
+    printf("double: %zu\n", sizeof(double));
+    printf("union: %zu\n", sizeof(union Example));
+
+    return 0;
+}</code></pre>
+<p>The union must be large enough for its largest member and suitably aligned. Its size is not necessarily exactly the size of that member because padding may be present.</p>
+
+<h2>07 · Union Inside a Structure</h2>
+<p>A structure can contain a union. This is a common way to represent a record that has a common header and one of several alternative payloads.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+struct Message
+{
+    int type;
+
+    union
+    {
+        int integer_value;
+        float decimal_value;
+        char character_value;
+    } data;
+};
+
+int main(void)
+{
+    struct Message msg;
+
+    msg.type = 1;
+    msg.data.integer_value = 250;
+
+    if (msg.type == 1)
+        printf("Integer: %d\n",
+               msg.data.integer_value);
+
+    return 0;
+}</code></pre>
+<p>The <code>type</code> member acts as a tag. The program uses it to remember which union member is currently meaningful.</p>
+
+<h2>08 · Tagged Unions</h2>
+<p>A tagged union combines a union with a separate field identifying the active member. This pattern is also called a discriminated union in other programming languages.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+enum ValueType
+{
+    VALUE_INT,
+    VALUE_FLOAT,
+    VALUE_CHAR
+};
+
+struct Value
+{
+    enum ValueType type;
+
+    union
+    {
+        int i;
+        float f;
+        char c;
+    } data;
+};
+
+void print_value(struct Value v)
+{
+    switch (v.type)
+    {
+        case VALUE_INT:
+            printf("%d\n", v.data.i);
+            break;
+
+        case VALUE_FLOAT:
+            printf("%.2f\n", v.data.f);
+            break;
+
+        case VALUE_CHAR:
+            printf("%c\n", v.data.c);
+            break;
+    }
+}
+
+int main(void)
+{
+    struct Value v;
+
+    v.type = VALUE_FLOAT;
+    v.data.f = 9.75f;
+
+    print_value(v);
+    return 0;
+}</code></pre>
+<p>The tag is important because it tells the program which member should be read. The program must keep the tag and active member consistent.</p>
+
+<h2>09 · Union and Type Representation</h2>
+<p>Unions can be used to inspect or manipulate object representations, but reading a different member from the one most recently written has special rules and may be implementation-dependent.</p>
+<p>For portable code, use character pointers to inspect an object's bytes. Do not assume that interpreting the same bytes as an unrelated type will produce a universally meaningful value.</p>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    float value = 3.5f;
+    unsigned char *bytes =
+        (unsigned char *)&amp;value;
+
+    for (size_t i = 0; i &lt; sizeof value; i++)
+        printf("%02X ", bytes[i]);
+
+    putchar('\n');
+    return 0;
+}</code></pre>
+<p>This example examines the object's byte representation without trying to interpret it through an unrelated union member.</p>
+
+<h2>10 · Practical Applications</h2>
+<ul>
+<li><strong>Embedded programming:</strong> Representing one of several alternative data values.</li>
+<li><strong>Compilers:</strong> Internal data structures that store different kinds of syntax or values.</li>
+<li><strong>Protocol handling:</strong> Tagged messages with alternative payload types.</li>
+<li><strong>Memory-conscious programs:</strong> Reusing storage when only one alternative is needed at a time.</li>
+<li><strong>Interpreters:</strong> A value may hold an integer, floating-point value, or another supported kind.</li>
+</ul>
+
+<h2>11 · Interactive Union Memory Estimator</h2>
+<p>Choose member sizes to estimate the minimum storage needed for a union. This simplified calculator does not model implementation-specific alignment or padding.</p>
+<div class="interactive">
+<label for="sizes">Member sizes in bytes, separated by commas</label>
+<input id="sizes" value="1,4,8">
+<button onclick="estimate()">Estimate union storage</button>
+<div class="result" id="estimateResult">Largest member: 8 bytes (before possible padding)</div>
+</div>
+
+<h2>12 · Common Mistakes</h2>
+<ul>
+<li>Assuming all union members have independent storage.</li>
+<li>Reading a member that is not currently active without understanding the language rules.</li>
+<li>Forgetting to track the active member in a tagged union.</li>
+<li>Assuming a union's size is always exactly its largest member's size.</li>
+<li>Using unions to reinterpret arbitrary values without considering representation and portability.</li>
+</ul>
+
+<h2>13 · Knowledge Check</h2>
+<div class="quiz"><p><strong>1. Where are union members stored?</strong></p><button onclick="q(this,true)">In overlapping shared storage</button><button onclick="q(this,false)">In completely separate storage</button><div class="feedback"></div></div>
+<div class="quiz"><p><strong>2. What does a tag in a tagged union identify?</strong></p><button onclick="q(this,false)">The computer's processor model</button><button onclick="q(this,true)">Which union member is intended to be active</button><div class="feedback"></div></div>
+<div class="quiz"><p><strong>3. Can a union contain a structure?</strong></p><button onclick="q(this,true)">Yes</button><button onclick="q(this,false)">No</button><div class="feedback"></div></div>
+
+<h2>14 · Summary</h2>
+<div class="callout"><ul><li>Union members share storage.</li><li>The union can represent different alternatives at different times.</li><li>The union size accommodates its largest member and alignment.</li><li>Tagged unions help track which member is active.</li><li>Use care when examining alternate object representations.</li></ul></div>
+
+<div class="nav"><a href="bit-fields.html" target="topicFrame">← Previous: Bit Fields</a><a href="structures.html" target="topicFrame">Next: Structures →</a></div>
+<footer>Trombzo C Notes · Data Representation</footer>
+</main>
+<script>
+function estimate(){
+ const raw=document.getElementById("sizes").value;
+ const out=document.getElementById("estimateResult");
+ const values=raw.split(",").map(x=>Number(x.trim()));
+ if(!values.length||values.some(x=>!Number.isInteger(x)||x<1)){out.textContent="Enter positive whole-number sizes separated by commas.";return}
+ const largest=Math.max(...values);
+ out.textContent="Largest member: "+largest+" bytes (before possible padding). Actual union size may be larger due to alignment.";
+}
+function q(b,ok){const f=b.parentElement.querySelector(".feedback");f.textContent=ok?"Correct!":"Review the explanation and try again.";f.style.color=ok?"#72d6a0":"#ff8585"}
+</script>
+</body>
+</html>

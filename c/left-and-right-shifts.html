@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Left and Right Shifts | C Notes</title>
+<style>
+:root{--bg:#080b12;--panel:#101a2b;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--cyan:#55e0dc;--border:rgba(145,174,211,.16)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.75;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3998ff #0b1423}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1423}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#55e0dc);border:2px solid #0b1423;border-radius:20px}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));z-index:10}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 15% 15%,#174b7a44,transparent 42%),radial-gradient(ellipse at 90% 70%,#087d8340,transparent 40%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#7abfff08 1px,transparent 1px),linear-gradient(90deg,#7abfff08 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+main{position:relative;z-index:1;max-width:790px;margin:auto;padding:68px 25px 90px}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.12;margin:12px 0 18px;letter-spacing:-1.5px}
+h1 span{color:var(--blue)}
+.lead{font-size:1.08rem;color:var(--muted);max-width:690px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 34px}
+.meta span{font-size:.78rem;color:#a9cfff;background:#12243a;border:1px solid var(--border);padding:5px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:34px 0}
+h2{font-size:1.45rem;margin-bottom:12px}
+h3{font-size:1.08rem;margin:20px 0 8px;color:#9dcaff}
+p{margin:10px 0;color:#c2ccda}
+strong{color:#fff}
+ul,ol{padding-left:24px;color:#c2ccda;margin:12px 0}
+li{margin:7px 0}
+.code{background:#080f1b;border:1px solid #24415f;border-radius:13px;padding:18px;margin:16px 0;overflow-x:auto;white-space:pre;font: .9rem/1.7 "Cascadia Code",Consolas,monospace;color:#b9dcff}
+.note{background:#10243a;border-left:3px solid var(--blue);padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#d4e5f8}
+.warning{background:#2b2115;border-left:3px solid #ffbd59;padding:14px 17px;border-radius:0 10px 10px 0;margin:18px 0;color:#f4dfbd}
+.panel{background:linear-gradient(145deg,#111f32,#0c1421);border:1px solid var(--border);padding:20px;border-radius:16px;margin:18px 0}
+button{background:linear-gradient(110deg,#247ee0,#19aeb5);border:0;color:white;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin:6px 5px 6px 0}
+.output{background:#070d16;border:1px solid var(--border);border-radius:9px;padding:12px;color:#8ce9d5;font-family:monospace;min-height:42px;margin-top:12px}
+.memory{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.cell{flex:1;min-width:90px;background:#132b43;border:1px solid #37658e;border-radius:9px;text-align:center;padding:12px 5px}
+.cell b{display:block;color:#70c4ff;font-size:.78rem}
+.cell strong{font:1.2rem monospace}
+.next{display:flex;justify-content:space-between;gap:12px;margin-top:55px;padding-top:20px;border-top:1px solid var(--border)}
+.next a{color:#8fc8ff;text-decoration:none}
+input{background:#080f1b;color:#e8eef7;border:1px solid #37658e;border-radius:8px;padding:10px;width:100%;margin:6px 0 12px;font:inherit}
+label{display:block;color:#9dcaff;font-weight:700}
+@media(max-width:600px){main{padding:45px 17px 65px}.code{font-size:.8rem}.next{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<main>
+<div class="eyebrow">Bitwise Programming · Binary movement</div>
+<h1>Left and Right <span>Shifts.</span></h1>
+<p class="lead">Shift operators move the bit positions of an integer to the left or right. They are used in binary arithmetic, masks, packed data, device registers and efficient low-level algorithms.</p>
+<div class="meta"><span>Intermediate concept</span><span>Binary movement</span><span>C11 / C17</span></div>
+
+<section>
+<h2>1. What are shift operators?</h2>
+<p>C provides two shift operators: left shift <code>&lt;&lt;</code> and right shift <code>&gt;&gt;</code>. Both take an integer value and a shift count.</p>
+<div class="code">unsigned int value = 12u;
+
+unsigned int left = value &lt;&lt; 1;
+unsigned int right = value &gt;&gt; 1;</div>
+<p>The shift count specifies how many bit positions the value is moved. A shift count of one moves every bit by one position.</p>
+<div class="note"><strong>Important:</strong> A shift moves bits inside an integer expression. It does not move a value through an array or memory address.</div>
+</section>
+
+<section>
+<h2>2. Left shift operation</h2>
+<p>The left shift operator moves bits toward higher-order positions. Vacated lower-order positions are filled with zeros.</p>
+<div class="code">Value:       00001100
+Shift left:  00011000</div>
+<p>In this 8-bit illustration, decimal 12 becomes decimal 24 after shifting left by one position.</p>
+<h3>Example in C</h3>
+<div class="code">unsigned int number = 12u;
+unsigned int result = number &lt;&lt; 1;
+
+printf("%u\n", result); // 24</div>
+<p>For unsigned values, left shift has a useful mathematical interpretation when the result is representable: shifting left by one multiplies the value by two.</p>
+<div class="warning"><strong>Careful:</strong> In C, left-shifting an unsigned value is defined modulo one more than the maximum representable value. Do not assume a shift is ordinary multiplication when the result can exceed the type's range.</div>
+</section>
+
+<section>
+<h2>3. Right shift operation</h2>
+<p>The right shift operator moves bits toward lower-order positions. For an unsigned operand, the vacated higher-order positions are filled with zeros.</p>
+<div class="code">Value:        00001100
+Shift right:  00000110</div>
+<p>In this example, decimal 12 becomes decimal 6 after shifting right by one.</p>
+<div class="code">unsigned int number = 12u;
+unsigned int result = number &gt;&gt; 1;
+
+printf("%u\n", result); // 6</div>
+<p>For unsigned integers, right shifting by one is equivalent to integer division by two, discarding any remainder.</p>
+</section>
+
+<section>
+<h2>4. Comparing left and right shifts</h2>
+<div class="panel">
+<div class="memory">
+<div class="cell"><b>Original</b><strong>00001100</strong></div>
+<div class="cell"><b>Left 1</b><strong>00011000</strong></div>
+</div>
+<div class="memory">
+<div class="cell"><b>Original</b><strong>00001100</strong></div>
+<div class="cell"><b>Right 1</b><strong>00000110</strong></div>
+</div>
+</div>
+<p>Left shift moves bits toward the most significant side. Right shift moves them toward the least significant side.</p>
+<p>Bits that move beyond the displayed width are not retained in that fixed-width illustration.</p>
+</section>
+
+<section>
+<h2>5. Interactive shift simulator</h2>
+<p>Choose a value and shift count to observe how an 8-bit unsigned value changes.</p>
+<div class="panel">
+<label for="shiftValue">Value (0–255)</label>
+<input id="shiftValue" type="number" min="0" max="255" value="12">
+<label for="shiftCount">Shift count (0–7)</label>
+<input id="shiftCount" type="number" min="0" max="7" value="1">
+<button onclick="runShift('left')">Shift left</button>
+<button onclick="runShift('right')">Shift right</button>
+<button onclick="resetShift()">Reset</button>
+<div class="code" id="shiftCalculation">Original:    00001100
+Left shift:  00011000</div>
+<div class="output" id="shiftResult">Result: 24</div>
+<div class="memory" id="shiftCells"></div>
+</div>
+</section>
+
+<section>
+<h2>6. Shift operators and multiplication</h2>
+<p>For unsigned values, left shifting by one position multiplies by two when the mathematical result remains representable in the type.</p>
+<div class="code">unsigned int value = 7u;
+
+unsigned int result = value &lt;&lt; 1;
+// result is 14</div>
+<p>Shifting by two positions multiplies by four under the same representability condition.</p>
+<div class="code">7 &lt;&lt; 0 = 7
+7 &lt;&lt; 1 = 14
+7 &lt;&lt; 2 = 28
+7 &lt;&lt; 3 = 56</div>
+<p>Although this relationship is useful, ordinary multiplication may be clearer when the purpose is arithmetic rather than bit manipulation.</p>
+</section>
+
+<section>
+<h2>7. Shift operators and division</h2>
+<p>For unsigned integers, right shift by one produces the value divided by two with the fractional part discarded.</p>
+<div class="code">unsigned int value = 19u;
+
+printf("%u\n", value &gt;&gt; 1); // 9</div>
+<p>19 divided by 2 is 9.5. Integer arithmetic discards the fractional part, leaving 9.</p>
+<div class="warning"><strong>Signed values:</strong> Right-shifting a negative signed integer has implementation-defined behavior in C11 and C17. Use unsigned operands when you need predictable logical right shifts.</div>
+</section>
+
+<section>
+<h2>8. Building masks with shifts</h2>
+<p>Shift expressions are commonly used to create masks for specific bit positions.</p>
+<div class="code">unsigned int bit0 = 1u &lt;&lt; 0;
+unsigned int bit1 = 1u &lt;&lt; 1;
+unsigned int bit2 = 1u &lt;&lt; 2;
+unsigned int bit3 = 1u &lt;&lt; 3;</div>
+<p>The value 1 begins with only its lowest bit set. Moving it left by a selected count places that one at the desired position.</p>
+<div class="code">1u &lt;&lt; 0 = 00000001
+1u &lt;&lt; 1 = 00000010
+1u &lt;&lt; 2 = 00000100
+1u &lt;&lt; 3 = 00001000</div>
+</section>
+
+<section>
+<h2>9. Combining shifts with other operators</h2>
+<p>Shift operators are often combined with AND, OR and NOT to manipulate individual fields.</p>
+<div class="code">unsigned int value = 0xAB;
+
+unsigned int upper = (value &gt;&gt; 4) &amp; 0x0F;
+unsigned int lower = value &amp; 0x0F;</div>
+<p>The right shift moves the upper nibble into the lowest four positions. AND then removes every bit outside the desired four-bit field.</p>
+<div class="note"><strong>Pattern:</strong> Shift to move a field into position, then use a mask to isolate it.</div>
+</section>
+
+<section>
+<h2>10. Hardware perspective</h2>
+<p>Processors can perform shifts using dedicated integer instructions or equivalent instruction sequences. Shifts are useful in systems where binary fields must be moved into position before testing or combining them.</p>
+<ul>
+<li>Communication protocols may pack multiple fields into bytes.</li>
+<li>Embedded systems may use shifts to create register masks.</li>
+<li>Graphics and image code may shift colour channels into their positions.</li>
+<li>Low-level algorithms may use shifts to inspect or transform binary data.</li>
+</ul>
+<p>The compiler selects the machine instructions appropriate for the target processor.</p>
+</section>
+
+<section>
+<h2>11. Shift safety rules</h2>
+<ul>
+<li>The shift count must not be negative.</li>
+<li>The shift count must be less than the width of the promoted left operand.</li>
+<li>Use unsigned operands for predictable bit movement.</li>
+<li>Do not assume that left shift can always be used as multiplication.</li>
+<li>Do not assume that right shift of a negative signed value behaves the same on every implementation.</li>
+</ul>
+<div class="warning"><strong>Example of an invalid shift:</strong> Shifting a 32-bit unsigned value by 32 positions is not valid. The count must be smaller than the operand width.</div>
+</section>
+
+<section>
+<h2>12. Practice questions</h2>
+<div class="panel">
+<p>What is <code>8u &lt;&lt; 2</code>?</p>
+<button onclick="shiftQuiz(1)">16</button>
+<button onclick="shiftQuiz(2)">32</button>
+<button onclick="shiftQuiz(3)">4</button>
+<div class="output" id="shiftQuiz1">Choose an answer.</div>
+<p>What is <code>20u &gt;&gt; 2</code>?</p>
+<button onclick="shiftQuiz2(1)">5</button>
+<button onclick="shiftQuiz2(2)">10</button>
+<button onclick="shiftQuiz2(3)">40</button>
+<div class="output" id="shiftQuiz2">Choose an answer.</div>
+</div>
+</section>
+
+<section>
+<h2>13. Key takeaways</h2>
+<ul>
+<li><code>&lt;&lt;</code> moves bits left.</li>
+<li><code>&gt;&gt;</code> moves bits right.</li>
+<li>Unsigned right shifts fill new positions with zeros.</li>
+<li>Shifts can help construct masks and extract fields.</li>
+<li>Shift counts must remain within the permitted range.</li>
+<li>Signed right shifts need special care.</li>
+</ul>
+<div class="note"><strong>Core idea:</strong> Shift operators reposition bits. Their behavior depends on the operand type and the shift count.</div>
+</section>
+
+<div class="next"><a href="bitwise-not.html" target="topicFrame">← Previous: Bitwise NOT</a><a href="bit-masking.html" target="topicFrame">Next: Bit Masking →</a></div>
+</main>
+<script>
+const progress=document.getElementById("progress");
+addEventListener("scroll",()=>{
+const max=document.documentElement.scrollHeight-innerHeight;
+progress.style.width=(max>0?scrollY/max*100:0)+"%";
+});
+function bits(n){return (n&255).toString(2).padStart(8,"0")}
+function runShift(direction){
+const raw=document.getElementById("shiftValue").value;
+const count=Number(document.getElementById("shiftCount").value);
+const value=Number(raw);
+if(raw.trim()===""||!Number.isInteger(value)||value<0||value>255||!Number.isInteger(count)||count<0||count>7){
+document.getElementById("shiftResult").textContent="Enter a value from 0–255 and a shift count from 0–7.";
+return;
+}
+const result=direction==="left"?(value<<count)&255:value>>>count;
+document.getElementById("shiftCalculation").textContent=
+"Original:    "+bits(value)+"\n"+
+(direction==="left"?"Left shift:  ":"Right shift: ")+bits(result);
+document.getElementById("shiftResult").textContent="Result: "+result+" | Operation: "+direction+" by "+count;
+const cells=document.getElementById("shiftCells");
+cells.innerHTML="";
+for(let i=7;i>=0;i--){
+const cell=document.createElement("div");
+cell.className="cell";
+const b=document.createElement("b");
+b.textContent="Bit "+i;
+const s=document.createElement("strong");
+s.textContent=(result>>i)&1;
+cell.appendChild(b);cell.appendChild(s);
+if((result&(1<<i))!==0)cell.style.borderColor="#55e0dc";
+cells.appendChild(cell);
+}
+}
+function resetShift(){
+document.getElementById("shiftValue").value=12;
+document.getElementById("shiftCount").value=1;
+runShift("left");
+}
+function shiftQuiz(n){
+document.getElementById("shiftQuiz1").textContent=n===2?"Correct! 8 shifted left twice is 32.":"Try again. Each left shift doubles this unsigned value.";
+}
+function shiftQuiz2(n){
+document.getElementById("shiftQuiz2").textContent=n===1?"Correct! 20 shifted right twice is 5.":"Try again. Each right shift divides an unsigned value by two, discarding the remainder.";
+}
+runShift("left");
+</script>
+</body>
+</html>

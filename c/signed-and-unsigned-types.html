@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Signed and Unsigned Types | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 50% 5%,rgba(57,152,255,.10),transparent 34%),radial-gradient(ellipse at 8% 88%,rgba(57,152,255,.06),transparent 32%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(150deg,transparent 0 38px,rgba(57,152,255,.02) 39px 40px,transparent 41px 78px)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080b12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff);box-shadow:0 0 12px rgba(57,152,255,.5)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}
+h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}
+strong{color:var(--text)}
+.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}
+.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}
+section{margin:42px 0;scroll-margin-top:25px}
+.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}
+.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}
+.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}
+.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}
+.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}
+.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}
+.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.cell{flex:1;min-width:90px;padding:12px 7px;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c;text-align:center}
+.cell.active{background:#3998ff30;border-color:var(--blue-light)}
+.cell b{display:block;color:var(--text);font:14px Consolas}
+.cell small{color:var(--muted);font-size:10px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}
+summary{cursor:pointer;color:#dceaff;font-weight:650}
+details p{font-size:13px}
+.quiz-question{font-weight:650;margin-bottom:12px}
+.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}
+.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}
+.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}
+.closing h2{font-size:20px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Data Representation</div>
+<h1>Signed and Unsigned Types</h1>
+<p class="intro">C integer types can represent signed or unsigned values. Signed types support negative and positive values, while unsigned types represent nonnegative values. Choosing the correct type affects ranges, conversions, comparisons, and arithmetic behaviour.</p>
+<div class="meta"><span>Signed integers</span><span>Unsigned integers</span><span>Value ranges</span><span>Integer conversions</span></div>
+<hr>
+
+<section>
+<span class="number">01 / FUNDAMENTALS</span>
+<h2>What Is the Difference?</h2>
+<p>A signed integer type can represent negative values, zero, and positive values. An unsigned integer type represents zero and positive values only.</p>
+<p>The <code>signed</code> and <code>unsigned</code> keywords can be used with integer types. For example, <code>unsigned int</code> represents a nonnegative integer, while <code>int</code> is a signed integer type.</p>
+<div class="grid">
+<div class="tile"><b>Signed integer</b><p>Represents negative, zero, and positive values.</p></div>
+<div class="tile"><b>Unsigned integer</b><p>Represents nonnegative values only.</p></div>
+<div class="tile"><b>Signed range</b><p>Includes negative values, so its positive maximum is smaller for a comparable bit width.</p></div>
+<div class="tile"><b>Unsigned range</b><p>Uses its value bits for nonnegative values and follows modulo arithmetic.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">02 / DECLARATIONS</span>
+<h2>Declaring Signed and Unsigned Variables</h2>
+<p>C provides signed and unsigned forms of the standard integer types. The <code>signed</code> keyword is optional for ordinary <code>int</code> declarations because <code>int</code> is signed by default.</p>
+<div class="code-card">
+<div class="code-head"><span>signed_unsigned.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int temperature = -5;
+    signed int balance = -100;
+    unsigned int quantity = 250;
+
+    printf("Temperature: %d\n", temperature);
+    printf("Balance: %d\n", balance);
+    printf("Quantity: %u\n", quantity);
+
+    return 0;
+}</code></pre>
+<div class="output">Output:
+Temperature: -5
+Balance: -100
+Quantity: 250</div>
+</div>
+<p>The format specifier <code>%d</code> is used for an <code>int</code>, while <code>%u</code> is used for an <code>unsigned int</code>. Always match the format specifier to the argument type.</p>
+</section>
+
+<section>
+<span class="number">03 / VALUE RANGES</span>
+<h2>Comparing Value Ranges</h2>
+<p>For a common eight-bit example, an unsigned value can range from 0 to 255. A signed two's-complement value can range from -128 to 127.</p>
+<div class="visual">
+<div class="visual-title">Illustrative eight-bit ranges</div>
+<div class="visual-row">
+<div class="cell"><small>Signed minimum</small><b>-128</b></div>
+<div class="cell active"><small>Signed maximum</small><b>127</b></div>
+</div>
+<div class="visual-row">
+<div class="cell"><small>Unsigned minimum</small><b>0</b></div>
+<div class="cell active"><small>Unsigned maximum</small><b>255</b></div>
+</div>
+<p class="feedback">The unsigned range has no negative values, allowing a larger positive maximum for the same eight-bit width.</p>
+</div>
+<p>These ranges illustrate an eight-bit representation. The actual width and range of C integer types depend on the implementation.</p>
+</section>
+
+<section>
+<span class="number">04 / UNSIGNED ARITHMETIC</span>
+<h2>Unsigned Arithmetic Wraparound</h2>
+<p>Unsigned arithmetic is defined modulo one more than the maximum representable value. For an eight-bit unsigned example, the arithmetic wraps around modulo 256.</p>
+<div class="code-card">
+<div class="code-head"><span>unsigned_wrap.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    unsigned int value = 0;
+
+    value = value - 1u;
+
+    printf("%u\n", value);
+
+    return 0;
+}</code></pre>
+<div class="output">Output on an implementation
+where unsigned int has 32 value bits:
+4294967295</div>
+</div>
+<p>The result is the maximum value of the unsigned type because subtracting one from zero wraps according to unsigned modulo arithmetic.</p>
+<div class="note"><strong>Important:</strong> Unsigned wraparound is defined by C. Signed integer overflow is different and produces undefined behaviour.</div>
+</section>
+
+<section>
+<span class="number">05 / MIXED COMPARISONS</span>
+<h2>Mixing Signed and Unsigned Values</h2>
+<p>Mixing signed and unsigned operands can produce surprising results. The usual arithmetic conversions determine the common type used by many arithmetic and comparison operators.</p>
+<div class="code-card">
+<div class="code-head"><span>mixed_comparison.c</span><button class="copy-btn">Copy code</button></div>
+<pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int signed_value = -1;
+    unsigned int unsigned_value = 1;
+
+    if (signed_value &lt; unsigned_value) {
+        puts("Signed value is smaller.");
+    } else {
+        puts("Comparison result is false.");
+    }
+
+    return 0;
+}</code></pre>
+<div class="output">On a common implementation where
+unsigned int can represent all values of int:
+Comparison result is false.</div>
+</div>
+<p>In this common case, the negative signed value is converted to unsigned before comparison. Its converted value is very large, so the comparison is false.</p>
+<p>The exact conversion rules depend on the operand types and their ranks. Do not assume a mixed comparison always behaves like a mathematical comparison between negative and positive numbers.</p>
+</section>
+
+<section>
+<span class="number">06 / TYPE SELECTION</span>
+<h2>When Should You Use Each Type?</h2>
+<div class="grid">
+<div class="tile"><b>int</b><p>Suitable for ordinary integer calculations where negative values may be needed.</p></div>
+<div class="tile"><b>unsigned int</b><p>Useful when the domain is inherently nonnegative and modulo arithmetic is appropriate.</p></div>
+<div class="tile"><b>size_t</b><p>Used for object sizes and array counts returned by sizeof and related interfaces.</p></div>
+<div class="tile"><b>Fixed-width types</b><p>Types such as uint32_t are available when the implementation provides an exact-width type.</p></div>
+</div>
+<p>Do not choose unsigned merely because a value is never expected to be negative. Signed types often make ordinary arithmetic and comparisons easier to reason about. Use unsigned when its defined behaviour and range fit the actual problem.</p>
+</section>
+
+<section>
+<span class="number">07 / HARDWARE CONNECTION</span>
+<h2>How Signedness Affects Machine Operations</h2>
+<p>At the hardware level, a register contains bits. The interpretation of those bits depends on the operation and the type information used by the compiler.</p>
+<p>Processors often provide arithmetic instructions and condition flags that can support signed and unsigned comparisons. The compiler chooses the appropriate instructions based on the C types and required semantics.</p>
+<div class="grid">
+<div class="tile"><b>Bit patterns</b><p>Store the underlying values used by the processor.</p></div>
+<div class="tile"><b>Compiler</b><p>Uses signedness to select operations and conversions.</p></div>
+<div class="tile"><b>Comparison</b><p>Signed and unsigned comparisons can interpret the same bit patterns differently.</p></div>
+<div class="tile"><b>Arithmetic</b><p>Unsigned operations follow modulo rules; signed overflow is undefined.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">08 / COMMON MISTAKES</span>
+<h2>Errors to Avoid</h2>
+<details><summary>Assuming unsigned means larger storage</summary><p>Signed and unsigned forms of the same integer type have the same storage size and alignment requirements. Their ranges differ.</p></details>
+<details><summary>Using unsigned values for negative calculations</summary><p>Negative values converted to unsigned produce values according to the conversion rules. This may create unexpected results.</p></details>
+<details><summary>Mixing signed and unsigned values without checking conversions</summary><p>The usual arithmetic conversions can change how an expression is evaluated. Check operand types before comparing them.</p></details>
+<details><summary>Expecting signed overflow to wrap around</summary><p>Signed integer overflow is undefined behaviour. Use unsigned arithmetic when defined modulo behaviour is actually required.</p></details>
+</section>
+
+<section>
+<span class="number">09 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="1" data-explanation="Unsigned integer types represent zero and positive values, not negative values.">
+<p class="quiz-question">Which statement about unsigned integers is correct?</p>
+<button class="quiz-option">A. They can represent negative values.</button>
+<button class="quiz-option">B. They represent nonnegative values and use modulo arithmetic.</button>
+<button class="quiz-option">C. They always occupy twice as many bytes as signed types.</button>
+<button class="quiz-option">D. Their arithmetic always causes undefined behaviour.</button>
+<p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="2" data-explanation="Signed and unsigned conversions can change the result of a comparison.">
+<p class="quiz-question">Why can mixed signed and unsigned comparisons be surprising?</p>
+<button class="quiz-option">A. The CPU ignores all integer values.</button>
+<button class="quiz-option">B. C automatically converts every value to floating point.</button>
+<button class="quiz-option">C. The usual arithmetic conversions may convert a negative signed value to unsigned.</button>
+<button class="quiz-option">D. Unsigned variables cannot be compared.</button>
+<p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing">
+<h2>What You Should Remember</h2>
+<p>Signed integer types represent negative and positive values. Unsigned types represent nonnegative values and follow modulo arithmetic. Be careful when mixing signed and unsigned operands because implicit conversions can change comparisons and calculations.</p>
+</div>
+
+<div class="next-topic">
+<a href="integer-representation.html" target="topicFrame">← Previous: Integer Representation</a>
+<a href="twos-complement.html" target="topicFrame">Next: Two's Complement →</a>
+</div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");
+function update(){let max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"}
+addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+
+document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}
+catch{b.textContent="Unavailable";setTimeout(()=>b.textContent="Copy code",1300)}
+}));
+
+document.querySelectorAll(".quiz").forEach(q=>{
+let done=false;
+q.querySelectorAll(".quiz-option").forEach((b,i)=>b.onclick=()=>{
+if(done)return;
+done=true;
+const good=i===Number(q.dataset.answer);
+b.classList.add(good?"correct":"wrong");
+if(!good)q.querySelectorAll(".quiz-option")[Number(q.dataset.answer)].classList.add("correct");
+q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation;
+});
+});
+</script>
+</body>
+</html>

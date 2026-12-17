@@ -1,0 +1,678 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Learn the important C programming language standards, including K&R C, C89, C90, C99, C11, C17, and C23.">
+<title>C Standards | C Notes</title>
+
+<style>
+:root {
+    --bg: #080b12;
+    --text: #e8eef7;
+    --muted: #a1afc1;
+    --blue: #3998ff;
+    --blue-light: #83bdff;
+    --border: rgba(145,174,211,.14);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1423;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #3998ff, #244b78);
+    border-radius: 20px;
+}
+
+/* Minimal layered background */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 15% 8%, rgba(57,152,255,.15), transparent 35%),
+        radial-gradient(ellipse at 90% 70%, rgba(37,104,190,.09), transparent 35%);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .3;
+    background-image: radial-gradient(rgba(131,189,255,.22) .7px, transparent .7px);
+    background-size: 25px 25px;
+    mask-image: linear-gradient(to bottom, black, transparent 80%);
+}
+
+.progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 100;
+}
+
+.progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light));
+    box-shadow: 0 0 12px rgba(57,152,255,.5);
+}
+
+main {
+    width: 100%;
+    padding: 1px 24px;
+}
+
+article {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 75px 0 80px;
+}
+
+.chapter-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+}
+
+.chapter-label::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--blue);
+}
+
+h1 {
+    font-size: clamp(38px, 7vw, 62px);
+    line-height: 1.08;
+    letter-spacing: -2.5px;
+    font-weight: 780;
+    margin-bottom: 22px;
+    background: linear-gradient(110deg, #ffffff 15%, #a8cfff 65%, #4c9dff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.intro {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+.meta span {
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: #9fb2ca;
+    background: rgba(255,255,255,.025);
+    font-size: 11px;
+}
+
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(57,152,255,.5), var(--border), transparent);
+    margin: 35px 0;
+}
+
+section {
+    margin-bottom: 32px;
+}
+
+h2 {
+    font-size: 22px;
+    letter-spacing: -.4px;
+    margin-bottom: 13px;
+    color: #f0f5fc;
+}
+
+p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.85;
+    margin-bottom: 12px;
+}
+
+strong {
+    color: #e4efff;
+    font-weight: 650;
+}
+
+.highlight {
+    color: var(--blue-light);
+    font-weight: 650;
+}
+
+.note {
+    margin: 18px 0;
+    padding: 16px 18px;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 9px 9px 0;
+    background: linear-gradient(100deg, rgba(57,152,255,.09), rgba(57,152,255,.025));
+}
+
+.note p {
+    margin: 0;
+}
+
+.timeline {
+    position: relative;
+    margin: 22px 0;
+    padding-left: 24px;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 7px;
+    bottom: 10px;
+    width: 1px;
+    background: linear-gradient(var(--blue), rgba(57,152,255,.1));
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 19px;
+    padding: 15px 17px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255,255,255,.025);
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 20px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 10px rgba(57,152,255,.55);
+}
+
+.year {
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.timeline-item h3 {
+    font-size: 15px;
+    color: #e8f1ff;
+    margin-bottom: 5px;
+}
+
+.timeline-item p {
+    font-size: 13px;
+    margin: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+}
+
+th, td {
+    text-align: left;
+    padding: 11px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+th {
+    color: #dceaff;
+    background: rgba(57,152,255,.07);
+}
+
+td {
+    color: var(--muted);
+    line-height: 1.65;
+}
+
+code {
+    font-family: Consolas, monospace;
+    color: #a9d1ff;
+    background: rgba(57,152,255,.09);
+    border: 1px solid rgba(57,152,255,.13);
+    border-radius: 4px;
+    padding: 2px 5px;
+}
+
+ul {
+    padding-left: 21px;
+    margin: 10px 0;
+}
+
+li {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 6px;
+}
+
+li::marker {
+    color: var(--blue);
+}
+
+.closing {
+    margin-top: 40px;
+    padding: 22px;
+    border: 1px solid rgba(57,152,255,.2);
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgba(57,152,255,.1), rgba(255,255,255,.015));
+}
+
+.closing h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.closing p {
+    margin: 0;
+}
+
+.next-topic {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 35px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.next-topic a {
+    color: var(--blue-light);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.next-topic a:hover {
+    color: white;
+}
+
+.next-topic span {
+    display: block;
+    color: #71839a;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+@media(max-width:600px) {
+    main {
+        padding: 1px 19px;
+    }
+
+    article {
+        padding: 55px 0 65px;
+    }
+
+    h1 {
+        letter-spacing: -1.5px;
+    }
+
+    .next-topic {
+        align-items: flex-start;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 9px 7px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main>
+<article>
+
+    <div class="chapter-label">THE EVOLUTION OF C</div>
+
+    <h1>C Standards.</h1>
+
+    <p class="intro">
+        C has evolved over several decades. Its standards define
+        the language's syntax, types, behaviour, and standard
+        library, helping programmers and compiler developers
+        follow a common specification.
+    </p>
+
+    <div class="meta">
+        <span>LANGUAGE STANDARDS</span>
+        <span>IMPORTANT VERSIONS</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <section>
+        <h2>1. What is a C standard?</h2>
+
+        <p>
+            A C standard is an official specification that describes
+            how the C programming language should work. It defines
+            language rules and the facilities provided by the
+            standard library.
+        </p>
+
+        <p>
+            Standards help different compilers implement a common
+            version of C, making programs more consistent and
+            portable.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Remember:</strong> A compiler's supported
+                language version determines which standard features
+                you can use. Not every compiler supports every
+                feature immediately.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Important versions of C</h2>
+
+        <div class="timeline">
+
+            <div class="timeline-item">
+                <div class="year">1972</div>
+                <h3>Early C</h3>
+                <p>
+                    Dennis Ritchie developed C at Bell Labs.
+                    The language was used in early Unix development
+                    before formal standardization.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">1978</div>
+                <h3>K&R C</h3>
+                <p>
+                    Brian Kernighan and Dennis Ritchie published
+                    The C Programming Language. Its description
+                    became highly influential.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">1989</div>
+                <h3>C89 / ANSI C</h3>
+                <p>
+                    The first widely recognized formal ANSI
+                    standard for C. It established a common
+                    specification for the language.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">1990</div>
+                <h3>C90 / ISO C</h3>
+                <p>
+                    The international ISO adoption of the
+                    ANSI C standard, with technical alignment
+                    to C89.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">1999</div>
+                <h3>C99</h3>
+                <p>
+                    Added important features including
+                    <code>long long</code>, variable-length
+                    arrays, and declarations within statements.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">2011</div>
+                <h3>C11</h3>
+                <p>
+                    Added features including improved
+                    multithreading support, atomic operations,
+                    and alignment facilities.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">2018</div>
+                <h3>C17 / C18</h3>
+                <p>
+                    A maintenance revision focused mainly
+                    on corrections and clarifications to
+                    the C11 standard.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <div class="year">2024</div>
+                <h3>C23</h3>
+                <p>
+                    The latest published ISO C standard,
+                    introducing language improvements,
+                    new features, and corrections.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Important differences to remember</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Version</th>
+                    <th>Important point</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>K&R C</td>
+                    <td>Influential early description before formal standardization.</td>
+                </tr>
+                <tr>
+                    <td>C89 / C90</td>
+                    <td>First formal standardized C specification and its ISO adoption.</td>
+                </tr>
+                <tr>
+                    <td>C99</td>
+                    <td>Introduced features such as <code>long long</code> and mixed declarations and statements.</td>
+                </tr>
+                <tr>
+                    <td>C11</td>
+                    <td>Introduced standardized atomic and multithreading facilities.</td>
+                </tr>
+                <tr>
+                    <td>C17</td>
+                    <td>Primarily a correction and clarification release.</td>
+                </tr>
+                <tr>
+                    <td>C23</td>
+                    <td>Latest published ISO C standard.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>4. Why do C standards matter?</h2>
+
+        <ul>
+            <li><strong>Portability:</strong> Helps source code behave consistently across conforming implementations.</li>
+            <li><strong>Compatibility:</strong> Gives compiler developers a shared specification.</li>
+            <li><strong>Clarity:</strong> Defines language rules and clarifies behaviour.</li>
+            <li><strong>Evolution:</strong> Allows the language to gain features and improvements over time.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>5. Which C standard should you learn?</h2>
+
+        <p>
+            Learn the core language concepts first, then understand
+            which standard your compiler supports.
+        </p>
+
+        <p>
+            <strong>C11, C17, and C23</strong> are useful modern
+            standards to recognize. C17 is a relatively conservative
+            revision of C11, while C23 introduces newer language
+            improvements.
+        </p>
+
+        <div class="note">
+            <p>
+                <strong>Important:</strong> A program written using
+                older C features may still compile with a modern
+                compiler. Choosing a language standard explicitly
+                helps avoid relying on compiler-specific defaults.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>6. Quick revision</h2>
+
+        <ul>
+            <li>C was developed by Dennis Ritchie at Bell Labs.</li>
+            <li>K&R C refers to the influential pre-standard description.</li>
+            <li>C89 was the first ANSI C standard.</li>
+            <li>C90 is the corresponding ISO standard adoption.</li>
+            <li>C99 introduced several widely used language features.</li>
+            <li>C11 added standardized atomic and threading facilities.</li>
+            <li>C17 mainly corrected and clarified C11.</li>
+            <li>C23 is the latest published ISO C standard.</li>
+        </ul>
+    </section>
+
+    <div class="closing">
+        <h2>Standards define the language. Practice builds understanding.</h2>
+        <p>
+            Now that you know how C has evolved, it is time
+            to explore the actual building blocks of the
+            language, beginning with variables and data types.
+        </p>
+    </div>
+
+    <div class="next-topic">
+        <div>
+            <span>Previous topic</span>
+            <a href="how-c-programs-work.html" target="topicFrame">
+                ← How C Programs Work
+            </a>
+        </div>
+
+        <div style="text-align:right">
+            <span>Next topic</span>
+            <a href="variables-and-data-types.html" target="topicFrame">
+                Variables and Data Types →
+            </a>
+        </div>
+    </div>
+
+</article>
+</main>
+
+<script>
+const progressBar = document.getElementById("progressBar");
+
+function updateProgress() {
+    const scrollTop = window.scrollY;
+    const scrollHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = scrollHeight > 0
+        ? (scrollTop / scrollHeight) * 100
+        : 0;
+
+    progressBar.style.width = progress + "%";
+}
+
+window.addEventListener("scroll", updateProgress, { passive: true });
+window.addEventListener("resize", updateProgress);
+
+updateProgress();
+</script>
+
+</body>
+</html>

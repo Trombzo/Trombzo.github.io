@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Void Pointers | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 15% 5%,rgba(57,152,255,.10),transparent 34%),radial-gradient(ellipse at 90% 45%,rgba(57,152,255,.055),transparent 35%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:#080b12}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}h2{font-size:25px;line-height:1.3;margin:0 0 16px}h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}strong{color:var(--text)}.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}section{margin:42px 0;scroll-margin-top:25px}.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}.cell{flex:1;min-width:110px;padding:13px 8px;border:1px solid #3998ff45;border-radius:8px;background:#3998ff0c;text-align:center}.cell.active{background:#3998ff30;border-color:var(--blue-light)}.cell b{display:block;color:var(--text);font:13px Consolas}.cell small{font-size:10px;color:var(--muted)}.feedback{min-height:25px;color:var(--muted);font-size:13px}.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}summary{cursor:pointer;color:#dceaff;font-weight:650}details p{font-size:13px}.quiz-question{font-weight:650;margin-bottom:12px}.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}.closing h2{font-size:20px}.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Pointers</div>
+<h1>Void Pointers</h1>
+<p class="intro">A void pointer is a generic object pointer in C. It can hold the address of an object of different types, allowing functions and data structures to work with different kinds of objects.</p>
+<div class="meta"><span>Generic pointers</span><span>Type conversion</span><span>Dereferencing rules</span><span>Generic functions</span></div><hr>
+
+<section><span class="number">01 / FUNDAMENTALS</span><h2>What Is a Void Pointer?</h2>
+<p>A void pointer is declared using <code>void *</code>. It can store a pointer to an object of any object type, with suitable implicit conversion when assigning to or from object pointer types.</p>
+<div class="code-card"><div class="code-head"><span>Basic void pointer</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number = 100;
+    void *ptr = &number;
+
+    printf("%d\n", *(int *)ptr);
+
+    return 0;
+}</code></pre><div class="output">Output:
+100</div></div>
+<p>The pointer stores the address of <code>number</code>. Before dereferencing it, the program converts it to a compatible pointer type.</p>
+</section>
+
+<section><span class="number">02 / WHY VOID POINTERS?</span><h2>One Pointer Type, Different Object Types</h2>
+<p>A void pointer can hold addresses of different object types at different times.</p>
+<div class="code-card"><div class="code-head"><span>Using different object types</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int number = 25;
+    float decimal = 3.5f;
+    char letter = 'A';
+
+    void *ptr;
+
+    ptr = &number;
+    printf("%d\n", *(int *)ptr);
+
+    ptr = &decimal;
+    printf("%.1f\n", *(float *)ptr);
+
+    ptr = &letter;
+    printf("%c\n", *(char *)ptr);
+
+    return 0;
+}</code></pre><div class="output">Output:
+25
+3.5
+A</div></div>
+<p>The cast tells the compiler what type of object the pointer should access at each point.</p>
+</section>
+
+<section><span class="number">03 / VISUAL EXPLORER</span><h2>How the Generic Pointer Changes</h2>
+<div class="visual"><div class="visual-title">Select the object type</div>
+<div class="visual-row" id="types">
+<div class="cell active"><small>Integer object</small><b>25</b></div>
+<div class="cell"><small>Float object</small><b>3.5</b></div>
+<div class="cell"><small>Character object</small><b>A</b></div>
+</div>
+<p class="feedback" id="typeInfo">ptr currently stores the address of an integer. Convert it to int * before dereferencing.</p>
+<div class="controls"><button class="control-btn" data-type="0">Integer</button><button class="control-btn" data-type="1">Float</button><button class="control-btn" data-type="2">Character</button></div>
+</div>
+</section>
+
+<section><span class="number">04 / DEREFERENCING</span><h2>Why a Void Pointer Cannot Be Directly Dereferenced</h2>
+<p>The pointed-to type of a void pointer is incomplete. The compiler does not know the size or type of the object through <code>void *</code>, so standard C does not permit direct dereferencing or arithmetic on a void pointer.</p>
+<div class="code-card"><div class="code-head"><span>Correct typed access</span><button class="copy-btn">Copy code</button></div><pre><code>int value = 42;
+void *ptr = &value;
+
+int *integerPtr = ptr;
+
+printf("%d\n", *integerPtr);</code></pre><div class="output">Output:
+42</div></div>
+<p>In C, converting an object pointer to <code>void *</code> and back to its original compatible object-pointer type preserves the pointer value.</p>
+<div class="note"><strong>Important:</strong> Do not assume that adding one to a void pointer advances by one byte. That is a compiler extension on some systems, not standard C pointer arithmetic.</div>
+</section>
+
+<section><span class="number">05 / GENERIC FUNCTIONS</span><h2>Using Void Pointers in Functions</h2>
+<p>A function can accept a void pointer when it needs to receive an address without fixing the object type in the parameter declaration. The function still needs a reliable way to know the actual type.</p>
+<div class="code-card"><div class="code-head"><span>Generic display with type information</span><button class="copy-btn">Copy code</button></div><pre><code>#include &lt;stdio.h&gt;
+
+void display(const void *data, char type)
+{
+    if (type == 'i')
+        printf("%d\n", *(const int *)data);
+
+    else if (type == 'f')
+        printf("%.2f\n", *(const float *)data);
+
+    else if (type == 'c')
+        printf("%c\n", *(const char *)data);
+}
+
+int main(void)
+{
+    int a = 20;
+    float b = 4.5f;
+    char c = 'Z';
+
+    display(&a, 'i');
+    display(&b, 'f');
+    display(&c, 'c');
+
+    return 0;
+}</code></pre><div class="output">Output:
+20
+4.50
+Z</div></div>
+<p>The extra type argument tells the function which conversion is appropriate. A void pointer alone does not carry runtime type information.</p>
+</section>
+
+<section><span class="number">06 / STANDARD LIBRARY CONNECTION</span><h2>Where Void Pointers Are Used</h2>
+<div class="grid">
+<div class="tile"><b><code>qsort()</code></b><p>Sorts arrays of objects using generic base-pointer parameters and a comparison callback.</p></div>
+<div class="tile"><b><code>bsearch()</code></b><p>Searches an array using generic object pointers and a comparison function.</p></div>
+<div class="tile"><b><code>memcpy()</code></b><p>Copies a specified number of bytes between memory regions.</p></div>
+<div class="tile"><b><code>memset()</code></b><p>Sets a specified number of bytes in a memory region to a byte value.</p></div>
+</div>
+<p>These interfaces can operate on different object types because they receive addresses and other information such as element size or byte count.</p>
+</section>
+
+<section><span class="number">07 / HARDWARE CONNECTION</span><h2>How It Relates to Memory</h2>
+<p>A void pointer is a C language type mechanism. It does not turn the pointed-to memory into an untyped physical region. The object still has its actual declared type and representation.</p>
+<p>When the program converts a void pointer back to an appropriate pointer type, the compiler can generate a correctly typed access. The size and interpretation of that access depend on the target type and implementation.</p>
+<div class="note"><strong>Remember:</strong> A void pointer gives generic address handling, not permission to access arbitrary memory or ignore object types.</div>
+</section>
+
+<section><span class="number">08 / COMMON MISTAKES</span><h2>Errors to Avoid</h2>
+<details><summary>Directly dereferencing void *</summary><p>Convert to a compatible object pointer type before dereferencing.</p></details>
+<details><summary>Using the wrong cast type</summary><p>The converted type must correctly match the object being accessed. An incorrect type can produce undefined behavior.</p></details>
+<details><summary>Assuming void * stores the type</summary><p>A void pointer does not automatically remember whether it points to an int, float, or character.</p></details>
+<details><summary>Doing pointer arithmetic on void *</summary><p>Standard C does not define arithmetic on void pointers because void is an incomplete type.</p></details>
+<details><summary>Confusing void * with a function pointer</summary><p>Void pointers are generic object pointers. Standard C does not guarantee they can hold function pointers.</p></details>
+</section>
+
+<section><span class="number">09 / KNOWLEDGE CHECK</span><h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="1" data-explanation="A void pointer can hold the address of an object of different types."><p class="quiz-question">What is the main purpose of void *?</p><button class="quiz-option">A. To store only integers</button><button class="quiz-option">B. To hold generic object pointers</button><button class="quiz-option">C. To replace every pointer type</button><button class="quiz-option">D. To store function code only</button><p class="feedback"></p></div>
+<div class="quiz" data-answer="2" data-explanation="Standard C requires a suitable object pointer type before dereferencing."><p class="quiz-question">How should a void pointer to an int be accessed?</p><button class="quiz-option">A. Directly use *ptr</button><button class="quiz-option">B. Add one to ptr</button><button class="quiz-option">C. Convert it to int * and dereference</button><button class="quiz-option">D. Convert it to char **</button><p class="feedback"></p></div>
+</section>
+
+<div class="closing"><h2>What you should remember</h2><p>A void pointer provides generic handling of object addresses. It must be converted to a suitable object pointer type before dereferencing. It is useful in generic library interfaces, but it does not remove the need for correct type information.</p></div>
+<div class="next-topic"><a href="function-pointers.html" target="topicFrame">← Previous: Function Pointers</a><a href="constant-pointers.html" target="topicFrame">Next: Constant Pointers →</a></div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");function update(){let m=document.documentElement.scrollHeight-innerHeight;bar.style.width=(m>0?scrollY/m*100:0)+"%"}addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+document.querySelectorAll(".copy-btn").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}catch{b.textContent="Unavailable"}});
+const descriptions=["ptr currently stores the address of an integer. Convert it to int * before dereferencing.","ptr currently stores the address of a float. Convert it to float * before dereferencing.","ptr currently stores the address of a character. Convert it to char * before dereferencing."];const cells=[...document.querySelectorAll("#types .cell")];document.querySelectorAll("[data-type]").forEach(b=>b.onclick=()=>{let i=+b.dataset.type;cells.forEach((c,n)=>c.classList.toggle("active",n===i));document.getElementById("typeInfo").textContent=descriptions[i]});
+document.querySelectorAll(".quiz").forEach(q=>{let done=false;q.querySelectorAll(".quiz-option").forEach((b,n)=>b.onclick=()=>{if(done)return;done=true;let good=n===+q.dataset.answer;b.classList.add(good?"correct":"wrong");if(!good)q.querySelectorAll(".quiz-option")[+q.dataset.answer].classList.add("correct");q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation})});
+</script>
+</body>
+</html>

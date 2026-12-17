@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Memory Fragmentation | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#3998ff #080b12}
+body{margin:0;background:radial-gradient(ellipse at 78% 12%,rgba(57,152,255,.11),transparent 32%),radial-gradient(ellipse at 10% 82%,rgba(57,152,255,.07),transparent 35%),linear-gradient(145deg,#080b12,#0a101c 55%,#080b12);color:var(--text);font:15px/1.8 "Segoe UI",Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(120deg,transparent 0 50px,rgba(57,152,255,.022) 51px 52px,transparent 53px 100px)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#080b12}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3998ff,#2366b5);border:2px solid #080b12;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#83bdff}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;background:#ffffff0a;z-index:10}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff);box-shadow:0 0 12px rgba(57,152,255,.5)}
+main{width:min(790px,calc(100% - 40px));margin:auto;padding:65px 0 85px}
+.eyebrow,.number{color:var(--blue-light);font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,57px);line-height:1.12;letter-spacing:-2px;margin:12px 0 16px;background:linear-gradient(100deg,#fff,#83bdff 75%);background-clip:text;color:transparent}
+h2{font-size:25px;line-height:1.3;margin:0 0 16px}
+h3{font-size:17px;color:#dceaff;margin:24px 0 8px}
+p{color:var(--muted);margin:12px 0}
+strong{color:var(--text)}
+.intro{font-size:16px;line-height:1.9}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px}
+.meta span{padding:5px 11px;border:1px solid var(--border);border-radius:20px;background:#ffffff06;color:var(--muted);font-size:11px}
+hr{border:0;border-top:1px solid var(--border);margin:35px 0}
+section{margin:42px 0;scroll-margin-top:25px}
+.number{display:block;color:var(--blue);margin-bottom:8px}
+.note{margin:20px 0;padding:16px 18px;border:1px solid #3998ff30;border-left:3px solid var(--blue);border-radius:9px;background:#3998ff0e;color:var(--muted)}
+.note strong{color:var(--blue-light)}
+.code-card{overflow:hidden;margin:19px 0;border:1px solid var(--border);border-radius:12px;background:#04080fc4}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--border);background:#ffffff06}
+.code-head span{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+button{font:inherit}
+.copy-btn,.control-btn{border:1px solid #3998ff55;border-radius:7px;padding:6px 11px;background:#3998ff14;color:var(--blue-light);font-size:11px;cursor:pointer}
+pre{margin:0;padding:19px;overflow-x:auto;color:#d9e8ff;font:13px/1.8 Consolas,monospace}
+.output{padding:12px 17px;border-top:1px solid var(--border);color:#9dc9ff;font:12px/1.7 Consolas,monospace;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.tile,.visual{padding:16px;border:1px solid var(--border);border-radius:11px;background:#ffffff06}
+.tile b,.visual-title{display:block;color:var(--blue-light);margin-bottom:6px}
+.tile p{font-size:13px;margin:0}
+.visual-row{display:flex;flex-wrap:wrap;gap:5px;margin:15px 0}
+.cell{flex:1;min-width:55px;padding:12px 5px;border:1px solid #3998ff45;border-radius:7px;background:#3998ff0c;text-align:center}
+.cell.active{background:#3998ff30;border-color:var(--blue-light)}
+.cell b{display:block;color:var(--text);font:13px Consolas}
+.cell small{color:var(--muted);font-size:10px}
+.feedback{min-height:25px;color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quiz,details{margin:12px 0;padding:14px 16px;border:1px solid var(--border);border-radius:9px;background:#ffffff06}
+summary{cursor:pointer;color:#dceaff;font-weight:650}
+details p{font-size:13px}
+.quiz-question{font-weight:650;margin-bottom:12px}
+.quiz-option{display:block;width:100%;text-align:left;margin:7px 0;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#ffffff04;color:var(--muted);cursor:pointer;font-size:13px}
+.quiz-option.correct{border-color:var(--blue);color:#b9dcff;background:#3998ff1f}
+.quiz-option.wrong{border-color:#bd7777;color:#e8baba}
+.closing{margin-top:48px;padding:22px;border:1px solid #3998ff33;border-radius:12px;background:linear-gradient(120deg,#3998ff17,#3998ff04)}
+.closing h2{font-size:20px}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px solid var(--border)}
+.next-topic a{color:var(--blue-light);text-decoration:none;font-size:13px}
+@media(max-width:600px){main{width:calc(100% - 30px);padding-top:45px}.grid{grid-template-columns:1fr}h2{font-size:22px}pre{font-size:12px;padding:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div class="progress-bar" id="progress"></div></div>
+<main><article>
+<div class="eyebrow">C Programming · Memory Management</div>
+<h1>Memory Fragmentation</h1>
+<p class="intro">Memory fragmentation occurs when available memory becomes divided into pieces that are difficult to use efficiently. It is an important concept in dynamic memory allocation, operating systems, and long-running applications.</p>
+<div class="meta"><span>Heap management</span><span>Internal fragmentation</span><span>External fragmentation</span><span>Allocators</span></div>
+<hr>
+
+<section>
+<span class="number">01 / FUNDAMENTALS</span>
+<h2>What Is Memory Fragmentation?</h2>
+<p>Memory fragmentation describes inefficient use of available memory caused by the way memory is divided into allocated and free regions. Even when a system has free memory, the arrangement of those regions can make some allocation requests difficult to satisfy.</p>
+<p>Fragmentation is commonly discussed in two forms: internal fragmentation and external fragmentation.</p>
+<div class="grid">
+<div class="tile"><b>Internal fragmentation</b><p>Unused space exists inside an allocated block because the block is larger than the requested object.</p></div>
+<div class="tile"><b>External fragmentation</b><p>Free memory exists in separate regions, but no sufficiently large contiguous region is available for a request.</p></div>
+<div class="tile"><b>Memory efficiency</b><p>Fragmentation can reduce how effectively available storage is used.</p></div>
+<div class="tile"><b>Allocation behaviour</b><p>Allocator design influences how fragmentation develops and is managed.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">02 / INTERNAL FRAGMENTATION</span>
+<h2>Understanding Internal Fragmentation</h2>
+<p>Internal fragmentation occurs when the allocator gives a program a block that is larger than the amount of storage requested. The unused portion inside that block cannot be used by another allocation while the block remains allocated.</p>
+<p>For example, imagine an allocator that manages blocks in units of 16 bytes. If a request needs 20 bytes, the allocator might reserve a 32-byte block. The remaining 12 bytes are unused space within that allocation.</p>
+<div class="note"><strong>Illustrative example:</strong> Actual allocator block sizes and allocation policies depend on the implementation. C does not prescribe a fixed block-size system.</div>
+</section>
+
+<section>
+<span class="number">03 / EXTERNAL FRAGMENTATION</span>
+<h2>Understanding External Fragmentation</h2>
+<p>External fragmentation occurs when free memory is split into separate gaps. The total amount of free space may be large enough for a request, but no individual free region is large enough.</p>
+<p>Imagine three free gaps of 8, 12, and 10 bytes. Together they contain 30 bytes, but a request for one contiguous 24-byte block cannot fit into any individual gap.</p>
+<div class="note"><strong>Key distinction:</strong> The issue is not necessarily the total free memory. It is the arrangement and size of the separate free regions.</div>
+</section>
+
+<section>
+<span class="number">04 / VISUAL MODEL</span>
+<h2>Explore External Fragmentation</h2>
+<p>Choose an allocation request to see whether it fits into one of the free blocks in this simplified memory model.</p>
+<div class="visual">
+<div class="visual-title">Free memory blocks · Example sizes</div>
+<div class="visual-row" id="fragmentCells">
+<div class="cell active"><small>Free block A</small><b>8 bytes</b></div>
+<div class="cell"><small>Free block B</small><b>12 bytes</b></div>
+<div class="cell"><small>Free block C</small><b>10 bytes</b></div>
+</div>
+<p class="feedback" id="fragmentInfo">There are three separate free blocks. Their combined size is 30 bytes.</p>
+<div class="controls">
+<button class="control-btn" data-request="8">Request 8 bytes</button>
+<button class="control-btn" data-request="12">Request 12 bytes</button>
+<button class="control-btn" data-request="24">Request 24 bytes</button>
+<button class="control-btn" id="fragmentReset">Reset blocks</button>
+</div>
+</div>
+</section>
+
+<section>
+<span class="number">05 / WHY IT MATTERS</span>
+<h2>How Fragmentation Affects Programs</h2>
+<p>Fragmentation can affect long-running programs that repeatedly allocate and release objects of different sizes. Depending on the allocator and workload, memory may become less efficiently reusable.</p>
+<div class="grid">
+<div class="tile"><b>Allocation failures</b><p>A large contiguous request may fail even when smaller free regions exist.</p></div>
+<div class="tile"><b>Memory overhead</b><p>Allocator metadata and unused portions of blocks can increase total memory use.</p></div>
+<div class="tile"><b>Long-running systems</b><p>Repeated allocation patterns can make fragmentation more noticeable over time.</p></div>
+<div class="tile"><b>Embedded systems</b><p>Limited memory makes predictable allocation behaviour especially important.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">06 / ALLOCATOR STRATEGIES</span>
+<h2>How Memory Allocators Manage Blocks</h2>
+<p>Memory allocators use different strategies to find and reuse available storage. Some maintain free lists, some group blocks into size classes, and others use pools or arenas for particular allocation patterns.</p>
+<div class="grid">
+<div class="tile"><b>Free lists</b><p>Track available blocks that can be reused for future allocations.</p></div>
+<div class="tile"><b>Size classes</b><p>Group requests into categories of similar sizes.</p></div>
+<div class="tile"><b>Memory pools</b><p>Manage collections of similarly sized objects using a predictable allocation strategy.</p></div>
+<div class="tile"><b>Coalescing</b><p>Combine neighbouring free regions when the allocator can safely do so.</p></div>
+</div>
+<p>These are implementation strategies, not features guaranteed by the C allocation interface. A program should not depend on a particular allocator's internal layout unless it is deliberately written for that platform.</p>
+</section>
+
+<section>
+<span class="number">07 / C PROGRAMMING PRACTICES</span>
+<h2>Reducing Fragmentation Risks</h2>
+<p>C programmers cannot directly control every detail of a system allocator, but they can choose allocation patterns that make resource management easier.</p>
+<div class="grid">
+<div class="tile"><b>Reuse storage</b><p>Reuse an existing allocation when the program's data model allows it.</p></div>
+<div class="tile"><b>Consistent lifetimes</b><p>Group objects with similar lifetimes when designing a memory pool or arena.</p></div>
+<div class="tile"><b>Limit tiny allocations</b><p>Avoid creating large numbers of unnecessary small allocations.</p></div>
+<div class="tile"><b>Measure first</b><p>Profile real allocation patterns instead of assuming fragmentation is the cause of a performance issue.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">08 / HARDWARE CONNECTION</span>
+<h2>How the Allocator and Operating System Interact</h2>
+<p>The C allocator manages memory blocks within the process. It may request larger regions from the operating system and divide them into smaller allocations for the application.</p>
+<p>The operating system manages virtual memory mappings and physical memory resources. The allocator manages the smaller blocks used by C objects. These are related but separate layers of memory management.</p>
+<div class="grid">
+<div class="tile"><b>C program</b><p>Requests and releases objects using allocation functions.</p></div>
+<div class="tile"><b>Runtime allocator</b><p>Manages free blocks and allocation metadata.</p></div>
+<div class="tile"><b>Operating system</b><p>Manages virtual address-space regions and memory resources.</p></div>
+<div class="tile"><b>Hardware</b><p>Performs memory access and supports address translation.</p></div>
+</div>
+</section>
+
+<section>
+<span class="number">09 / COMMON MISTAKES</span>
+<h2>Errors to Avoid</h2>
+<details><summary>Thinking fragmentation always means no free memory remains</summary><p>Fragmentation can exist even when free memory is available. The problem may be that the available regions are divided into pieces.</p></details>
+<details><summary>Confusing internal and external fragmentation</summary><p>Internal fragmentation is unused space inside allocated blocks. External fragmentation is separated free space between allocations.</p></details>
+<details><summary>Assuming C specifies allocator internals</summary><p>C specifies allocation interfaces and their behaviour. The allocator's internal strategy is implementation-dependent.</p></details>
+<details><summary>Assuming fragmentation is always the cause of slow performance</summary><p>Measure allocation patterns and application performance before deciding that fragmentation is responsible.</p></details>
+</section>
+
+<section>
+<span class="number">10 / KNOWLEDGE CHECK</span>
+<h2>Test Your Understanding</h2>
+<div class="quiz" data-answer="0" data-explanation="Internal fragmentation is unused space inside an allocated block.">
+<p class="quiz-question">What is internal fragmentation?</p>
+<button class="quiz-option">A. Unused space inside an allocated block.</button>
+<button class="quiz-option">B. Free memory split into separate regions.</button>
+<button class="quiz-option">C. A pointer that no longer refers to an object.</button>
+<button class="quiz-option">D. An object that has static storage duration.</button>
+<p class="feedback"></p>
+</div>
+<div class="quiz" data-answer="2" data-explanation="External fragmentation can prevent a large contiguous allocation even when the total free space is sufficient.">
+<p class="quiz-question">What is a common effect of external fragmentation?</p>
+<button class="quiz-option">A. Every allocated block becomes zero-initialized.</button>
+<button class="quiz-option">B. All pointers automatically become NULL.</button>
+<button class="quiz-option">C. A large contiguous request may not fit into any one free region.</button>
+<button class="quiz-option">D. The stack is automatically converted into the heap.</button>
+<p class="feedback"></p>
+</div>
+</section>
+
+<div class="closing">
+<h2>What You Should Remember</h2>
+<p>Memory fragmentation reduces how efficiently available storage can be used. Internal fragmentation is unused space inside allocated blocks, while external fragmentation is separated free space. Allocator strategies, object lifetimes, and allocation patterns all influence fragmentation.</p>
+</div>
+
+<div class="next-topic">
+<a href="dangling-pointers.html" target="topicFrame">← Previous: Dangling Pointers</a>
+<a href="binary-and-hexadecimal.html" target="topicFrame">Next Folder: Binary and Hexadecimal →</a>
+</div>
+</article></main>
+<script>
+const bar=document.getElementById("progress");
+function update(){let max=document.documentElement.scrollHeight-innerHeight;bar.style.width=(max>0?scrollY/max*100:0)+"%"}
+addEventListener("scroll",update,{passive:true});addEventListener("resize",update);update();
+
+document.querySelectorAll(".copy-btn").forEach(b=>b.addEventListener("click",async()=>{
+try{await navigator.clipboard.writeText(b.closest(".code-card").querySelector("code").innerText);b.textContent="Copied!";setTimeout(()=>b.textContent="Copy code",1300)}
+catch{b.textContent="Unavailable";setTimeout(()=>b.textContent="Copy code",1300)}
+}));
+
+const blocks=[8,12,10];
+const cells=[...document.querySelectorAll("#fragmentCells .cell")];
+function resetFragment(){
+cells.forEach((c,i)=>{c.classList.remove("active");c.querySelector("b").textContent=blocks[i]+" bytes"});
+document.getElementById("fragmentInfo").textContent="There are three separate free blocks. Their combined size is 30 bytes.";
+}
+document.querySelectorAll("[data-request]").forEach(button=>button.onclick=()=>{
+resetFragment();
+const requested=Number(button.dataset.request);
+const available=blocks.findIndex(size=>size>=requested);
+if(available>=0){
+cells[available].classList.add("active");
+document.getElementById("fragmentInfo").textContent=`A ${requested}-byte request fits into free block ${String.fromCharCode(65+available)} in this simplified model.`;
+}else{
+document.getElementById("fragmentInfo").textContent=`No individual block can satisfy the ${requested}-byte request, even though the total free space is 30 bytes.`;
+}
+});
+document.getElementById("fragmentReset").onclick=resetFragment;
+resetFragment();
+
+document.querySelectorAll(".quiz").forEach(q=>{
+let done=false;
+q.querySelectorAll(".quiz-option").forEach((b,i)=>b.onclick=()=>{
+if(done)return;
+done=true;
+const good=i===Number(q.dataset.answer);
+b.classList.add(good?"correct":"wrong");
+if(!good)q.querySelectorAll(".quiz-option")[Number(q.dataset.answer)].classList.add("correct");
+q.querySelector(".feedback").textContent=(good?"Correct! ":"Not quite. ")+q.dataset.explanation;
+});
+});
+</script>
+</body>
+</html>

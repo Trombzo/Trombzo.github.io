@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Character Arrays | C Notes</title>
+<style>
+:root{--bg:#080b12;--text:#e8eef7;--muted:#a1afc1;--blue:#3998ff;--blue-light:#83bdff;--border:rgba(145,174,211,.14)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#385879 #0b1423}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 12% 18%,rgba(38,119,220,.2),transparent 36%),radial-gradient(ellipse at 88% 82%,rgba(0,190,180,.10),transparent 34%),#080b12}
+body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.22;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 52px,rgba(76,161,255,.15) 53px 54px),repeating-linear-gradient(0deg,transparent 0 52px,rgba(76,161,255,.08) 53px 54px)}
+.progress-track{position:fixed;top:0;left:0;width:100%;height:3px;z-index:20}#progress{height:100%;width:0;background:linear-gradient(90deg,#3998ff,#83bdff)}
+article{width:min(790px,calc(100% - 40px));margin:auto;padding:72px 0 90px}
+.eyebrow{color:var(--blue-light);font-size:12px;font-weight:800;letter-spacing:2.5px}
+h1{font-size:clamp(38px,7vw,62px);line-height:1.06;letter-spacing:-2px;margin:17px 0;background:linear-gradient(110deg,#fff,#83bdff);color:transparent;background-clip:text}
+.intro{font-size:18px;line-height:1.8;color:#b8c7da}
+.meta{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 28px}.meta span{font-size:12px;color:#a9c9ed;border:1px solid var(--border);background:#101b2b;padding:7px 11px;border-radius:30px}
+hr{border:0;border-top:1px solid var(--border);margin:30px 0}
+section{margin:38px 0}h2{font-size:25px;margin-bottom:15px}h3{font-size:18px;margin:22px 0 10px;color:#dceaff}
+p,li{font-size:15.5px;line-height:1.85;color:var(--muted)}p{margin:11px 0}ul,ol{padding-left:23px;margin:12px 0}strong{color:#eaf3ff}
+pre{white-space:pre-wrap;overflow:auto;background:#07111f;border:1px solid rgba(91,155,255,.22);border-radius:13px;padding:19px;margin:16px 0;color:#c9e2ff;font:14px/1.8 Consolas,monospace}
+.note{padding:17px 19px;margin:18px 0;background:rgba(35,105,190,.09);border:1px solid rgba(80,155,255,.2);border-left:3px solid var(--blue);border-radius:10px}
+.diagram{margin:20px 0;padding:20px;background:rgba(11,24,41,.88);border:1px solid var(--border);border-radius:15px}
+.cells{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.cell{min-width:45px;padding:12px 6px;text-align:center;background:#10243a;border:1px solid #28517a;border-radius:8px;color:#d9edff;font:17px Consolas}
+.cell small{display:block;font:10px Arial;color:#8faac6;margin-top:5px}
+button{background:#142d49;color:#d9edff;border:1px solid #315b83;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:700;margin:4px}
+button:hover{background:#1c4771}
+.output{background:#050a12;border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:13px;color:#9dccff;font:14px/1.7 Consolas,monospace;min-height:45px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th,td{padding:12px;border:1px solid var(--border);text-align:left;color:var(--muted)}th{color:#dceaff;background:#122239}
+.closing{margin-top:45px;padding:23px;border:1px solid rgba(80,155,255,.25);border-radius:15px;background:linear-gradient(120deg,rgba(24,75,130,.25),rgba(10,20,35,.6))}
+.next-topic{display:flex;justify-content:space-between;gap:12px;margin-top:30px}.next-topic a{color:#9dccff;text-decoration:none;border:1px solid var(--border);padding:12px 15px;border-radius:9px}
+@media(max-width:600px){article{padding-top:48px}.next-topic{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="progress-track"><div id="progress"></div></div>
+<main><article>
+<div class="eyebrow">Arrays · Character Storage</div>
+<h1>Character Arrays.</h1>
+<p class="intro">Text in C begins with characters stored as data. A character array is a sequence of character elements, each occupying one <code>char</code> unit. Understanding these arrays is the first step toward understanding how C represents strings.</p>
+<div class="meta"><span>Character data</span><span>Bytes and encoding</span><span>Input and output</span></div><hr>
+
+<section>
+<h2>1. What is a character?</h2>
+<p>A character is a unit of text such as <code>'A'</code>, <code>'z'</code>, <code>'7'</code>, or <code>'?'</code>. In C, the type <code>char</code> is used to store a small integer value that can represent a character from the execution character set.</p>
+<pre>char letter = 'A';
+char digit = '7';
+char symbol = '?';</pre>
+<p>Character literals use single quotation marks. A character literal such as <code>'A'</code> is an integer character constant in C; when assigned to a <code>char</code>, its value is converted to that type.</p>
+<div class="note"><p><strong>Hardware view:</strong> A <code>char</code> object occupies exactly one C byte. A C byte is defined as the size of a <code>char</code>; it is not required to be eight bits on every possible implementation, although eight-bit bytes are common on modern systems.</p></div>
+</section>
+
+<section>
+<h2>2. Declaring a character array</h2>
+<pre>char name[10];</pre>
+<p>This reserves space for ten character elements. It does not automatically mean the array contains a valid string. A string needs a terminating null character, which is covered in the next lesson.</p>
+<p>You can initialise the array with individual character values:</p>
+<pre>char letters[4] = {'C', 'O', 'D', 'E'};</pre>
+<p>This is a character array containing four elements. It is not a null-terminated C string because there is no extra element containing <code>'\0'</code>.</p>
+</section>
+
+<section>
+<h2>3. Initialising with a string literal</h2>
+<pre>char word[] = "CODE";</pre>
+<p>When a character array is initialised from a string literal, the terminating null character is included if the array has enough room. In this example the array contains five elements: <code>'C'</code>, <code>'O'</code>, <code>'D'</code>, <code>'E'</code>, and <code>'\0'</code>.</p>
+<p>You can also specify the size explicitly:</p>
+<pre>char word[5] = "CODE";</pre>
+<p>There is enough space for the four visible characters and the terminator.</p>
+<div class="diagram">
+<strong>Inspect the characters stored in "CODE"</strong>
+<div class="cells">
+<div class="cell">C<small>index 0</small></div><div class="cell">O<small>index 1</small></div><div class="cell">D<small>index 2</small></div><div class="cell">E<small>index 3</small></div><div class="cell">0<small>index 4 · terminator</small></div>
+</div>
+<p>The final zero is not the printable digit zero. It is the null character.</p>
+</div>
+</section>
+
+<section>
+<h2>4. Accessing individual characters</h2>
+<pre>char word[] = "HELLO";
+
+printf("%c\n", word[0]);
+printf("%c\n", word[1]);
+printf("%c\n", word[4]);</pre>
+<p>The <code>%c</code> conversion specifier prints one character. Indexing works the same way as it does for integer arrays.</p>
+<p>You can update a character element:</p>
+<pre>word[0] = 'Y';</pre>
+<p>The array now begins with <code>Y</code>. If the array is a string, changing a character does not automatically move or remove its terminator.</p>
+</section>
+
+<section>
+<h2>5. Reading a single character</h2>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char ch;
+
+    printf("Enter one character: ");
+
+    if (scanf(" %c", &amp;ch) == 1)
+        printf("You entered: %c\n", ch);
+
+    return 0;
+}</pre>
+<p>The space before <code>%c</code> tells <code>scanf</code> to skip leading whitespace, including spaces and newlines. Without that space, <code>%c</code> reads the next character exactly as it appears in the input stream, which might be a leftover newline.</p>
+<p><code>&amp;ch</code> supplies the address where the input character should be stored.</p>
+</section>
+
+<section>
+<h2>6. Reading a sequence of characters</h2>
+<p>A bounded <code>%s</code> conversion can read a word into a character array:</p>
+<pre>#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    char name[20];
+
+    printf("Enter a name: ");
+
+    if (scanf("%19s", name) == 1)
+        printf("Hello, %s\n", name);
+
+    return 0;
+}</pre>
+<p>The width limit of 19 leaves one element for the null terminator. <code>%s</code> stops at whitespace, so it reads a single word rather than a complete line.</p>
+<p>For a line that may contain spaces, use <code>fgets</code>:</p>
+<pre>char line[80];
+
+if (fgets(line, sizeof line, stdin) != NULL)
+    printf("%s", line);</pre>
+<p><code>fgets</code> reads at most one less than the buffer capacity and adds a terminating null character when it successfully reads input.</p>
+<div class="note"><p><strong>Safety note:</strong> Avoid <code>gets</code>. It cannot limit how many characters are written and was removed from the C standard. Use bounded input functions instead.</p></div>
+</section>
+
+<section>
+<h2>7. Character arrays versus strings</h2>
+<table>
+<tr><th>Character array</th><th>C string</th></tr>
+<tr><td>A sequence of <code>char</code> elements.</td><td>A sequence of characters ending with <code>'\0'</code>.</td></tr>
+<tr><td>May contain no terminator.</td><td>Must have a terminator within accessible storage.</td></tr>
+<tr><td>Can store arbitrary character data.</td><td>Can be used with string functions when valid.</td></tr>
+</table>
+<p>For example, <code>char a[3] = {'C','A','T'};</code> is a character array but not a valid null-terminated string. Passing it to <code>printf("%s", a)</code> is not safe because the function has no terminator telling it where to stop.</p>
+</section>
+
+<section>
+<h2>8. What happens in silicon?</h2>
+<p>When you access <code>word[2]</code>, the processor works with the address of the array and an offset. Because each element is one <code>char</code> unit, the offset for index 2 is two C bytes from the array's starting address.</p>
+<p>When you assign a character, the CPU stores the corresponding value into that element's memory location. When you print a character, the C library handles the output operation; the processor does not directly turn a memory cell into a visible screen glyph by itself.</p>
+<div class="note"><p><strong>Encoding detail:</strong> The numeric value used for a character depends on the execution character set. ASCII-compatible encodings are common, but C does not require every implementation to use ASCII.</p></div>
+</section>
+
+<section>
+<h2>9. Common mistakes</h2>
+<ul>
+<li>Assuming every character array is automatically a string.</li>
+<li>Leaving no room for the terminating null character.</li>
+<li>Using <code>%s</code> on an array without a valid terminator.</li>
+<li>Using <code>scanf("%s", array)</code> without a field width.</li>
+<li>Forgetting that <code>%c</code> does not skip whitespace unless the format includes leading whitespace.</li>
+<li>Confusing the character <code>'0'</code> with the null character <code>'\0'</code>.</li>
+</ul>
+</section>
+
+<section>
+<h2>10. Interactive character memory</h2>
+<div class="diagram">
+<p>Choose a character to see its illustrative stored value. The displayed numeric code uses the common ASCII-compatible encoding for these examples.</p>
+<button onclick="showChar('A',65)">A</button><button onclick="showChar('a',97)">a</button><button onclick="showChar('0',48)">0</button><button onclick="showChar('?',63)">?</button>
+<div class="output" id="charOutput">Select a character.</div>
+</div>
+</section>
+
+<div class="closing">
+<h2>Characters are data stored in memory.</h2>
+<p>A character array is a sequence of character elements. Once you understand its size, indexing, and initialisation, you are ready to understand how C combines these elements into strings.</p>
+</div>
+<div class="next-topic">
+<a href="multidimensional-arrays.html" target="topicFrame">← Multidimensional Arrays</a>
+<a href="string-representation.html" target="topicFrame">Next: String Representation →</a>
+</div>
+</article></main>
+<script>
+function showChar(ch,n){document.getElementById("charOutput").textContent="'"+ch+"' has illustrative character code "+n+" in ASCII-compatible encoding. A char object stores a numeric value in memory."}
+window.addEventListener("scroll",()=>{let m=document.documentElement.scrollHeight-innerHeight;document.getElementById("progress").style.width=(m>0?scrollY/m*100:0)+"%"});
+</script>
+</body>
+</html>
