@@ -24,8 +24,12 @@
     box-sizing: border-box;
 }
 
+/* PROFESSIONAL DARK SCROLLBAR */
+
 html {
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
 }
 
 body {
@@ -34,6 +38,33 @@ body {
     color: var(--text);
     font-family: Inter, "Segoe UI", Arial, sans-serif;
     overflow-x: hidden;
+
+    scrollbar-width: thin;
+    scrollbar-color: #385879 #0b1423;
+}
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b1423;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #456b99, #294563);
+    border: 1px solid #0b1423;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #6baaff, #477ec0);
+}
+
+::-webkit-scrollbar-corner {
+    background: #0b1423;
 }
 
 /* BACKGROUND */
@@ -493,12 +524,12 @@ strong {
     <div class="next-topic">
         <div>
             <small>UP NEXT</small>
-            <a href="introduction-to-c.html" target="topicFrame">
-                Introduction to C
+            <a href="history-of-c.html" target="topicFrame">
+                History of C
             </a>
         </div>
 
-        <a href="introduction-to-c.html" target="topicFrame">
+        <a href="history-of-c.html" target="topicFrame">
             Continue reading →
         </a>
     </div>
