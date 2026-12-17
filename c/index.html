@@ -93,7 +93,7 @@ body::before {
     left: 0;
     bottom: 0;
     width: var(--sidebar-width);
-    min-width: 145px;
+    min-width: 0;
     max-width: 420px;
     display: flex;
     flex-direction: column;
@@ -101,6 +101,28 @@ body::before {
     background: rgba(8,13,24,.96);
     border-right: 1px solid var(--border);
     backdrop-filter: blur(18px);
+    overflow: hidden;
+
+    transition:
+        padding .15s ease,
+        border-color .15s ease,
+        background .15s ease;
+}
+
+/* COMPLETELY COLLAPSED SIDEBAR */
+
+.sidebar.collapsed {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    backdrop-filter: none;
+    pointer-events: none;
+}
+
+.sidebar.collapsed > * {
+    display: none;
 }
 
 /* SEARCH BAR */
@@ -490,17 +512,19 @@ body::before {
 
 .resize-handle {
     position: fixed;
-    z-index: 30;
+    z-index: 100;
     top: 0;
     bottom: 0;
-    left: calc(var(--sidebar-width) - 3px);
-    width: 6px;
+    left: max(0px, calc(var(--sidebar-width) - 4px));
+    width: 8px;
     cursor: col-resize;
+    touch-action: none;
+    transition: background .15s ease;
 }
 
 .resize-handle:hover,
 .resize-handle.dragging {
-    background: rgba(91,155,255,.35);
+    background: rgba(91,155,255,.45);
 }
 
 /* MAIN AREA */
@@ -594,12 +618,12 @@ body::before {
 /* RESPONSIVE */
 
 @media (max-width: 700px) {
-    :root {
-        --sidebar-width: 190px;
-    }
-
     .sidebar {
         padding: 14px 10px;
+    }
+
+    .sidebar.collapsed {
+        padding: 0;
     }
 
     .category-heading {
@@ -626,10 +650,6 @@ body::before {
 }
 
 @media (max-width: 480px) {
-    :root {
-        --sidebar-width: 155px;
-    }
-
     .search-input {
         font-size: 11px;
         padding-left: 34px;
@@ -674,7 +694,7 @@ body::before {
 
 <body>
 
-<aside class="sidebar">
+<aside class="sidebar" id="sidebar">
 
     <div class="search-box" id="searchBox">
         <div class="search-container">
@@ -715,7 +735,7 @@ body::before {
 
 </aside>
 
-<div class="resize-handle" id="resizeHandle"></div>
+<div class="resize-handle" id="resizeHandle" title="Drag to resize sidebar"></div>
 
 <main class="main-area">
 
@@ -898,6 +918,7 @@ const clearSearch = document.getElementById("clearSearch");
 const searchStatus = document.getElementById("searchStatus");
 const searchBox = document.getElementById("searchBox");
 const topicFrame = document.getElementById("topicFrame");
+const sidebar = document.getElementById("sidebar");
 
 let currentTopic = "getting-started.html";
 let searchActive = false;
@@ -1246,6 +1267,31 @@ const resizeHandle = document.getElementById("resizeHandle");
 
 let resizing = false;
 
+const MIN_SIDEBAR_WIDTH = 0;
+const MAX_SIDEBAR_WIDTH = 420;
+
+function setSidebarWidth(width) {
+
+    const safeWidth = Math.max(
+        MIN_SIDEBAR_WIDTH,
+        Math.min(MAX_SIDEBAR_WIDTH, width)
+    );
+
+    document.documentElement.style.setProperty(
+        "--sidebar-width",
+        safeWidth + "px"
+    );
+
+    sidebar.classList.toggle(
+        "collapsed",
+        safeWidth === 0
+    );
+
+    // Keep the resize handle accessible at the left edge.
+    resizeHandle.style.left =
+        Math.max(0, safeWidth - 4) + "px";
+}
+
 resizeHandle.addEventListener("pointerdown", event => {
 
     resizing = true;
@@ -1257,25 +1303,21 @@ resizeHandle.addEventListener("pointerdown", event => {
     document.body.style.cursor = "col-resize";
     document.body.style.userSelect = "none";
 
+    event.preventDefault();
+
 });
 
 resizeHandle.addEventListener("pointermove", event => {
 
     if (!resizing) return;
 
-    const width = Math.max(
-        145,
-        Math.min(420, event.clientX)
-    );
-
-    document.documentElement.style.setProperty(
-        "--sidebar-width",
-        width + "px"
-    );
+    setSidebarWidth(event.clientX);
 
 });
 
 function stopResizing() {
+
+    if (!resizing) return;
 
     resizing = false;
 
@@ -1288,10 +1330,12 @@ function stopResizing() {
 
 resizeHandle.addEventListener("pointerup", stopResizing);
 resizeHandle.addEventListener("pointercancel", stopResizing);
+resizeHandle.addEventListener("lostpointercapture", stopResizing);
 
 
 /* INITIALISE */
 
+setSidebarWidth(265);
 renderNormalSidebar();
 
 </script>
