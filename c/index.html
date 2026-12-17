@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d18">
-
 <title>C Notes | Trombzo</title>
 <meta name="description" content="Explore organised C programming notes, from programming fundamentals to pointers, memory management and low-level C concepts.">
 
@@ -28,6 +27,8 @@
 html, body {
     width: 100%;
     height: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: #304a6c #0b1423;
 }
 
 body {
@@ -38,6 +39,37 @@ body {
         var(--background);
     color: var(--text);
     font-family: Inter, system-ui, sans-serif;
+}
+
+/* CUSTOM SCROLLBARS */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #304a6c #0b1423;
+}
+
+*::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+    background: #0b1423;
+    border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #456b99, #294563);
+    border: 1px solid #0b1423;
+    border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #6baaff, #477ec0);
+}
+
+*::-webkit-scrollbar-corner {
+    background: #0b1423;
 }
 
 body::before {
@@ -52,9 +84,7 @@ body::before {
     background-size: 42px 42px;
 }
 
-/* ==========================================
-   SIDEBAR
-   ========================================== */
+/* SIDEBAR */
 
 .sidebar {
     position: fixed;
@@ -73,9 +103,7 @@ body::before {
     backdrop-filter: blur(18px);
 }
 
-/* ==========================================
-   PREMIUM SEARCH BAR
-   ========================================== */
+/* SEARCH BAR */
 
 .search-box {
     position: relative;
@@ -135,7 +163,6 @@ body::before {
     font-family: inherit;
     font-size: 12.5px;
     font-weight: 450;
-    letter-spacing: .15px;
 }
 
 .search-input::placeholder {
@@ -195,12 +222,9 @@ body::before {
     margin: 10px 5px 0;
     color: #8da6c8;
     font-size: 10.5px;
-    letter-spacing: .2px;
 }
 
-/* ==========================================
-   TOPIC LIST
-   ========================================== */
+/* TOPIC LIST */
 
 .topic-list {
     flex: 1;
@@ -211,21 +235,23 @@ body::before {
 }
 
 .topic-list::-webkit-scrollbar {
-    width: 4px;
+    width: 5px;
+}
+
+.topic-list::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 .topic-list::-webkit-scrollbar-thumb {
-    background: rgba(120,160,220,.18);
+    background: #293f5c;
     border-radius: 20px;
 }
 
 .topic-list::-webkit-scrollbar-thumb:hover {
-    background: rgba(120,160,220,.35);
+    background: #568ac7;
 }
 
-/* ==========================================
-   TOPIC LINKS
-   ========================================== */
+/* TOPIC LINKS */
 
 .topic-link {
     position: relative;
@@ -240,11 +266,7 @@ body::before {
     text-decoration: none;
     font-size: 12px;
     line-height: 1.45;
-    transition:
-        color .2s ease,
-        background .2s ease,
-        border-color .2s ease,
-        transform .2s ease;
+    transition: .2s ease;
 }
 
 .topic-link:hover {
@@ -256,11 +278,7 @@ body::before {
 
 .topic-link.active {
     color: #a4ceff;
-    background: linear-gradient(
-        100deg,
-        rgba(65,135,240,.18),
-        rgba(65,135,240,.055)
-    );
+    background: linear-gradient(100deg, rgba(65,135,240,.18), rgba(65,135,240,.055));
     border-color: rgba(101,165,255,.15);
     box-shadow: inset 0 0 15px rgba(65,135,240,.035);
 }
@@ -289,9 +307,7 @@ body::before {
     font-weight: 550;
 }
 
-/* ==========================================
-   FILE ICONS
-   ========================================== */
+/* FILE ICONS */
 
 .file-icon {
     display: flex;
@@ -317,9 +333,7 @@ body::before {
     color: #91c2ff;
 }
 
-/* ==========================================
-   CATEGORY FOLDERS
-   ========================================== */
+/* CATEGORY FOLDERS */
 
 .category {
     margin: 4px 0;
@@ -357,8 +371,6 @@ body::before {
     color: #d3e5ff;
 }
 
-/* Folder icon */
-
 .folder-icon {
     display: flex;
     align-items: center;
@@ -379,16 +391,12 @@ body::before {
     color: #a5ceff;
 }
 
-/* Category number */
-
 .folder-number {
     color: #6f85a4;
     font-size: 9px;
     font-weight: 700;
     letter-spacing: .4px;
 }
-
-/* Category title */
 
 .category-title {
     min-width: 0;
@@ -397,8 +405,6 @@ body::before {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
-/* Lesson count */
 
 .category-count {
     display: flex;
@@ -415,8 +421,6 @@ body::before {
     font-weight: 600;
 }
 
-/* Chevron */
-
 .chevron {
     color: #7185a2;
     font-size: 17px;
@@ -429,9 +433,7 @@ body::before {
     color: #88baff;
 }
 
-/* ==========================================
-   NESTED LESSONS
-   ========================================== */
+/* NESTED LESSONS */
 
 .category-items {
     display: none;
@@ -462,9 +464,7 @@ body::before {
     background: rgba(67,133,231,.13);
 }
 
-/* ==========================================
-   SEARCH MATCHES
-   ========================================== */
+/* SEARCH MATCHES */
 
 .category.search-match .category-items {
     display: block;
@@ -486,9 +486,7 @@ body::before {
     line-height: 1.7;
 }
 
-/* ==========================================
-   RESIZE HANDLE
-   ========================================== */
+/* RESIZE HANDLE */
 
 .resize-handle {
     position: fixed;
@@ -505,9 +503,7 @@ body::before {
     background: rgba(91,155,255,.35);
 }
 
-/* ==========================================
-   MAIN AREA
-   ========================================== */
+/* MAIN AREA */
 
 .main-area {
     position: fixed;
@@ -520,9 +516,7 @@ body::before {
     min-width: 0;
 }
 
-/* ==========================================
-   TOP NAVIGATION
-   ========================================== */
+/* TOP NAVIGATION */
 
 .top-nav {
     position: relative;
@@ -577,9 +571,7 @@ body::before {
     background: var(--blue);
 }
 
-/* ==========================================
-   IFRAME WORKSPACE
-   ========================================== */
+/* IFRAME WORKSPACE */
 
 .workspace {
     position: relative;
@@ -599,9 +591,7 @@ body::before {
     color-scheme: dark;
 }
 
-/* ==========================================
-   RESPONSIVE DESIGN
-   ========================================== */
+/* RESPONSIVE */
 
 @media (max-width: 700px) {
     :root {
@@ -686,9 +676,7 @@ body::before {
 
 <aside class="sidebar">
 
-    <!-- SEARCH -->
     <div class="search-box" id="searchBox">
-
         <div class="search-container">
 
             <svg class="search-icon"
@@ -718,14 +706,11 @@ body::before {
             >×</button>
 
             <span class="search-shortcut">/</span>
-
         </div>
 
         <div class="search-status" id="searchStatus"></div>
-
     </div>
 
-    <!-- TOPIC LIST -->
     <ul class="topic-list" id="topicList"></ul>
 
 </aside>
@@ -743,7 +728,6 @@ body::before {
     </nav>
 
     <section class="workspace">
-
         <iframe
             class="topic-frame"
             id="topicFrame"
@@ -751,16 +735,13 @@ body::before {
             src="getting-started.html"
             title="C Notes content"
         ></iframe>
-
     </section>
 
 </main>
 
 <script>
 
-/* ==========================================
-   C NOTES DIRECTORY
-   ========================================== */
+/* C NOTES DIRECTORY */
 
 const topicGroups = [
 
@@ -777,26 +758,10 @@ const topicGroups = [
         number: "01",
         title: "Introduction to C",
         topics: [
-            {
-                title: "History of C",
-                file: "history-of-c.html",
-                keywords: "history origin development dennis ritchie"
-            },
-            {
-                title: "Features of C",
-                file: "features-of-c.html",
-                keywords: "features characteristics portability efficiency"
-            },
-            {
-                title: "How C Programs Work",
-                file: "how-c-programs-work.html",
-                keywords: "program source code execution compiler"
-            },
-            {
-                title: "C Standards",
-                file: "c-standards.html",
-                keywords: "ansi iso c89 c90 c99 c11 c17 c23"
-            }
+            { title: "History of C", file: "history-of-c.html", keywords: "history origin development dennis ritchie" },
+            { title: "Features of C", file: "features-of-c.html", keywords: "features characteristics portability efficiency" },
+            { title: "How C Programs Work", file: "how-c-programs-work.html", keywords: "program source code execution compiler" },
+            { title: "C Standards", file: "c-standards.html", keywords: "ansi iso c89 c90 c99 c11 c17 c23" }
         ]
     },
 
@@ -805,41 +770,13 @@ const topicGroups = [
         number: "02",
         title: "C Fundamentals",
         topics: [
-            {
-                title: "Variables and Data Types",
-                file: "variables-and-data-types.html",
-                keywords: "variables data types int float char double declaration"
-            },
-            {
-                title: "Operators",
-                file: "operators.html",
-                keywords: "arithmetic relational logical assignment"
-            },
-            {
-                title: "Conditional Statements",
-                file: "conditional-statements.html",
-                keywords: "if else else if switch decision condition"
-            },
-            {
-                title: "Loops",
-                file: "loops.html",
-                keywords: "for while do while iteration repetition"
-            },
-            {
-                title: "Functions",
-                file: "functions.html",
-                keywords: "function parameter argument return"
-            },
-            {
-                title: "Recursion",
-                file: "recursion.html",
-                keywords: "recursive function base case call stack"
-            },
-            {
-                title: "Scope and Storage Classes",
-                file: "scope-and-storage-classes.html",
-                keywords: "scope local global auto static extern register lifetime"
-            }
+            { title: "Variables and Data Types", file: "variables-and-data-types.html", keywords: "variables data types int float char double declaration" },
+            { title: "Operators", file: "operators.html", keywords: "arithmetic relational logical assignment" },
+            { title: "Conditional Statements", file: "conditional-statements.html", keywords: "if else else if switch decision condition" },
+            { title: "Loops", file: "loops.html", keywords: "for while do while iteration repetition" },
+            { title: "Functions", file: "functions.html", keywords: "function parameter argument return" },
+            { title: "Recursion", file: "recursion.html", keywords: "recursive function base case call stack" },
+            { title: "Scope and Storage Classes", file: "scope-and-storage-classes.html", keywords: "scope local global auto static extern register lifetime" }
         ]
     },
 
@@ -848,36 +785,12 @@ const topicGroups = [
         number: "03",
         title: "Arrays and Strings",
         topics: [
-            {
-                title: "One-Dimensional Arrays",
-                file: "one-dimensional-arrays.html",
-                keywords: "array single dimension index elements"
-            },
-            {
-                title: "Multidimensional Arrays",
-                file: "multidimensional-arrays.html",
-                keywords: "two dimensional 2d matrix rows columns"
-            },
-            {
-                title: "Character Arrays",
-                file: "character-arrays.html",
-                keywords: "char character array"
-            },
-            {
-                title: "String Representation",
-                file: "string-representation.html",
-                keywords: "string representation characters"
-            },
-            {
-                title: "Null Terminators",
-                file: "null-terminators.html",
-                keywords: "null terminator zero character string end"
-            },
-            {
-                title: "Manual String Operations",
-                file: "manual-string-operations.html",
-                keywords: "string length copy compare concatenate manual"
-            }
+            { title: "One-Dimensional Arrays", file: "one-dimensional-arrays.html", keywords: "array single dimension index elements" },
+            { title: "Multidimensional Arrays", file: "multidimensional-arrays.html", keywords: "two dimensional 2d matrix rows columns" },
+            { title: "Character Arrays", file: "character-arrays.html", keywords: "char character array" },
+            { title: "String Representation", file: "string-representation.html", keywords: "string representation characters" },
+            { title: "Null Terminators", file: "null-terminators.html", keywords: "null terminator zero character string end" },
+            { title: "Manual String Operations", file: "manual-string-operations.html", keywords: "string length copy compare concatenate manual" }
         ]
     },
 
@@ -886,61 +799,17 @@ const topicGroups = [
         number: "04",
         title: "Pointers",
         topics: [
-            {
-                title: "Pointer Fundamentals",
-                file: "pointer-fundamentals.html",
-                keywords: "pointer basics introduction memory"
-            },
-            {
-                title: "Address and Dereferencing",
-                file: "address-and-dereferencing.html",
-                keywords: "address operator dereference ampersand asterisk"
-            },
-            {
-                title: "Pointer Arithmetic",
-                file: "pointer-arithmetic.html",
-                keywords: "pointer increment decrement addition subtraction"
-            },
-            {
-                title: "Pointers and Arrays",
-                file: "pointers-and-arrays.html",
-                keywords: "array pointer indexing"
-            },
-            {
-                title: "Pointers and Strings",
-                file: "pointers-and-strings.html",
-                keywords: "string pointer character"
-            },
-            {
-                title: "Pointer to Pointer",
-                file: "pointer-to-pointer.html",
-                keywords: "double pointer multiple indirection"
-            },
-            {
-                title: "Array of Pointers",
-                file: "array-of-pointers.html",
-                keywords: "pointer array collection"
-            },
-            {
-                title: "Pointer to Array",
-                file: "pointer-to-array.html",
-                keywords: "array pointer declaration"
-            },
-            {
-                title: "Function Pointers",
-                file: "function-pointers.html",
-                keywords: "function pointer callback"
-            },
-            {
-                title: "Void Pointers",
-                file: "void-pointers.html",
-                keywords: "void generic pointer"
-            },
-            {
-                title: "Constant Pointers",
-                file: "constant-pointers.html",
-                keywords: "const pointer constant"
-            }
+            { title: "Pointer Fundamentals", file: "pointer-fundamentals.html", keywords: "pointer basics introduction memory" },
+            { title: "Address and Dereferencing", file: "address-and-dereferencing.html", keywords: "address operator dereference ampersand asterisk" },
+            { title: "Pointer Arithmetic", file: "pointer-arithmetic.html", keywords: "pointer increment decrement addition subtraction" },
+            { title: "Pointers and Arrays", file: "pointers-and-arrays.html", keywords: "array pointer indexing" },
+            { title: "Pointers and Strings", file: "pointers-and-strings.html", keywords: "string pointer character" },
+            { title: "Pointer to Pointer", file: "pointer-to-pointer.html", keywords: "double pointer multiple indirection" },
+            { title: "Array of Pointers", file: "array-of-pointers.html", keywords: "pointer array collection" },
+            { title: "Pointer to Array", file: "pointer-to-array.html", keywords: "array pointer declaration" },
+            { title: "Function Pointers", file: "function-pointers.html", keywords: "function pointer callback" },
+            { title: "Void Pointers", file: "void-pointers.html", keywords: "void generic pointer" },
+            { title: "Constant Pointers", file: "constant-pointers.html", keywords: "const pointer constant" }
         ]
     },
 
@@ -949,51 +818,15 @@ const topicGroups = [
         number: "05",
         title: "Memory Management",
         topics: [
-            {
-                title: "Stack and Heap",
-                file: "stack-and-heap.html",
-                keywords: "stack heap memory regions"
-            },
-            {
-                title: "Static and Automatic Memory",
-                file: "static-and-automatic-memory.html",
-                keywords: "static automatic storage duration"
-            },
-            {
-                title: "Dynamic Memory Allocation",
-                file: "dynamic-memory-allocation.html",
-                keywords: "malloc calloc realloc free allocation"
-            },
-            {
-                title: "Memory Layout",
-                file: "memory-layout.html",
-                keywords: "memory segments layout text data bss"
-            },
-            {
-                title: "Memory Alignment",
-                file: "memory-alignment.html",
-                keywords: "alignment address boundary"
-            },
-            {
-                title: "Structure Padding",
-                file: "structure-padding.html",
-                keywords: "struct padding memory layout"
-            },
-            {
-                title: "Memory Leaks",
-                file: "memory-leaks.html",
-                keywords: "leak allocation free"
-            },
-            {
-                title: "Dangling Pointers",
-                file: "dangling-pointers.html",
-                keywords: "dangling pointer invalid reference"
-            },
-            {
-                title: "Memory Fragmentation",
-                file: "memory-fragmentation.html",
-                keywords: "fragmentation internal external memory"
-            }
+            { title: "Stack and Heap", file: "stack-and-heap.html", keywords: "stack heap memory regions" },
+            { title: "Static and Automatic Memory", file: "static-and-automatic-memory.html", keywords: "static automatic storage duration" },
+            { title: "Dynamic Memory Allocation", file: "dynamic-memory-allocation.html", keywords: "malloc calloc realloc free allocation" },
+            { title: "Memory Layout", file: "memory-layout.html", keywords: "memory segments layout text data bss" },
+            { title: "Memory Alignment", file: "memory-alignment.html", keywords: "alignment address boundary" },
+            { title: "Structure Padding", file: "structure-padding.html", keywords: "struct padding memory layout" },
+            { title: "Memory Leaks", file: "memory-leaks.html", keywords: "leak allocation free" },
+            { title: "Dangling Pointers", file: "dangling-pointers.html", keywords: "dangling pointer invalid reference" },
+            { title: "Memory Fragmentation", file: "memory-fragmentation.html", keywords: "fragmentation internal external memory" }
         ]
     },
 
@@ -1002,56 +835,16 @@ const topicGroups = [
         number: "06",
         title: "Data Representation",
         topics: [
-            {
-                title: "Binary and Hexadecimal",
-                file: "binary-and-hexadecimal.html",
-                keywords: "binary hexadecimal base 2 base 16"
-            },
-            {
-                title: "Integer Representation",
-                file: "integer-representation.html",
-                keywords: "integer number representation"
-            },
-            {
-                title: "Signed and Unsigned Types",
-                file: "signed-and-unsigned-types.html",
-                keywords: "signed unsigned integer"
-            },
-            {
-                title: "Two's Complement",
-                file: "twos-complement.html",
-                keywords: "twos complement negative numbers"
-            },
-            {
-                title: "Endianness",
-                file: "endianness.html",
-                keywords: "big endian little endian byte order"
-            },
-            {
-                title: "Type Sizes",
-                file: "type-sizes.html",
-                keywords: "sizeof size bytes integer"
-            },
-            {
-                title: "Type Conversion",
-                file: "type-conversion.html",
-                keywords: "casting conversion implicit explicit"
-            },
-            {
-                title: "Bit Fields",
-                file: "bit-fields.html",
-                keywords: "bit field structure"
-            },
-            {
-                title: "Unions",
-                file: "unions.html",
-                keywords: "union shared memory"
-            },
-            {
-                title: "Structures",
-                file: "structures.html",
-                keywords: "struct member aggregate"
-            }
+            { title: "Binary and Hexadecimal", file: "binary-and-hexadecimal.html", keywords: "binary hexadecimal base 2 base 16" },
+            { title: "Integer Representation", file: "integer-representation.html", keywords: "integer number representation" },
+            { title: "Signed and Unsigned Types", file: "signed-and-unsigned-types.html", keywords: "signed unsigned integer" },
+            { title: "Two's Complement", file: "twos-complement.html", keywords: "twos complement negative numbers" },
+            { title: "Endianness", file: "endianness.html", keywords: "big endian little endian byte order" },
+            { title: "Type Sizes", file: "type-sizes.html", keywords: "sizeof size bytes integer" },
+            { title: "Type Conversion", file: "type-conversion.html", keywords: "casting conversion implicit explicit" },
+            { title: "Bit Fields", file: "bit-fields.html", keywords: "bit field structure" },
+            { title: "Unions", file: "unions.html", keywords: "union shared memory" },
+            { title: "Structures", file: "structures.html", keywords: "struct member aggregate" }
         ]
     },
 
@@ -1060,56 +853,16 @@ const topicGroups = [
         number: "07",
         title: "Bitwise Programming",
         topics: [
-            {
-                title: "Bitwise AND",
-                file: "bitwise-and.html",
-                keywords: "and ampersand bit operator"
-            },
-            {
-                title: "Bitwise OR",
-                file: "bitwise-or.html",
-                keywords: "or pipe bit operator"
-            },
-            {
-                title: "Bitwise XOR",
-                file: "bitwise-xor.html",
-                keywords: "xor exclusive or"
-            },
-            {
-                title: "Bitwise NOT",
-                file: "bitwise-not.html",
-                keywords: "not complement inversion"
-            },
-            {
-                title: "Left and Right Shifts",
-                file: "left-and-right-shifts.html",
-                keywords: "shift left right bit"
-            },
-            {
-                title: "Bit Masking",
-                file: "bit-masking.html",
-                keywords: "mask bit mask"
-            },
-            {
-                title: "Setting Bits",
-                file: "setting-bits.html",
-                keywords: "set bit turn on"
-            },
-            {
-                title: "Clearing Bits",
-                file: "clearing-bits.html",
-                keywords: "clear bit turn off"
-            },
-            {
-                title: "Toggling Bits",
-                file: "toggling-bits.html",
-                keywords: "toggle flip bit"
-            },
-            {
-                title: "Checking Bits",
-                file: "checking-bits.html",
-                keywords: "check test bit"
-            }
+            { title: "Bitwise AND", file: "bitwise-and.html", keywords: "and ampersand bit operator" },
+            { title: "Bitwise OR", file: "bitwise-or.html", keywords: "or pipe bit operator" },
+            { title: "Bitwise XOR", file: "bitwise-xor.html", keywords: "xor exclusive or" },
+            { title: "Bitwise NOT", file: "bitwise-not.html", keywords: "not complement inversion" },
+            { title: "Left and Right Shifts", file: "left-and-right-shifts.html", keywords: "shift left right bit" },
+            { title: "Bit Masking", file: "bit-masking.html", keywords: "mask bit mask" },
+            { title: "Setting Bits", file: "setting-bits.html", keywords: "set bit turn on" },
+            { title: "Clearing Bits", file: "clearing-bits.html", keywords: "clear bit turn off" },
+            { title: "Toggling Bits", file: "toggling-bits.html", keywords: "toggle flip bit" },
+            { title: "Checking Bits", file: "checking-bits.html", keywords: "check test bit" }
         ]
     },
 
@@ -1118,80 +871,26 @@ const topicGroups = [
         number: "08",
         title: "Advanced C",
         topics: [
-            {
-                title: "Preprocessor",
-                file: "preprocessor.html",
-                keywords: "preprocessing directives"
-            },
-            {
-                title: "Macros",
-                file: "macros.html",
-                keywords: "define macro function like"
-            },
-            {
-                title: "Header Files",
-                file: "header-files.html",
-                keywords: "include header h file"
-            },
-            {
-                title: "Multiple Source Files",
-                file: "multiple-source-files.html",
-                keywords: "source files modular programming"
-            },
-            {
-                title: "Compilation Process",
-                file: "compilation-process.html",
-                keywords: "compile preprocessing assembly object"
-            },
-            {
-                title: "Linking",
-                file: "linking.html",
-                keywords: "linker symbols object files"
-            },
-            {
-                title: "Static and External Linkage",
-                file: "static-and-external-linkage.html",
-                keywords: "static extern internal external linkage"
-            },
-            {
-                title: "const",
-                file: "const.html",
-                keywords: "constant qualifier read only"
-            },
-            {
-                title: "volatile",
-                file: "volatile.html",
-                keywords: "volatile qualifier memory"
-            },
-            {
-                title: "restrict",
-                file: "restrict.html",
-                keywords: "restrict pointer qualifier"
-            },
-            {
-                title: "Undefined Behavior",
-                file: "undefined-behavior.html",
-                keywords: "undefined behavior compiler"
-            },
-            {
-                title: "Strict Aliasing",
-                file: "strict-aliasing.html",
-                keywords: "aliasing type access"
-            },
-            {
-                title: "Alignment Requirements",
-                file: "alignment-requirements.html",
-                keywords: "alignment requirements object"
-            }
+            { title: "Preprocessor", file: "preprocessor.html", keywords: "preprocessing directives" },
+            { title: "Macros", file: "macros.html", keywords: "define macro function like" },
+            { title: "Header Files", file: "header-files.html", keywords: "include header h file" },
+            { title: "Multiple Source Files", file: "multiple-source-files.html", keywords: "source files modular programming" },
+            { title: "Compilation Process", file: "compilation-process.html", keywords: "compile preprocessing assembly object" },
+            { title: "Linking", file: "linking.html", keywords: "linker symbols object files" },
+            { title: "Static and External Linkage", file: "static-and-external-linkage.html", keywords: "static extern internal external linkage" },
+            { title: "const", file: "const.html", keywords: "constant qualifier read only" },
+            { title: "volatile", file: "volatile.html", keywords: "volatile qualifier memory" },
+            { title: "restrict", file: "restrict.html", keywords: "restrict pointer qualifier" },
+            { title: "Undefined Behavior", file: "undefined-behavior.html", keywords: "undefined behavior compiler" },
+            { title: "Strict Aliasing", file: "strict-aliasing.html", keywords: "aliasing type access" },
+            { title: "Alignment Requirements", file: "alignment-requirements.html", keywords: "alignment requirements object" }
         ]
     }
 
 ];
 
 
-/* ==========================================
-   ELEMENT REFERENCES
-   ========================================== */
+/* ELEMENT REFERENCES */
 
 const topicList = document.getElementById("topicList");
 const searchInput = document.getElementById("topicSearch");
@@ -1204,14 +903,11 @@ let currentTopic = "getting-started.html";
 let searchActive = false;
 
 
-/* ==========================================
-   CREATE TOPIC LINK
-   ========================================== */
+/* CREATE TOPIC LINK */
 
 function createTopicLink(topic, standalone = false) {
 
     const li = document.createElement("li");
-
     const link = document.createElement("a");
 
     link.className = "topic-link";
@@ -1220,20 +916,14 @@ function createTopicLink(topic, standalone = false) {
     link.dataset.file = topic.file;
 
     if (!standalone) {
-
         const icon = document.createElement("span");
-
         icon.className = "file-icon";
         icon.textContent = "↳";
-
         link.appendChild(icon);
-
     }
 
     const text = document.createElement("span");
-
     text.textContent = topic.title;
-
     link.appendChild(text);
 
     if (topic.file === currentTopic) {
@@ -1241,11 +931,8 @@ function createTopicLink(topic, standalone = false) {
     }
 
     link.addEventListener("click", () => {
-
         currentTopic = topic.file;
-
         updateActiveTopic();
-
     });
 
     li.appendChild(link);
@@ -1254,9 +941,7 @@ function createTopicLink(topic, standalone = false) {
 }
 
 
-/* ==========================================
-   UPDATE ACTIVE TOPIC
-   ========================================== */
+/* UPDATE ACTIVE TOPIC */
 
 function updateActiveTopic() {
 
@@ -1272,77 +957,59 @@ function updateActiveTopic() {
 }
 
 
-/* ==========================================
-   CREATE CATEGORY
-   ========================================== */
+/* CREATE CATEGORY */
 
 function createCategory(group, matchingTopics = null, searchMode = false) {
 
     const category = document.createElement("li");
-
     category.className = "category";
 
     const heading = document.createElement("button");
-
     heading.className = "category-heading";
     heading.type = "button";
 
     const folder = document.createElement("span");
-
     folder.className = "folder-icon";
     folder.textContent = "▰";
 
     const number = document.createElement("span");
-
     number.className = "folder-number";
     number.textContent = group.number;
 
     const title = document.createElement("span");
-
     title.className = "category-title";
     title.textContent = group.title;
 
     const count = document.createElement("span");
-
     count.className = "category-count";
-
     count.textContent = searchMode
         ? matchingTopics.length
         : group.topics.length;
 
     const arrow = document.createElement("span");
-
     arrow.className = "chevron";
     arrow.textContent = "›";
 
     heading.append(folder, number, title, count, arrow);
 
     const items = document.createElement("ul");
-
     items.className = "category-items";
 
     const visibleTopics = matchingTopics || group.topics;
 
     visibleTopics.forEach(topic => {
-
         items.appendChild(createTopicLink(topic));
-
     });
 
     heading.addEventListener("click", () => {
-
         category.classList.toggle("open");
-
     });
 
     category.append(heading, items);
 
     if (searchMode) {
-
         category.classList.add("open", "search-match");
-
     } else {
-
         const hasActiveTopic = group.topics.some(
             topic => topic.file === currentTopic
         );
@@ -1350,16 +1017,13 @@ function createCategory(group, matchingTopics = null, searchMode = false) {
         if (hasActiveTopic) {
             category.classList.add("open");
         }
-
     }
 
     return category;
 }
 
 
-/* ==========================================
-   NORMAL SIDEBAR
-   ========================================== */
+/* NORMAL SIDEBAR */
 
 function renderNormalSidebar() {
 
@@ -1370,7 +1034,6 @@ function renderNormalSidebar() {
         if (group.type === "standalone") {
 
             const item = createTopicLink(group, true);
-
             item.classList.add("standalone-link");
 
             topicList.appendChild(item);
@@ -1378,9 +1041,7 @@ function renderNormalSidebar() {
         }
 
         if (group.type === "category") {
-
             topicList.appendChild(createCategory(group));
-
         }
 
     });
@@ -1390,9 +1051,7 @@ function renderNormalSidebar() {
 }
 
 
-/* ==========================================
-   SEARCH RESULTS
-   ========================================== */
+/* SEARCH RESULTS */
 
 function renderSearchResults(query) {
 
@@ -1415,11 +1074,9 @@ function renderSearchResults(query) {
             if (content.includes(search)) {
 
                 const item = createTopicLink(group, true);
-
                 item.classList.add("standalone-link");
 
                 topicList.appendChild(item);
-
                 totalResults++;
 
             }
@@ -1455,20 +1112,17 @@ function renderSearchResults(query) {
 
     });
 
-
     if (totalResults === 0) {
 
         const empty = document.createElement("li");
 
         empty.className = "no-results";
-
         empty.textContent =
             "No matching topics found. Try another keyword.";
 
         topicList.appendChild(empty);
 
     }
-
 
     searchStatus.style.display = "block";
 
@@ -1481,9 +1135,7 @@ function renderSearchResults(query) {
 }
 
 
-/* ==========================================
-   HANDLE SEARCH
-   ========================================== */
+/* HANDLE SEARCH */
 
 function handleSearch() {
 
@@ -1496,15 +1148,10 @@ function handleSearch() {
     searchActive = Boolean(query);
 
     if (searchActive) {
-
         renderSearchResults(query);
-
     } else {
-
         searchStatus.style.display = "none";
-
         renderNormalSidebar();
-
     }
 
 }
@@ -1512,9 +1159,7 @@ function handleSearch() {
 searchInput.addEventListener("input", handleSearch);
 
 
-/* ==========================================
-   CLEAR SEARCH
-   ========================================== */
+/* CLEAR SEARCH */
 
 clearSearch.addEventListener("click", () => {
 
@@ -1527,9 +1172,7 @@ clearSearch.addEventListener("click", () => {
 });
 
 
-/* ==========================================
-   IFRAME NAVIGATION SYNC
-   ========================================== */
+/* IFRAME NAVIGATION SYNC */
 
 topicFrame.addEventListener("load", () => {
 
@@ -1556,29 +1199,21 @@ topicFrame.addEventListener("load", () => {
             currentTopic = filename;
 
             if (searchActive) {
-
                 renderSearchResults(searchInput.value);
-
             } else {
-
                 renderNormalSidebar();
-
             }
 
         }
 
     } catch (error) {
-
         // Ignore pages outside this site's origin.
-
     }
 
 });
 
 
-/* ==========================================
-   KEYBOARD SHORTCUTS
-   ========================================== */
+/* KEYBOARD SHORTCUTS */
 
 document.addEventListener("keydown", event => {
 
@@ -1590,7 +1225,6 @@ document.addEventListener("keydown", event => {
     if (event.key === "/" && !typing) {
 
         event.preventDefault();
-
         searchInput.focus();
 
     }
@@ -1598,9 +1232,7 @@ document.addEventListener("keydown", event => {
     if (event.key === "Escape" && active === searchInput) {
 
         searchInput.value = "";
-
         handleSearch();
-
         searchInput.blur();
 
     }
@@ -1608,9 +1240,7 @@ document.addEventListener("keydown", event => {
 });
 
 
-/* ==========================================
-   SIDEBAR RESIZING
-   ========================================== */
+/* SIDEBAR RESIZING */
 
 const resizeHandle = document.getElementById("resizeHandle");
 
@@ -1625,11 +1255,9 @@ resizeHandle.addEventListener("pointerdown", event => {
     resizeHandle.setPointerCapture(event.pointerId);
 
     document.body.style.cursor = "col-resize";
-
     document.body.style.userSelect = "none";
 
 });
-
 
 resizeHandle.addEventListener("pointermove", event => {
 
@@ -1647,7 +1275,6 @@ resizeHandle.addEventListener("pointermove", event => {
 
 });
 
-
 function stopResizing() {
 
     resizing = false;
@@ -1655,19 +1282,15 @@ function stopResizing() {
     resizeHandle.classList.remove("dragging");
 
     document.body.style.cursor = "";
-
     document.body.style.userSelect = "";
 
 }
 
 resizeHandle.addEventListener("pointerup", stopResizing);
-
 resizeHandle.addEventListener("pointercancel", stopResizing);
 
 
-/* ==========================================
-   INITIALISE
-   ========================================== */
+/* INITIALISE */
 
 renderNormalSidebar();
 
