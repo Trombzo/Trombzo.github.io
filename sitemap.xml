@@ -5,21 +5,83 @@
     xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
     xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 
+    <!-- Homepage -->
     <url>
         <loc>https://trombzo.github.io/</loc>
     </url>
 
+    <!-- About page and profile image -->
     <url>
         <loc>https://trombzo.github.io/about/</loc>
-
         <image:image>
             <image:loc>https://trombzo.github.io/trombzo-profile.svg</image:loc>
             <image:title>Trombzo</image:title>
         </image:image>
     </url>
 
+    <!-- C Notes homepage -->
     <url>
         <loc>https://trombzo.github.io/c/</loc>
     </url>
+
+    <!-- C Tutorials -->
+    <url><loc>https://trombzo.github.io/c/address-and-dereferencing.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/array-of-pointers.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/binary-and-hexadecimal.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/bit-fields.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/bit-masking.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/bitwise-and.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/bitwise-not.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/bitwise-or.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/bitwise-xor.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/c-standards.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/character-arrays.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/checking-bits.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/clearing-bits.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/conditional-statements.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/constant-pointers.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/dangling-pointers.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/dynamic-memory-allocation.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/endianness.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/features-of-c.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/function-pointers.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/functions.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/getting-started.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/history-of-c.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/how-c-programs-work.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/integer-representation.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/left-and-right-shifts.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/loops.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/manual-string-operations.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/memory-alignment.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/memory-fragmentation.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/memory-layout.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/memory-leaks.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/multidimensional-arrays.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/null-terminators.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/one-dimensional-arrays.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/operators.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/pointer-arithmetic.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/pointer-fundamentals.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/pointer-to-array.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/pointer-to-pointer.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/pointers-and-arrays.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/pointers-and-strings.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/recursion.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/scope-and-storage-classes.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/setting-bits.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/signed-and-unsigned-types.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/stack-and-heap.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/static-and-automatic-memory.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/string-representation.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/structure-padding.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/structures.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/toggling-bits.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/twos-complement.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/type-conversion.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/type-sizes.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/unions.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/variables-and-data-types.html</loc></url>
+    <url><loc>https://trombzo.github.io/c/void-pointers.html</loc></url>
 
 </urlset>
