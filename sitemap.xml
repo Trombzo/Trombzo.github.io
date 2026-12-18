@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 
 <urlset
@@ -16,6 +17,11 @@
             <image:loc>https://trombzo.github.io/trombzo-profile.svg</image:loc>
             <image:title>Trombzo</image:title>
         </image:image>
+    </url>
+
+    <!-- Privacy Policy -->
+    <url>
+        <loc>https://trombzo.github.io/privacy-policy/</loc>
     </url>
 
     <!-- C Notes homepage -->
