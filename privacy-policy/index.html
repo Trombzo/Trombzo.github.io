@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Privacy Policy | Trombzo</title>
+    <meta name="description" content="Read the Trombzo Privacy Policy to understand hosting, cookies, third-party services, and how Google AdSense may use information when advertisements are enabled.">
+    <meta name="theme-color" content="#090c12">
+
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link rel="apple-touch-icon" href="/favicon.png">
+
+    <meta property="og:title" content="Privacy Policy | Trombzo">
+    <meta property="og:description" content="Learn how Trombzo handles visitor information, cookies, hosting services, and advertising technologies.">
+    <meta property="og:image" content="https://trombzo.github.io/trombzo-profile.svg">
+    <meta property="og:url" content="https://trombzo.github.io/privacy-policy/">
+    <meta property="og:type" content="website">
+
+    <style>
+        :root {
+            --bg: #090c12;
+            --surface: #111823;
+            --surface2: #151f2c;
+            --border: #263344;
+            --text: #f1f5fb;
+            --muted: #98a6b8;
+            --blue: #3998ff;
+            --blue-light: #80bdff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: linear-gradient(to bottom, black, transparent 85%);
+        }
+        a { color: var(--blue-light); text-decoration: none; }
+        a:hover { color: var(--text); }
+
+        /* Keep the same site navigation style used by the other Trombzo pages. */
+        .site-header {
+            width: min(1100px, 92%);
+            margin: 22px auto;
+            padding: 12px 16px 12px 23px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15,22,33,.88);
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 14px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            position: relative;
+            z-index: 5;
+        }
+        .logo { color: var(--text); font-size: 22px; font-weight: 800; letter-spacing: -1px; }
+        .nav-menu { display: flex; align-items: center; gap: 6px; }
+        .nav-menu a {
+            position: relative;
+            padding: 10px 17px;
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            transition: .25s ease;
+        }
+        .nav-menu a:hover { color: var(--text); background: rgba(57,152,255,.10); transform: translateY(-2px); }
+        .nav-menu a.active { color: var(--blue-light); background: rgba(57,152,255,.13); }
+        .nav-menu a.active::after {
+            content: ""; position: absolute; bottom: 3px; left: 50%; width: 15px; height: 2px;
+            background: var(--blue); border-radius: 5px; transform: translateX(-50%);
+        }
+
+        main { width: min(900px, 90%); margin: 76px auto 100px; }
+        .page-intro { padding-bottom: 35px; border-bottom: 1px solid var(--border); }
+        .eyebrow { color: var(--blue-light); font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+        h1 { margin: 18px 0 16px; font-size: clamp(38px, 6vw, 58px); line-height: 1.1; letter-spacing: -2.5px; }
+        h1 span { color: var(--blue); }
+        .intro-text { max-width: 720px; color: var(--muted); font-size: 14px; line-height: 1.9; }
+        .updated { display: inline-block; margin-top: 20px; padding: 8px 11px; color: var(--blue-light); background: rgba(57,152,255,.09); border: 1px solid rgba(57,152,255,.2); border-radius: 7px; font-size: 11px; }
+
+        .policy-content { padding-top: 12px; }
+        .policy-section { padding: 29px 0; border-bottom: 1px solid var(--border); }
+        .policy-section h2 { margin-bottom: 13px; font-size: 19px; letter-spacing: -.35px; }
+        .policy-section h3 { margin: 19px 0 8px; color: var(--blue-light); font-size: 14px; }
+        .policy-section p, .policy-section li { color: var(--muted); font-size: 13px; line-height: 1.95; }
+        .policy-section p + p { margin-top: 11px; }
+        .policy-section ul { padding-left: 21px; margin: 10px 0 0; }
+        .policy-section li { padding-left: 4px; margin: 5px 0; }
+        .note {
+            margin-top: 15px; padding: 16px 18px; background: #111a27;
+            border: 1px solid var(--border); border-left: 3px solid var(--blue);
+            border-radius: 9px;
+        }
+        .note p { margin: 0 !important; }
+        .closing { margin-top: 35px; padding: 22px; background: linear-gradient(145deg, #131d2a, #0e141e); border: 1px solid var(--border); border-radius: 12px; }
+        .closing h2 { margin-bottom: 9px; font-size: 17px; }
+        .closing p { color: var(--muted); font-size: 13px; line-height: 1.9; }
+        footer {
+            width: min(900px, 90%); margin: auto; border-top: 1px solid var(--border);
+            padding: 25px 0; color: var(--muted); font-size: 12px;
+            display: flex; justify-content: space-between; gap: 15px;
+        }
+        .footer-links { display: flex; flex-wrap: wrap; gap: 17px; }
+        .footer-links a { color: var(--muted); }
+        .footer-links a:hover { color: var(--blue-light); }
+
+        @media (max-width: 550px) {
+            .site-header { width: 94%; padding: 11px; }
+            .logo { font-size: 19px; }
+            .nav-menu { gap: 2px; }
+            .nav-menu a { padding: 9px 10px; font-size: 11px; }
+            main { margin: 60px auto 75px; }
+            h1 { letter-spacing: -1.8px; }
+            footer { flex-direction: column; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <a class="logo" href="/">Trombzo</a>
+        <nav class="nav-menu" aria-label="Main navigation">
+            <a href="../index.html">Home</a>
+            <a href="../about/index.html">About</a>
+            <a href="../c/index.html">C Notes</a>
+            <a href="index.html" aria-current="page">Privacy Policy</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-intro">
+            <div class="eyebrow">Your information matters</div>
+            <h1>Privacy <span>Policy.</span></h1>
+            <p class="intro-text">
+                This Privacy Policy explains what information may be handled when you visit Trombzo,
+                how this website uses third-party services, and what choices may be available to you.
+                Trombzo is an informational website containing programming notes, tutorials, and related content.
+            </p>
+            <span class="updated">Last updated: 18 December 2026</span>
+        </section>
+
+        <div class="policy-content">
+            <section class="policy-section">
+                <h2>1. About Trombzo</h2>
+                <p>
+                    Trombzo (<a href="https://trombzo.github.io/">https://trombzo.github.io/</a>) publishes
+                    educational and informational content, including C programming tutorials and technology-related material.
+                    Visitors can read the pages without creating an account or signing in.
+                </p>
+                <p>
+                    This website does not currently provide user registration, login, comment submission,
+                    or visitor account profiles. It does not ask visitors to submit personal details through
+                    an account or contact form.
+                </p>
+            </section>
+
+            <section class="policy-section">
+                <h2>2. Information collected by Trombzo</h2>
+                <p>
+                    Trombzo does not intentionally ask you to provide personal information to read its content.
+                    There are no user accounts or sign-in features on this website.
+                </p>
+                <p>
+                    Like most websites, the hosting platform that makes Trombzo available may automatically
+                    process technical information when a page is requested. Depending on the hosting provider
+                    and its configuration, this may include an IP address, browser and device information,
+                    requested page, date and time of the request, and diagnostic or security information.
+                    This processing is handled by the hosting provider under its own terms and privacy practices.
+                </p>
+                <p>
+                    Trombzo does not use information from these technical requests to identify visitors personally.
+                    Do not assume that browsing the internet is completely anonymous; hosting and network providers
+                    may process technical data for security, reliability, and service operation.
+                </p>
+            </section>
+
+            <section class="policy-section">
+                <h2>3. Cookies and similar technologies</h2>
+                <p>
+                    A cookie is a small text file that a website or a third-party service may store in your browser.
+                    Similar technologies can be used to remember preferences, measure activity, prevent abuse,
+                    or support advertising.
+                </p>
+                <p>
+                    Trombzo does not require visitors to create an account and does not intentionally use cookies
+                    to maintain user profiles. However, hosting features, embedded third-party content, or advertising
+                    services may use cookies or similar technologies when those features are present.
+                </p>
+                <p>
+                    You can manage or delete cookies through your browser settings. Blocking some cookies may affect
+                    how third-party features work. Browser controls do not necessarily prevent all forms of
+                    data processing by external services.
+                </p>
+            </section>
+
+            <section class="policy-section">
+                <h2>4. Google AdSense and advertising</h2>
+                <p>
+                    Trombzo may display advertisements provided by Google AdSense in the future, after advertising
+                    has been enabled and the website has been accepted into the relevant advertising programme.
+                    If AdSense is used, Google and its partners may use cookies or similar technologies to store
+                    or access information on your browser or device in connection with displaying, measuring,
+                    and personalising advertisements, subject to your location, consent choices, and applicable settings.
+                </p>
+                <p>Depending on the applicable settings and requirements, advertising technologies may process information such as:</p>
+                <ul>
+                    <li>Cookie or advertising identifiers.</li>
+                    <li>IP address and general device or browser information.</li>
+                    <li>Information about the page being viewed and interactions with advertisements.</li>
+                    <li>Approximate location inferred from technical information, where permitted.</li>
+                    <li>Advertising preferences or information used to limit repeated advertisements and measure performance.</li>
+                </ul>
+                <p>
+                    Google may use this information to provide personalised or non-personalised advertising,
+                    depending on your region, consent, and the settings used by the publisher and Google.
+                    Third-party vendors, including Google, may serve ads based on a user's visits to this website
+                    or other websites, as permitted by their policies and applicable law.
+                </p>
+                <p>
+                    Trombzo does not control the data practices of Google or other independent advertising providers.
+                    Their processing is governed by their own privacy policies and terms. For details about Google's
+                    practices, visit the
+                    <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google Advertising page</a>
+                    and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.
+                </p>
+                <p>
+                    You can review or manage certain Google advertising settings at
+                    <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google My Ad Center</a>.
+                    You can also manage cookies through your browser. Available choices may vary by country and device.
+                </p>
+                <div class="note">
+                    <p>
+                        <strong>Current status:</strong> This policy describes how advertising may work if Google AdSense
+                        is added. It is not a statement that Trombzo is currently displaying AdSense advertisements.
+                        This section should be kept accurate and updated if advertising services or settings change.
+                    </p>
+                </div>
+            </section>
+
+            <section class="policy-section">
+                <h2>5. Consent and choices</h2>
+                <p>
+                    Where privacy or advertising laws require consent, relevant consent choices should be presented
+                    before the applicable cookies or advertising technologies are used. Depending on your location,
+                    you may be able to accept, reject, or customise certain uses of information.
+                </p>
+                <p>
+                    If Trombzo serves advertisements to visitors in regions where a consent management mechanism
+                    is required, the website will use an appropriate consent solution and follow the applicable
+                    Google publisher requirements. You can also use browser settings and the privacy controls
+                    offered by third-party providers.
+                </p>
+            </section>
+
+            <section class="policy-section">
+                <h2>6. Third-party websites and services</h2>
+                <p>
+                    Trombzo may link to external websites, documentation, video platforms, code resources,
+                    or other third-party services. These websites are not operated by Trombzo and have their
+                    own privacy policies, cookies, and data practices.
+                </p>
+                <p>
+                    Selecting an external link takes you to that provider's website. We recommend reviewing
+                    its privacy policy before sharing information or using its services. Trombzo is not responsible
+                    for the privacy practices or content of external websites.
+                </p>
+            </section>
+
+            <section class="policy-section">
+                <h2>7. Children's privacy</h2>
+                <p>
+                    Trombzo is a general educational website and is not designed to request personal information
+                    from children. It does not offer visitor accounts or sign-in features. Parents or guardians
+                    should guide children's use of websites and advertising controls. If you believe personal
+                    information has been submitted to Trombzo, please use the contact method provided on the website
+                    so the matter can be reviewed.
+                </p>
+            </section>
+
+            <section class="policy-section">
+                <h2>8. Data security and retention</h2>
+                <p>
+                    Trombzo does not maintain visitor accounts or a database of information submitted through
+                    registration or contact forms. Technical data processed by the hosting provider or third-party
+                    services may be retained by those providers for periods determined by their own policies,
+                    operational needs, and legal obligations.
+                </p>
+                <p>
+                    No method of internet transmission or electronic storage can be guaranteed to be completely
+                    secure. Hosting providers and third-party services are responsible for the security measures
+                    they apply to the information they process.
+                </p>
+            </section>
+
+            <section class="policy-section">
+                <h2>9. Your privacy rights</h2>
+                <p>
+                    Depending on where you live, you may have rights to request access to, correction of,
+                    deletion of, or information about certain personal data. You may also have rights to object
+                    to or limit some processing, or to withdraw consent where processing is based on consent.
+                </p>
+                <p>
+                    Because Trombzo does not operate visitor accounts or collect information through forms,
+                    it may not hold personal information that can be directly associated with a particular visitor.
+                    Requests concerning information held by Google, the hosting provider, or another third party
+                    should be directed to that provider.
+                </p>
+            </section>
+
+            <section class="policy-section">
+                <h2>10. Changes to this Privacy Policy</h2>
+                <p>
+                    This Privacy Policy may be updated when the website changes, when new services are introduced,
+                    or when legal and platform requirements change. The latest version will be published on this page,
+                    with its updated date shown near the top. Please review this page periodically.
+                </p>
+            </section>
+
+            <section class="closing">
+                <h2>11. Contact</h2>
+                <p>
+                    If you have a question about this Privacy Policy, use the contact or social links published
+                    on the <a href="/">Trombzo homepage</a>. Please avoid including sensitive personal information
+                    in a public message.
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <span>© 2026 Trombzo</span>
+        <div class="footer-links">
+            <a href="../index.html">Home</a>
+            <a href="../about/index.html">About</a>
+            <a href="../c/index.html">C Notes</a>
+            <a href="index.html" aria-current="page">Privacy Policy</a>
+        </div>
+    </footer>
+
+</body>
+</html>
