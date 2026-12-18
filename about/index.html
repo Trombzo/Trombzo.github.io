@@ -2,540 +2,574 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<link rel="icon"
-      type="image/svg+xml"
-      href="/logo.svg"> 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="A little about the person behind Trombzo.">
-<title>About | Trombzo</title>
-
-<style>
-:root {
-    --bg: #090c12;
-    --surface: #111823;
-    --surface2: #151f2c;
-    --border: #263344;
-    --text: #f1f5fb;
-    --muted: #98a6b8;
-    --blue: #3998ff;
-    --blue-light: #80bdff;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Inter, "Segoe UI", sans-serif;
-}
-
-/* BACKGROUND */
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-
-    background-image:
-        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
-
-    background-size: 48px 48px;
-
-    mask-image: linear-gradient(
-        to bottom,
-        black,
-        transparent 85%
-    );
-}
-
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-/* NAVIGATION */
-
-.site-header {
-    width: min(1100px, 92%);
-    margin: 22px auto;
-    padding: 12px 16px 12px 23px;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    background: rgba(15,22,33,.88);
-    border: 1px solid rgba(255,255,255,.09);
-    border-radius: 14px;
-
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-
-    position: relative;
-    z-index: 5;
-}
-
-.logo {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -1px;
-}
-
-.nav-menu {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.nav-menu a {
-    position: relative;
-    padding: 10px 17px;
-    border-radius: 8px;
-
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 600;
-
-    transition: .25s ease;
-}
-
-.nav-menu a:hover {
-    color: var(--text);
-    background: rgba(57,152,255,.10);
-    transform: translateY(-2px);
-}
-
-.nav-menu a.active {
-    color: var(--blue-light);
-    background: rgba(57,152,255,.13);
-}
-
-.nav-menu a.active::after {
-    content: "";
-    position: absolute;
-    bottom: 3px;
-    left: 50%;
-    width: 15px;
-    height: 2px;
-    background: var(--blue);
-    border-radius: 5px;
-    transform: translateX(-50%);
-}
-
-/* PAGE LAYOUT */
-
-main {
-    width: min(960px, 90%);
-    margin: 85px auto 100px;
-}
-
-/* INTRODUCTION */
-
-.intro {
-    display: grid;
-    grid-template-columns: 1.5fr .7fr;
-    gap: 45px;
-    align-items: end;
-    padding-bottom: 65px;
-    border-bottom: 1px solid var(--border);
-}
-
-.eyebrow {
-    color: var(--blue-light);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-}
-
-h1 {
-    font-size: clamp(40px, 6vw, 66px);
-    line-height: 1.1;
-    letter-spacing: -3px;
-    margin: 22px 0;
-}
-
-h1 span {
-    color: var(--blue);
-}
-
-.intro-text {
-    max-width: 570px;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 2;
-}
-
-.side-note {
-    padding: 23px;
-    background: #111a27;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-}
-
-.side-note .number {
-    font-size: 34px;
-    font-weight: 800;
-    color: var(--blue);
-    margin-bottom: 12px;
-}
-
-.side-note p {
-    font-size: 12px;
-    color: var(--muted);
-    line-height: 1.8;
-}
-
-/* INTERESTS */
-
-.interests {
-    padding: 65px 0;
-}
-
-.section-heading {
-    margin-bottom: 27px;
-}
-
-.section-heading h2 {
-    font-size: 24px;
-    letter-spacing: -.7px;
-}
-
-.section-heading p {
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 9px;
-}
-
-.interest-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-}
-
-.interest-card {
-    background: linear-gradient(145deg, #131d2a, #0e141e);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 23px;
-    transition: .25s ease;
-}
-
-.interest-card:hover {
-    border-color: #397db8;
-    transform: translateY(-4px);
-}
-
-.card-number {
-    color: var(--blue-light);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 25px;
-}
-
-.interest-card h3 {
-    font-size: 16px;
-    margin-bottom: 12px;
-}
-
-.interest-card p {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.9;
-}
-
-/* CODE PANEL */
-
-.code-section {
-    padding: 30px;
-    background: #0e151f;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-}
-
-.code-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 23px;
-    gap: 15px;
-}
-
-.code-heading h2 {
-    font-size: 20px;
-}
-
-.file-label {
-    font-size: 11px;
-    color: var(--muted);
-    background: #192535;
-    padding: 7px 11px;
-    border-radius: 5px;
-}
-
-.code-window {
-    background: #080d14;
-    border: 1px solid #202d3c;
-    border-radius: 9px;
-    overflow: hidden;
-}
-
-.window-top {
-    display: flex;
-    justify-content: space-between;
-    padding: 13px 17px;
-    border-bottom: 1px solid #202d3c;
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.window-dots {
-    color: #6b8199;
-    letter-spacing: 3px;
-}
-
-pre {
-    padding: 25px;
-    color: #a9d4ff;
-    font-size: 13px;
-    line-height: 2;
-    overflow-x: auto;
-}
-
-.comment {
-    color: #72879d;
-}
-
-.keyword {
-    color: #80bdff;
-}
-
-/* CLOSING */
-
-.closing {
-    margin-top: 65px;
-    padding-top: 30px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-.closing p {
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.closing strong {
-    color: var(--blue-light);
-    font-size: 13px;
-}
-
-/* FOOTER */
-
-footer {
-    width: min(960px, 90%);
-    margin: auto;
-    border-top: 1px solid var(--border);
-    padding: 25px 0;
-    color: var(--muted);
-    font-size: 12px;
-    display: flex;
-    justify-content: space-between;
-}
-
-/* RESPONSIVE */
-
-@media(max-width:700px) {
-    .intro {
-        grid-template-columns: 1fr;
-        gap: 25px;
-    }
-
-    .side-note {
-        max-width: 350px;
-    }
-
-    .interest-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .interest-card {
-        padding: 20px;
-    }
-
-    .card-number {
-        margin-bottom: 15px;
-    }
-}
-
-@media(max-width:550px) {
-    .site-header {
-        width: 94%;
-        padding: 11px;
-    }
-
-    .logo { font-size: 19px; }
-
-    .nav-menu { gap: 2px; }
-
-    .nav-menu a {
-        padding: 9px 10px;
-        font-size: 11px;
-    }
-
-    main {
-        margin: 65px auto 75px;
-    }
-
-    h1 {
-        letter-spacing: -2px;
-    }
-
-    .code-section {
-        padding: 18px;
-    }
-
-    pre {
-        padding: 18px;
-        font-size: 11px;
-    }
-
-    .closing,
-    footer {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-}
-
-@media(prefers-reduced-motion:reduce) {
-    *, *::before, *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-    }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About | Trombzo</title>
+    <meta name="description" content="A little about the person behind Trombzo — programming, technology, and creative projects.">
+    <meta name="theme-color" content="#090c12">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+    <link rel="icon" type="image/svg+xml" href="/logo.svg">
+    <link rel="apple-touch-icon" href="/favicon.png">
+
+    <!-- Social preview -->
+    <meta property="og:title" content="About | Trombzo">
+    <meta property="og:description" content="A little about the person behind Trombzo.">
+    <meta property="og:image" content="https://trombzo.github.io/trombzo-profile.svg">
+    <meta property="og:url" content="https://trombzo.github.io/about/">
+    <meta property="og:type" content="website">
+
+    <style>
+        :root {
+            --bg: #090c12;
+            --surface: #111823;
+            --surface2: #151f2c;
+            --border: #263344;
+            --text: #f1f5fb;
+            --muted: #98a6b8;
+            --blue: #3998ff;
+            --blue-light: #80bdff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: linear-gradient(to bottom, black, transparent 85%);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* NAVIGATION */
+
+        .site-header {
+            width: min(1100px, 92%);
+            margin: 22px auto;
+            padding: 12px 16px 12px 23px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15,22,33,.88);
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: 14px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            position: relative;
+            z-index: 5;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-menu a {
+            position: relative;
+            padding: 10px 17px;
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            transition: .25s ease;
+        }
+
+        .nav-menu a:hover {
+            color: var(--text);
+            background: rgba(57,152,255,.10);
+            transform: translateY(-2px);
+        }
+
+        .nav-menu a.active {
+            color: var(--blue-light);
+            background: rgba(57,152,255,.13);
+        }
+
+        .nav-menu a.active::after {
+            content: "";
+            position: absolute;
+            bottom: 3px;
+            left: 50%;
+            width: 15px;
+            height: 2px;
+            background: var(--blue);
+            border-radius: 5px;
+            transform: translateX(-50%);
+        }
+
+        /* PAGE LAYOUT */
+
+        main {
+            width: min(960px, 90%);
+            margin: 85px auto 100px;
+        }
+
+        /* INTRODUCTION */
+
+        .intro {
+            display: grid;
+            grid-template-columns: 1.5fr .7fr;
+            gap: 45px;
+            align-items: center;
+            padding-bottom: 65px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            color: var(--blue-light);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: clamp(40px, 6vw, 66px);
+            line-height: 1.1;
+            letter-spacing: -3px;
+            margin: 22px 0;
+        }
+
+        h1 span {
+            color: var(--blue);
+        }
+
+        .intro-text {
+            max-width: 570px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 2;
+        }
+
+        /* PROFILE CARD */
+
+        .side-note {
+            padding: 23px;
+            background: #111a27;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            text-align: center;
+        }
+
+        .profile-image {
+            display: block;
+            width: 150px;
+            height: 150px;
+            max-width: 100%;
+            object-fit: contain;
+            margin: 0 auto 20px;
+        }
+
+        .side-note .number {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--blue);
+            margin-bottom: 12px;
+        }
+
+        .side-note p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        /* INTERESTS */
+
+        .interests {
+            padding: 65px 0;
+        }
+
+        .section-heading {
+            margin-bottom: 27px;
+        }
+
+        .section-heading h2 {
+            font-size: 24px;
+            letter-spacing: -.7px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 9px;
+        }
+
+        .interest-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .interest-card {
+            background: linear-gradient(145deg, #131d2a, #0e141e);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 23px;
+            transition: .25s ease;
+        }
+
+        .interest-card:hover {
+            border-color: #397db8;
+            transform: translateY(-4px);
+        }
+
+        .card-number {
+            color: var(--blue-light);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        .interest-card h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .interest-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        /* CODE PANEL */
+
+        .code-section {
+            padding: 30px;
+            background: #0e151f;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+        }
+
+        .code-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 23px;
+            gap: 15px;
+        }
+
+        .code-heading h2 {
+            font-size: 20px;
+        }
+
+        .file-label {
+            font-size: 11px;
+            color: var(--muted);
+            background: #192535;
+            padding: 7px 11px;
+            border-radius: 5px;
+        }
+
+        .code-window {
+            background: #080d14;
+            border: 1px solid #202d3c;
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .window-top {
+            display: flex;
+            justify-content: space-between;
+            padding: 13px 17px;
+            border-bottom: 1px solid #202d3c;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .window-dots {
+            color: #6b8199;
+            letter-spacing: 3px;
+        }
+
+        pre {
+            padding: 25px;
+            color: #a9d4ff;
+            font-size: 13px;
+            line-height: 2;
+            overflow-x: auto;
+        }
+
+        .comment {
+            color: #72879d;
+        }
+
+        .keyword {
+            color: #80bdff;
+        }
+
+        /* CLOSING */
+
+        .closing {
+            margin-top: 65px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .closing p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .closing strong {
+            color: var(--blue-light);
+            font-size: 13px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            width: min(960px, 90%);
+            margin: auto;
+            border-top: 1px solid var(--border);
+            padding: 25px 0;
+            color: var(--muted);
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 700px) {
+            .intro {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .side-note {
+                max-width: 350px;
+            }
+
+            .interest-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .interest-card {
+                padding: 20px;
+            }
+
+            .card-number {
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .site-header {
+                width: 94%;
+                padding: 11px;
+            }
+
+            .logo {
+                font-size: 19px;
+            }
+
+            .nav-menu {
+                gap: 2px;
+            }
+
+            .nav-menu a {
+                padding: 9px 10px;
+                font-size: 11px;
+            }
+
+            main {
+                margin: 65px auto 75px;
+            }
+
+            h1 {
+                letter-spacing: -2px;
+            }
+
+            .code-section {
+                padding: 18px;
+            }
+
+            pre {
+                padding: 18px;
+                font-size: 11px;
+            }
+
+            .closing,
+            footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<header class="site-header">
-    <a class="logo" href="../index.html">Trombzo</a>
+    <header class="site-header">
+        <a class="logo" href="../index.html">Trombzo</a>
 
-    <nav class="nav-menu">
-        <a href="../index.html">Home</a>
-        <a href="index.html" class="active">About</a>
-        <a href="../c/index.html">C Notes</a>
-    </nav>
-</header>
+        <nav class="nav-menu" aria-label="Main navigation">
+            <a href="../index.html">Home</a>
+            <a href="index.html" class="active" aria-current="page">About</a>
+            <a href="../c/index.html">C Notes</a>
+        </nav>
+    </header>
 
-<main>
+    <main>
 
-    <section class="intro">
+        <section class="intro">
 
-        <div>
-            <div class="eyebrow">A little introduction</div>
+            <div>
+                <div class="eyebrow">A little introduction</div>
 
-            <h1>Curious mind.<br><span>Always building.</span></h1>
+                <h1>
+                    Curious mind.<br>
+                    <span>Always building.</span>
+                </h1>
 
-            <p class="intro-text">
-                I enjoy programming, exploring technology, and turning
-                random thoughts into actual projects. Sometimes things
-                work on the first try. Usually, that's suspicious.
-                <br><br>
-                Trombzo is a small space for those interests to come
-                together. A place for code, creative experiments,
-                and ideas that occasionally become something useful.
-            </p>
-        </div>
+                <p class="intro-text">
+                    I enjoy programming, exploring technology, and turning
+                    random thoughts into actual projects. Sometimes things
+                    work on the first try. Usually, that's suspicious.
 
-        <aside class="side-note">
-            <div class="number">01</div>
+                    <br><br>
 
-            <p>
-                Current operating principle:
-                learn something, build something,
-                break something, and figure out why.
-            </p>
-        </aside>
-
-    </section>
-
-    <section class="interests">
-
-        <div class="section-heading">
-            <h2>Things I enjoy</h2>
-            <p>A few interests that keep the screen busy.</p>
-        </div>
-
-        <div class="interest-grid">
-
-            <article class="interest-card">
-                <div class="card-number">01 / CODE</div>
-
-                <h3>Programming</h3>
-
-                <p>
-                    Writing code, understanding how things work,
-                    and occasionally wondering why one missing
-                    semicolon can cause so much trouble.
+                    Trombzo is a small space for those interests to come
+                    together. A place for code, creative experiments,
+                    and ideas that occasionally become something useful.
                 </p>
-            </article>
-
-            <article class="interest-card">
-                <div class="card-number">02 / EXPLORE</div>
-
-                <h3>Technology</h3>
-
-                <p>
-                    Exploring software, tools, systems,
-                    and interesting ways technology can
-                    solve everyday problems.
-                </p>
-            </article>
-
-            <article class="interest-card">
-                <div class="card-number">03 / CREATE</div>
-
-                <h3>Creative projects</h3>
-
-                <p>
-                    Experimenting with visual ideas,
-                    digital projects, and turning
-                    "what if?" into something real.
-                </p>
-            </article>
-
-        </div>
-
-    </section>
-
-    <section class="code-section">
-
-        <div class="code-heading">
-            <h2>A simple summary</h2>
-            <span class="file-label">about_me.c</span>
-        </div>
-
-        <div class="code-window">
-
-            <div class="window-top">
-                <span class="window-dots">● ● ●</span>
-                <span>Plain C logic</span>
             </div>
 
-            <pre><span class="keyword">while</span> (curiosity) {
+            <aside class="side-note">
+
+                <img
+                    class="profile-image"
+                    src="/trombzo-profile.svg"
+                    alt="Trombzo logo"
+                    width="150"
+                    height="150"
+                >
+
+                <div class="number">01</div>
+
+                <p>
+                    Current operating principle:
+                    learn something, build something,
+                    break something, and figure out why.
+                </p>
+
+            </aside>
+
+        </section>
+
+        <section class="interests">
+
+            <div class="section-heading">
+                <h2>Things I enjoy</h2>
+                <p>A few interests that keep the screen busy.</p>
+            </div>
+
+            <div class="interest-grid">
+
+                <article class="interest-card">
+                    <div class="card-number">01 / CODE</div>
+
+                    <h3>Programming</h3>
+
+                    <p>
+                        Writing code, understanding how things work,
+                        and occasionally wondering why one missing
+                        semicolon can cause so much trouble.
+                    </p>
+                </article>
+
+                <article class="interest-card">
+                    <div class="card-number">02 / EXPLORE</div>
+
+                    <h3>Technology</h3>
+
+                    <p>
+                        Exploring software, tools, systems,
+                        and interesting ways technology can
+                        solve everyday problems.
+                    </p>
+                </article>
+
+                <article class="interest-card">
+                    <div class="card-number">03 / CREATE</div>
+
+                    <h3>Creative projects</h3>
+
+                    <p>
+                        Experimenting with visual ideas,
+                        digital projects, and turning
+                        "what if?" into something real.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <section class="code-section">
+
+            <div class="code-heading">
+                <h2>A simple summary</h2>
+                <span class="file-label">about_me.c</span>
+            </div>
+
+            <div class="code-window">
+
+                <div class="window-top">
+                    <span class="window-dots">● ● ●</span>
+                    <span>Plain C logic</span>
+                </div>
+
+                <pre><span class="keyword">while</span> (curiosity) {
     learn();
     build();
     experiment();
@@ -543,21 +577,21 @@ footer {
     <span class="comment">// Debug. Repeat.</span>
 }</pre>
 
-        </div>
+            </div>
 
-    </section>
+        </section>
 
-    <section class="closing">
-        <p>Still learning. Still building. Still debugging.</p>
-        <strong>Thanks for stopping by.</strong>
-    </section>
+        <section class="closing">
+            <p>Still learning. Still building. Still debugging.</p>
+            <strong>Thanks for stopping by.</strong>
+        </section>
 
-</main>
+    </main>
 
-<footer>
-    <span>Made with curiosity.</span>
-    <span>© Trombzo</span>
-</footer>
+    <footer>
+        <span>Made with curiosity.</span>
+        <span>© Trombzo</span>
+    </footer>
 
 </body>
 </html>
